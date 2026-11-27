@@ -169,7 +169,7 @@ Cada linha é uma frase sobre o que ela controla ("Ver a lista de membros"), nun
 
 ## Destaque do clube
 
-**"Destaque do clube"**, nunca "Favorito" nem "Recomendado". O dono (2026-10-01): "favorito dá a impressão de ser o wishlist ou favoritos que vemos em websites [...] e não é isso!"; o recurso "é para quem cadastrou o livro poder dizer para o resto do clube - ou para quem acessar o catalog - 'olha, esse livro foi uma sensação de leitura!'". "Recomendado" sai pela regra de cima (afirma intenção). Na grade a estrela vai sozinha, com o nome no `aria-label`; na página do livro, estrela e texto juntos. Não confundir com o "Favorito da Brenda" que aparece em comentários: aquele é de uma pessoa e é texto dela.
+**"Destaque do clube"**, nunca "Favorito" nem "Recomendado". O dono (2026-10-01): "favorito dá a impressão de ser o wishlist ou favoritos que vemos em websites [...] e não é isso!"; o recurso "é para quem cadastrou o livro poder dizer para o resto do clube - ou para quem acessar o catalog - 'olha, esse livro foi uma sensação de leitura!'". "Recomendado" sai pela regra de cima (afirma intenção). A estrela vai sozinha na grade e na página do livro, com o nome no `aria-label` (no cartão da grade, na frase do link); o texto visível saiu para não cobrir o selo de formato em tela estreita (dono, 2026-11-27). Não confundir com o "Favorito da Brenda" que aparece em comentários: aquele é de uma pessoa e é texto dela.
 
 ## Capa e dados
 
