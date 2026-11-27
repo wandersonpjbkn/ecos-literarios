@@ -56,7 +56,7 @@ export interface ReadingCounts {
   lido: number
 }
 
-export type FilterKey = 'midia' | 'categoria' | 'subgenres' | 'person' | 'authors' | 'size'
+export type FilterKey = 'midia' | 'categoria' | 'subgenres' | 'person' | 'authors' | 'size' | 'featured'
 
 export type Options = Record<FilterKey, string[]>
 
@@ -86,6 +86,7 @@ export interface BookPayload {
   synopsis?: string
   page_count?: number
   published_year?: number
+  featured?: boolean
 }
 
 export interface SupportEntity {
@@ -160,7 +161,16 @@ export type SegmentFilter = 'all' | 'missing' | 'complete' | 'missing-isbn'
 
 export type Role = 'admin' | 'editor' | 'viewer'
 
-export type Resource = 'books' | 'users' | 'autores' | 'midias' | 'categorias' | 'subgeneros' | 'permissions' | 'claim'
+export type Resource =
+  | 'books'
+  | 'users'
+  | 'autores'
+  | 'midias'
+  | 'categorias'
+  | 'subgeneros'
+  | 'permissions'
+  | 'claim'
+  | 'featured'
 
 export type Action = 'create' | 'read' | 'update' | 'delete'
 

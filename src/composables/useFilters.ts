@@ -9,7 +9,9 @@ import { useBooksStore, usePreferencesStore } from '@/stores'
 
 import { useUtils } from '@/composables/useUtils'
 
-const FILTER_KEYS: FilterKey[] = ['midia', 'categoria', 'subgenres', 'person', 'authors', 'size']
+export const FEATURED_OPTION = 'Só destaques do clube'
+
+const FILTER_KEYS: FilterKey[] = ['midia', 'categoria', 'subgenres', 'person', 'authors', 'size', 'featured']
 
 const QUERY_PARAM: Record<FilterKey, string> = {
   midia: 'midia',
@@ -18,6 +20,7 @@ const QUERY_PARAM: Record<FilterKey, string> = {
   person: 'quem',
   authors: 'autor',
   size: 'tamanho',
+  featured: 'destaque',
 }
 
 const SIZES: { slug: string; label: string; phrase: string; match: (book: Book) => boolean }[] = [
@@ -60,6 +63,7 @@ export const describeSelection = (selection: Options): string => {
     selection.size.length && orList(selection.size.map((label) => SIZES.find((s) => s.label === label)!.phrase)),
     selection.authors.length && `de ${orList(selection.authors)}`,
     selection.person.length && `mencionado por ${orList(selection.person)}`,
+    selection.featured.length && 'entre os destaques do clube',
   ]
   return `${parts.filter(Boolean).join(' ')}.`
 }
@@ -68,6 +72,7 @@ const valuesOf = (book: Book, key: FilterKey): string[] => {
   if (key === 'size') return SIZES.filter((size) => size.match(book)).map((size) => size.label)
   if (key === 'subgenres') return book.subgenreNames ?? []
   if (key === 'authors') return book.authors ?? []
+  if (key === 'featured') return book.featured ? [FEATURED_OPTION] : []
   const value = book[key]
   return value ? [value] : []
 }
@@ -155,8 +160,11 @@ export function useFilters() {
 
   const searchSuggestions = computed(() => titleSuggestions(books.value, search.value))
 
-  const toSlug = (key: FilterKey, value: string) =>
-    key === 'size' ? (SIZES.find((size) => size.label === value)?.slug ?? '') : slugify(value)
+  const toSlug = (key: FilterKey, value: string) => {
+    if (key === 'size') return SIZES.find((size) => size.label === value)?.slug ?? ''
+    if (key === 'featured') return 'sim'
+    return slugify(value)
+  }
 
   const queryFor = (selection: Options): LocationQueryRaw => {
     const query: LocationQueryRaw = { ...route.query }

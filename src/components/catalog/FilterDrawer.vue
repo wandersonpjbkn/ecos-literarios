@@ -29,7 +29,11 @@
           />
         </fieldset>
 
-        <fieldset v-else-if="group.key" class="filter-drawer__group" :data-group="group.key">
+        <fieldset
+          v-else-if="group.key && (group.key !== 'featured' || sortedOptions(group.key).length)"
+          class="filter-drawer__group"
+          :data-group="group.key"
+        >
           <legend class="filter-drawer__legend">{{ group.title }}</legend>
 
           <CheckRow
@@ -47,7 +51,7 @@
           </button>
         </fieldset>
 
-        <fieldset v-else class="filter-drawer__group">
+        <fieldset v-else-if="!group.key" class="filter-drawer__group">
           <legend class="filter-drawer__legend">{{ group.title }}</legend>
           <p class="filter-drawer__hint">Desmarque o que você não lê. {{ keptWhere }}</p>
 
@@ -100,6 +104,7 @@ type Group = {
 }
 
 const GROUPS: Group[] = [
+  { title: 'Destaque do clube', key: 'featured' },
   { title: 'Gênero', key: 'categoria', more: ['gêneros', 'gênero', 'o'] },
   { title: 'Subgênero', key: 'subgenres', searchable: true },
   { title: 'Tamanho', key: 'size' },

@@ -28,6 +28,11 @@
           <div class="book-page__badges">
             <FilterChip v-if="book.midia" :label="book.midia" :to="catalogLink('midia', book.midia)" />
             <FilterChip v-if="book.categoria" :label="genre" :to="catalogLink('categoria', book.categoria)" />
+            <FilterChip
+              v-if="book.featured"
+              label="Destaque do clube"
+              :to="catalogLink('featured', FEATURED_OPTION)"
+            />
           </div>
           <h1 class="book-page__title">{{ book.titulo }}</h1>
           <p v-if="book.authors.length" class="book-page__authors">
@@ -151,6 +156,7 @@ import { useAuthStore, useBooksStore, usePermissionsStore } from '@/stores'
 
 import {
   askGroupLink,
+  FEATURED_OPTION,
   reportLink,
   useApi,
   useBookForm,

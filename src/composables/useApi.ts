@@ -290,6 +290,13 @@ export const saveBook = (payload: Record<string, unknown>, target: { id?: string
     'Não foi possível salvar. Tente de novo.',
   )
 
+export const setBookFeatured = (id: string, featured: boolean) =>
+  authedRequest<BookPayload>(
+    `/books/${id}/featured`,
+    { method: 'PATCH', body: JSON.stringify({ featured }) },
+    'Não foi possível salvar o destaque. Tente de novo.',
+  )
+
 export const removeBook = (id: string) =>
   authedRequest<null>(`/books/${id}`, { method: 'DELETE' }, 'Não foi possível remover o livro. Tente de novo.')
 

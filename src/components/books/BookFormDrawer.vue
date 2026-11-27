@@ -134,6 +134,14 @@
               :rows="3"
               :disabled="isSaving"
             />
+            <CheckRow
+              v-if="canFeature"
+              class="form-grid__full"
+              label="Destaque do clube"
+              :checked="form.featured"
+              :disabled="isSaving"
+              @change="form.featured = !form.featured"
+            />
             <BookDataLine
               v-if="canSearchData"
               ref="dataLine"
@@ -315,7 +323,7 @@ import { useAuthStore, usePermissionsStore } from '@/stores'
 import { useEntityCrud, useErrorReporter, useToast } from '@/composables'
 import { reloadAccount } from '@/composables/accountSync'
 import { errorText } from '@/composables/apiError'
-import { claimRegister, getPeople, removeBook, saveBook, useApi } from '@/composables/useApi'
+import { claimRegister, getPeople, removeBook, saveBook, setBookFeatured, useApi } from '@/composables/useApi'
 import { useBackCloses } from '@/composables/useBackCloses'
 import { useBookSearch } from '@/composables/useBookSearch'
 
@@ -326,6 +334,7 @@ import AppButton from '@/components/ui/AppButton.vue'
 import AppDrawer from '@/components/ui/AppDrawer.vue'
 import AppField from '@/components/ui/AppField.vue'
 import AppNotice from '@/components/ui/AppNotice.vue'
+import CheckRow from '@/components/ui/CheckRow.vue'
 import ConfirmModal from '@/components/ui/ConfirmModal.vue'
 import MultiSelect from '@/components/ui/MultiSelect.vue'
 
@@ -375,6 +384,7 @@ const form = reactive({
   synopsis: '',
   page_count: '',
   published_year: '',
+  featured: false,
 })
 
 const showMore = ref(false)
@@ -406,6 +416,7 @@ const cancel = async () => {
 
 const people = ref<{ user_id: string | null; name: string }[]>([])
 const initialPerson = ref('')
+const initialFeatured = ref(false)
 const currentAccount = ref<{ value: string; label: string } | null>(null)
 
 const peopleError = ref('')
@@ -417,6 +428,7 @@ const claimError = ref('')
 let closeTimer: ReturnType<typeof setTimeout> | undefined
 
 const isMemberScope = computed(() => !permissions.can('books', 'update'))
+const canFeature = computed(() => !isMemberScope.value && permissions.can('featured', 'update'))
 const canSearchData = computed(() => permissions.can('books', 'create') || permissions.can('books', 'update'))
 
 const isEditMode = computed(() => !!props.book)
@@ -569,6 +581,8 @@ const resetForm = (): void => {
   form.synopsis = ''
   form.page_count = ''
   form.published_year = ''
+  form.featured = false
+  initialFeatured.value = false
 }
 
 const adoptOptional = (book: BookPayload): void => {
@@ -589,6 +603,8 @@ const populateForm = (book: BookPayload): void => {
   form.person = book.quem_user_id ? `${USER}${book.quem_user_id._id}` : book.quem_nome ? `${NAME}${book.quem_nome}` : ''
   currentAccount.value = book.quem_user_id ? { value: form.person, label: book.quem_user_id.name } : null
   form.porque = book.porque ?? ''
+  form.featured = book.featured === true
+  initialFeatured.value = form.featured
   adoptOptional(book)
 }
 
@@ -779,6 +795,20 @@ const resolvePickedItems = async () => {
   for (const [index, value] of form.subgeneros.entries()) form.subgeneros[index] = await resolvePicked(subgenres, value)
 }
 
+const applyFeatured = async (bookId: string): Promise<string> => {
+  if (!canFeature.value || form.featured === initialFeatured.value) return ''
+  try {
+    await setBookFeatured(bookId, form.featured)
+    initialFeatured.value = form.featured
+    return ''
+  } catch (e) {
+    useErrorReporter().captureException(e, { context: 'BookFormDrawer.featured' })
+    return isEditMode.value
+      ? 'O livro foi salvo, mas o destaque não. Tente de novo.'
+      : 'O livro foi adicionado, mas o destaque não. Abra o livro para marcar de novo.'
+  }
+}
+
 const handleSubmit = async () => {
   if (!isValid.value || isAdded.value) return
   if (isMemberScope.value && !props.book) return
@@ -801,16 +831,19 @@ const handleSubmit = async () => {
     }
     const person = !isMemberScope.value && form.person !== initialPerson.value ? personPayload() : {}
     const payload = { ...shared, ...person }
-    await saveBook(payload, { id: props.book?._id, asOwner: isMemberScope.value })
+    const saved = await saveBook(payload, { id: props.book?._id, asOwner: isMemberScope.value })
+    const featuredError = await applyFeatured(saved._id)
 
-    success.value = isEditMode.value ? 'Livro atualizado.' : 'Livro adicionado.'
+    if (featuredError) error.value = featuredError
+    else success.value = isEditMode.value ? 'Livro atualizado.' : 'Livro adicionado.'
     choice.value = null
     takeSnapshot()
+    if (featuredError && isEditMode.value) openedAs.value = JSON.stringify({ ...form, featured: initialFeatured.value })
     emit('saved')
 
     if (!isEditMode.value) {
       isAdded.value = true
-      closeTimer = setTimeout(close, 800)
+      if (!featuredError) closeTimer = setTimeout(close, 800)
     }
   } catch (e) {
     error.value = errorText(e, 'Não foi possível salvar. Tente de novo.')

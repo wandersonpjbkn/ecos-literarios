@@ -167,9 +167,10 @@ const QUICK_GENRES = 5
 const CHIP_LABEL: Partial<Record<FilterKey, (value: string) => string>> = {
   person: (value) => `por ${value}`,
   authors: (value) => `de ${value}`,
+  featured: () => 'Destaque do clube',
 }
 
-const APPLIED_ORDER: FilterKey[] = ['categoria', 'subgenres', 'size', 'midia', 'person', 'authors']
+const APPLIED_ORDER: FilterKey[] = ['featured', 'categoria', 'subgenres', 'size', 'midia', 'person', 'authors']
 
 const FORMAT_NAMES: Record<string, [string, string]> = {
   Livro: ['livro', 'livros'],
