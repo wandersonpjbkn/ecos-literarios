@@ -41,6 +41,7 @@ $config: (
 @include create-theme('ecos', $config);
 
 :root[data-theme='ecos'] {
+    --voice-mark: #C25E88;
     --tint-ficcao-bg: #EEF1F5;
     --tint-ficcao-line: #DFE5EC;
     --tint-ficcao-ink: #2C3540;

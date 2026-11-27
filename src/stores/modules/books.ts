@@ -43,6 +43,7 @@ export const useBooksStore = defineStore(
               authors: book.authors ?? (legacyAuthor ? [legacyAuthor] : []),
               person: book.person ?? legacyPerson,
               subgenreNames: book.subgenreNames ?? legacySubgenres ?? [],
+              featured: book.featured === true,
             }),
           )
           return state

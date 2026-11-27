@@ -40,6 +40,7 @@ export interface Book {
   page_count?: number
   published_year?: number
   added_at?: string
+  featured: boolean
 }
 
 export type ReadingStatus = 'quero_ler' | 'lido'
@@ -134,6 +135,7 @@ export interface ApiBook {
   isbn?: string
   publisher?: string
   subgeneros: (ApiPopulated | string)[]
+  featured?: boolean
 }
 
 export interface MyClaimStatus {

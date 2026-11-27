@@ -58,6 +58,7 @@ const normalizeBook = (raw: ApiBook): Book => ({
   added_at: raw.added_at,
   isbn: raw.isbn,
   publisher: raw.publisher,
+  featured: raw.featured === true,
   subgenreNames: raw.subgeneros.map((s) => (typeof s === 'string' ? s : s.nome.toLowerCase())),
 })
 

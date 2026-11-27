@@ -6,6 +6,10 @@
     <img v-if="showImage" :src="coverUrl" alt="" class="cover-block__img" loading="lazy" @error="imageFailed = true" />
 
     <span v-if="badge" class="cover-block__badge">{{ badge }}</span>
+
+    <span v-if="featured" class="cover-block__featured" role="img" aria-label="Destaque do clube">
+      <BaseIcon name="star" class="cover-block__star" aria-hidden="true" />
+    </span>
   </div>
 </template>
 
@@ -13,6 +17,8 @@
 import { computed, ref, watch } from 'vue'
 
 import { useCategoryColors } from '@/composables'
+
+import BaseIcon from '@/components/ui/BaseIcon.vue'
 
 const BADGED_FORMATS = ['Mangá', 'HQ']
 
@@ -22,6 +28,7 @@ const props = defineProps<{
   format?: string
   coverUrl?: string
   size?: 'grid' | 'page'
+  featured?: boolean
 }>()
 
 const imageFailed = ref(false)
@@ -131,6 +138,31 @@ watch(
     background: var(--color-surface-default);
     border: 1px solid var(--color-border-strong);
     border-radius: var(--radius-pill);
+  }
+
+  &__featured {
+    position: absolute;
+    top: var(--space-2);
+    left: var(--space-2);
+
+    display: inline-flex;
+    width: calc(var(--space-6) + var(--space-1));
+    height: calc(var(--space-6) + var(--space-1));
+
+    align-items: center;
+    justify-content: center;
+
+    background: var(--color-surface-default);
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-pill);
+  }
+
+  &__star {
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+    flex-shrink: 0;
+
+    color: var(--voice-mark);
   }
 }
 </style>

@@ -28,6 +28,7 @@ const props = defineProps<{
     | 'reload'
     | 'search'
     | 'sign-out'
+    | 'star'
     | 'times'
     | 'trash'
     | 'user'

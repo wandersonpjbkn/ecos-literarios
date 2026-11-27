@@ -52,6 +52,7 @@
             :genre="book.categoria"
             :format="book.midia"
             :cover-url="book.cover_url"
+            :featured="book.featured"
           />
           <ReadingActions :book-id="book.id" />
           <ShareButton :title="book.titulo" :path="bookPath" />
