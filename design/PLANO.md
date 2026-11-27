@@ -196,18 +196,18 @@ Aceite:
 
 ### 8h · Destaque do clube
 
-Recurso novo, pedido na lista de melhorias ("livros em destaque/estrela"). Visual e regra decididos; o formato do dado é proposta.
+Recurso novo, pedido na lista de melhorias ("livros em destaque/estrela"). Visual, regra e dado decididos. Estudo: `wistudio/rca/ecos/2026-11-27-ecos-literarios-destaque-do-clube`.
 
 **Visual (decidido).** No `CoverBlock`, canto superior esquerdo (o direito é do selo de formato): na grade, círculo branco de 28px com borda `border-hair` e estrela cheia de 15px em `voice-mark`, `role="img"` e `aria-label="Destaque do clube"`; na página do livro, a pílula branca com a estrela e **"Destaque do clube"** em `voice-ink`, `caption` 600. Ver `componentes/CoverBlock.md`.
 
 **Decidido (dono, 2026-10-01).** O nome é **Destaque do clube**, não "Favorito". Nas palavras dele: "favorito dá a impressão de ser o wishlist ou favoritos que vemos em websites por aqui: você, o usuário do sistema, pode marcar um livro como 'favorito'; e não é isso!" e "é para quem cadastrou o livro poder dizer para o resto do clube - ou para quem acessar o catalog - 'olha, esse livro foi uma sensação de leitura!'".
 
-1. **Quem marca:** Administrador e Editor. Matriz de Permissões, recurso `destaques`, ação `update`, padrão **Administrador e Editor**. Linha em frase: **"Marcar um livro como destaque do clube"**.
+1. **Quem marca:** Administrador e Editor. Matriz de Permissões, recurso `featured`, ação `update`, padrão **Administrador e Editor**. Linha em frase: **"Marcar um livro como destaque do clube"**.
 2. **Filtro:** entra, como caixa de marcar na gaveta (**"Só destaques do clube"**), não como chip rápido.
 
 Hoje três livros já carregam essa distinção e são os primeiros a marcar: **A hora da estrela** (leitura difícil que a mídia trata como culta e ninguém do clube captou; o choque virou piada interna), **Nunca minta** (virou favorito da galera) e **O pequeno príncipe** (a discussão sobre a morte, ou não, do pequeno príncipe no fim).
 
-**Dado (proposta).** `Book.destaque: { por: user_id, em: Date } | null`. Marcar e desmarcar entram no histórico, como o vínculo. `PATCH /books/:id/destaque` com `authorize('destaques', 'update')`.
+**Dado (dono, 2026-11-27).** `Book.featured: { by, at }` ou `null`, em inglês como todo campo novo ("nada de variável em português, o plano foi criado sem essa regra"). Sem histórico de marcar e desmarcar: guarda-se só o estado atual ("me parece que não precisa ter registrado isso, só o estado atual"). `PATCH /books/:id/featured` com `authorize('featured', 'update')`. Ver `BACKEND.md` §12.
 
 Aceite: marcar no formulário do livro mostra a estrela na grade e a pílula na página; quem não tem a permissão não vê o controle e a API recusa; a estrela nunca encobre o selo de formato.
 
