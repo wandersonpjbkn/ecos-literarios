@@ -156,6 +156,7 @@ watch(
 
 .modal-footer {
   display: flex;
+  flex-wrap: wrap-reverse;
   justify-content: flex-end;
   gap: var(--space-2);
   padding: var(--space-4) var(--space-6);

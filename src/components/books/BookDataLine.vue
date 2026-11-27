@@ -10,24 +10,24 @@
         <span v-if="!chosen.length" class="data-line__optional">(opcional)</span>
       </h4>
       <p :id="textId" class="data-line__text">{{ text }}</p>
-      <div class="data-line__actions">
-        <template v-if="chosen.length">
-          <AppButton ref="action" size="md" :aria-describedby="textId" @click="emit('search')">Trocar</AppButton>
-          <AppButton variant="ghost" size="md" @click="emit('undo')">Desfazer</AppButton>
-        </template>
-        <AppButton
-          v-else
-          ref="action"
-          size="md"
-          :aria-disabled="!canSearch || undefined"
-          :aria-describedby="textId"
-          class="data-line__search"
-          @click="canSearch && emit('search')"
-        >
-          <BaseIcon name="search" aria-hidden="true" />
-          {{ state === 'L3' ? 'Buscar de novo' : 'Buscar capa e dados' }}
-        </AppButton>
-      </div>
+    </div>
+    <div class="data-line__actions">
+      <template v-if="chosen.length">
+        <AppButton ref="action" size="md" :aria-describedby="textId" @click="emit('search')">Trocar</AppButton>
+        <AppButton variant="ghost" size="md" @click="emit('undo')">Desfazer</AppButton>
+      </template>
+      <AppButton
+        v-else
+        ref="action"
+        size="md"
+        :aria-disabled="!canSearch || undefined"
+        :aria-describedby="textId"
+        class="data-line__search"
+        @click="canSearch && emit('search')"
+      >
+        <BaseIcon name="search" aria-hidden="true" />
+        {{ state === 'L3' ? 'Buscar de novo' : 'Buscar capa e dados' }}
+      </AppButton>
     </div>
   </section>
 </template>
@@ -84,15 +84,17 @@ defineExpose({ focus })
 
 <style lang="scss" scoped>
 .data-line {
-  display: flex;
-  gap: var(--space-4);
+  display: grid;
+  grid-template-columns: var(--line-cover-w) minmax(0, 1fr);
+  align-items: start;
+  column-gap: var(--space-4);
   padding: var(--space-4);
   border: 1px solid var(--color-border-default);
   border-radius: var(--radius-lg);
   background: var(--color-surface-default);
 
   &__cover {
-    flex-shrink: 0;
+    grid-row: span 2;
     width: var(--line-cover-w);
     height: var(--line-cover-h);
     border-radius: var(--radius-sm);
@@ -137,6 +139,7 @@ defineExpose({ focus })
   }
 
   &__actions {
+    grid-column: 2;
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2);
@@ -146,6 +149,18 @@ defineExpose({ focus })
   &__search {
     @media (max-width: $bp-phone-max) {
       flex: 1;
+      min-width: 0;
+      white-space: normal;
+    }
+  }
+
+  @media (max-width: $bp-phone-max) {
+    &__cover {
+      grid-row: auto;
+    }
+
+    &__actions {
+      grid-column: 1 / -1;
     }
   }
 }

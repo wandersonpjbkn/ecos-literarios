@@ -1034,7 +1034,7 @@ onMounted(() => {
 
 @media (max-width: $bp-phone-max) {
   .form-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-3);
   }
 

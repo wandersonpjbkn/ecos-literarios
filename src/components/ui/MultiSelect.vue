@@ -390,6 +390,7 @@ onClickOutside(wrapRef, close)
 
 .ms-search {
   flex: 1;
+  min-width: 0;
 
   border: none;
   outline: none;

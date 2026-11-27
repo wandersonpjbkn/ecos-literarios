@@ -207,6 +207,7 @@ watch(
   }
 
   &__group {
+    min-width: 0;
     padding: var(--space-5) 0;
     border: none;
 
