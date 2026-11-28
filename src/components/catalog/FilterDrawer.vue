@@ -266,8 +266,13 @@ watch(
   &__footer {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: var(--space-4);
+    flex-wrap: wrap-reverse;
+    gap: var(--space-2);
+  }
+
+  &__clear,
+  &__apply {
+    flex: 1 1 auto;
   }
 
   button:focus-visible {
