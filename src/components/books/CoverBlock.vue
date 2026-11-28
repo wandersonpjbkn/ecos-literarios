@@ -10,6 +10,10 @@
     <span v-if="featured" class="cover-block__featured" role="img" aria-label="Destaque do clube">
       <BaseIcon name="star" class="cover-block__star" aria-hidden="true" />
     </span>
+
+    <span v-if="clubReading" class="cover-block__reading" role="img" aria-label="Leitura do clube">
+      <BaseIcon name="wings" class="cover-block__wings" aria-hidden="true" />
+    </span>
   </div>
 </template>
 
@@ -29,6 +33,7 @@ const props = defineProps<{
   coverUrl?: string
   size?: 'grid' | 'page'
   featured?: boolean
+  clubReading?: boolean
 }>()
 
 const imageFailed = ref(false)
@@ -140,9 +145,9 @@ watch(
     border-radius: var(--radius-pill);
   }
 
-  &__featured {
+  &__featured,
+  &__reading {
     position: absolute;
-    top: var(--space-2);
     left: var(--space-2);
 
     display: inline-flex;
@@ -157,12 +162,27 @@ watch(
     border-radius: var(--radius-pill);
   }
 
-  &__star {
+  &__featured {
+    top: var(--space-2);
+  }
+
+  &__reading {
+    bottom: var(--space-2);
+  }
+
+  &__star,
+  &__wings {
     width: var(--icon-sm);
     height: var(--icon-sm);
     flex-shrink: 0;
+  }
 
+  &__star {
     color: var(--voice-mark);
+  }
+
+  &__wings {
+    color: var(--voice-reading);
   }
 }
 </style>

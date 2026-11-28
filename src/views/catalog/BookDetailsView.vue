@@ -28,10 +28,11 @@
           <div class="book-page__badges">
             <FilterChip v-if="book.midia" :label="book.midia" :to="catalogLink('midia', book.midia)" />
             <FilterChip v-if="book.categoria" :label="genre" :to="catalogLink('categoria', book.categoria)" />
+            <FilterChip v-if="book.featured" label="Destaque do clube" :to="catalogLink('featured', FEATURED_OPTION)" />
             <FilterChip
-              v-if="book.featured"
-              label="Destaque do clube"
-              :to="catalogLink('featured', FEATURED_OPTION)"
+              v-if="book.clubReading"
+              label="Leitura do clube"
+              :to="catalogLink('clubReading', CLUB_READING_OPTION)"
             />
           </div>
           <h1 class="book-page__title">{{ book.titulo }}</h1>
@@ -58,6 +59,7 @@
             :format="book.midia"
             :cover-url="book.cover_url"
             :featured="book.featured"
+            :club-reading="!!book.clubReading"
           />
           <ReadingActions :book-id="book.id" />
           <ShareButton :title="book.titulo" :path="bookPath" />
@@ -65,6 +67,12 @@
 
         <div class="book-page__main">
           <BookFacts :book="book" />
+
+          <section v-if="book.clubReading" class="book-page__reading" aria-labelledby="reading-title">
+            <h2 id="reading-title" class="book-page__section-title">Leitura do clube</h2>
+            <p class="book-page__reading-month">{{ readingMonth }}</p>
+            <StarRating class="book-page__rating" :value="book.clubReading.rating" label="Nota do clube" />
+          </section>
 
           <QuoteBlock
             :text="book.porque"
@@ -156,6 +164,7 @@ import { useAuthStore, useBooksStore, usePermissionsStore } from '@/stores'
 
 import {
   askGroupLink,
+  CLUB_READING_OPTION,
   FEATURED_OPTION,
   reportLink,
   useApi,
@@ -181,6 +190,7 @@ import EmptyState from '@/components/ui/EmptyState.vue'
 import FilterChip from '@/components/ui/FilterChip.vue'
 import PageStatus from '@/components/ui/PageStatus.vue'
 import PoweredByGoogle from '@/components/ui/PoweredByGoogle.vue'
+import StarRating from '@/components/ui/StarRating.vue'
 
 const RELATED_COUNT = 6
 const SYNOPSIS_COLLAPSE_CHARS = 420
@@ -222,6 +232,12 @@ const bookPath = computed(() =>
   book.value ? router.resolve({ name: 'catalog-book-details', params: { id: book.value.id } }).path : '',
 )
 const genre = computed(() => book.value?.categoria.replace(/-/g, ' ') ?? '')
+const readingMonth = computed(() => {
+  const month = book.value?.clubReading?.month
+  if (!month) return ''
+  const [year = 0, index = 1] = month.split('-').map(Number)
+  return new Date(year, index - 1, 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })
+})
 const coverPage = computed(() => googleBooksPage(book.value?.cover_url))
 
 const separator = (index: number) => {
@@ -426,6 +442,16 @@ watch(book, () => (synopsisOpen.value = !synopsisIsLong.value), { immediate: tru
     font-weight: var(--font-weight-bold);
     letter-spacing: var(--letter-spacing-title);
     color: var(--color-text-default);
+  }
+
+  &__reading-month {
+    margin-top: var(--space-2);
+    font-size: var(--font-size-body);
+    color: var(--color-text-secondary);
+  }
+
+  &__rating {
+    margin-top: var(--space-3);
   }
 
   &__synopsis {

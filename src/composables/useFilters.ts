@@ -10,8 +10,18 @@ import { useBooksStore, usePreferencesStore } from '@/stores'
 import { useUtils } from '@/composables/useUtils'
 
 export const FEATURED_OPTION = 'Só destaques do clube'
+export const CLUB_READING_OPTION = 'Só leituras do clube'
 
-const FILTER_KEYS: FilterKey[] = ['midia', 'categoria', 'subgenres', 'person', 'authors', 'size', 'featured']
+const FILTER_KEYS: FilterKey[] = [
+  'midia',
+  'categoria',
+  'subgenres',
+  'person',
+  'authors',
+  'size',
+  'featured',
+  'clubReading',
+]
 
 const QUERY_PARAM: Record<FilterKey, string> = {
   midia: 'midia',
@@ -21,6 +31,7 @@ const QUERY_PARAM: Record<FilterKey, string> = {
   authors: 'autor',
   size: 'tamanho',
   featured: 'destaque',
+  clubReading: 'leitura',
 }
 
 const SIZES: { slug: string; label: string; phrase: string; match: (book: Book) => boolean }[] = [
@@ -64,6 +75,7 @@ export const describeSelection = (selection: Options): string => {
     selection.authors.length && `de ${orList(selection.authors)}`,
     selection.person.length && `mencionado por ${orList(selection.person)}`,
     selection.featured.length && 'entre os destaques do clube',
+    selection.clubReading.length && 'entre as leituras do clube',
   ]
   return `${parts.filter(Boolean).join(' ')}.`
 }
@@ -73,6 +85,7 @@ const valuesOf = (book: Book, key: FilterKey): string[] => {
   if (key === 'subgenres') return book.subgenreNames ?? []
   if (key === 'authors') return book.authors ?? []
   if (key === 'featured') return book.featured ? [FEATURED_OPTION] : []
+  if (key === 'clubReading') return book.clubReading ? [CLUB_READING_OPTION] : []
   const value = book[key]
   return value ? [value] : []
 }
@@ -162,7 +175,7 @@ export function useFilters() {
 
   const toSlug = (key: FilterKey, value: string) => {
     if (key === 'size') return SIZES.find((size) => size.label === value)?.slug ?? ''
-    if (key === 'featured') return 'sim'
+    if (key === 'featured' || key === 'clubReading') return 'sim'
     return slugify(value)
   }
 

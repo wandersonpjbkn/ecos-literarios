@@ -44,6 +44,7 @@ export const useBooksStore = defineStore(
               person: book.person ?? legacyPerson,
               subgenreNames: book.subgenreNames ?? legacySubgenres ?? [],
               featured: book.featured === true,
+              clubReading: book.clubReading ?? null,
             }),
           )
           return state

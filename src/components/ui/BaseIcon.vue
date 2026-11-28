@@ -29,9 +29,11 @@ const props = defineProps<{
     | 'search'
     | 'sign-out'
     | 'star'
+    | 'star-outline'
     | 'times'
     | 'trash'
     | 'user'
+    | 'wings'
     // brands
     | 'amazon'
     | 'chrome'

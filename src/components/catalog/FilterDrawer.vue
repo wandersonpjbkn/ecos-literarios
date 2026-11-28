@@ -30,7 +30,7 @@
         </fieldset>
 
         <fieldset
-          v-else-if="group.key && (group.key !== 'featured' || sortedOptions(group.key).length)"
+          v-else-if="group.key && (!HIDE_WHEN_EMPTY.includes(group.key) || sortedOptions(group.key).length)"
           class="filter-drawer__group"
           :data-group="group.key"
         >
@@ -103,8 +103,11 @@ type Group = {
   searchable?: boolean
 }
 
+const HIDE_WHEN_EMPTY: FilterKey[] = ['featured', 'clubReading']
+
 const GROUPS: Group[] = [
   { title: 'Destaque do clube', key: 'featured' },
+  { title: 'Leitura do clube', key: 'clubReading' },
   { title: 'Gênero', key: 'categoria', more: ['gêneros', 'gênero', 'o'] },
   { title: 'Subgênero', key: 'subgenres', searchable: true },
   { title: 'Tamanho', key: 'size' },

@@ -13,7 +13,7 @@ import { useCategoryColors } from '@/composables/useCategoryColors'
 import { useEcoOfTheWeek } from '@/composables/useEcoOfTheWeek'
 import { useEntityCrud } from '@/composables/useEntityCrud'
 import { useErrorReporter } from '@/composables/useErrorReporter'
-import { describeSelection, FEATURED_OPTION, useFilters } from '@/composables/useFilters'
+import { CLUB_READING_OPTION, describeSelection, FEATURED_OPTION, useFilters } from '@/composables/useFilters'
 import { rememberCatalog, rememberMyBooks, useLastCatalog, useLastList } from '@/composables/useLastCatalog'
 import { usePageMeta } from '@/composables/usePageMeta'
 import { loadMyReading, useReading } from '@/composables/useReading'
@@ -27,6 +27,7 @@ export {
   useEntityCrud,
   describeSelection,
   FEATURED_OPTION,
+  CLUB_READING_OPTION,
   useFilters,
   useCatalogSearch,
   useCatalogNotice,

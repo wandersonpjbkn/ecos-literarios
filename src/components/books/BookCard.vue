@@ -6,6 +6,7 @@
       :format="book.midia"
       :cover-url="book.cover_url"
       :featured="book.featured"
+      :club-reading="!!book.clubReading"
     />
 
     <p class="book-card__author">
@@ -33,6 +34,7 @@ const label = computed(() =>
   [
     props.book.titulo,
     props.book.featured && 'Destaque do clube',
+    props.book.clubReading && 'Leitura do clube',
     authorLineSpoken(props.book.authors),
     !props.hideMention && props.book.person && `mencionado por ${props.book.person}`,
   ]

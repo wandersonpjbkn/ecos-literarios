@@ -13,6 +13,7 @@ import type {
   BookSearchSource,
   BookForEdit,
   BookPayload,
+  ClubReading,
   SupportEntity,
   Book,
   ApiBook,
@@ -59,6 +60,7 @@ const normalizeBook = (raw: ApiBook): Book => ({
   isbn: raw.isbn,
   publisher: raw.publisher,
   featured: raw.featured === true,
+  clubReading: raw.clubReading ?? null,
   subgenreNames: raw.subgeneros.map((s) => (typeof s === 'string' ? s : s.nome.toLowerCase())),
 })
 
@@ -295,6 +297,13 @@ export const setBookFeatured = (id: string, featured: boolean) =>
     `/books/${id}/featured`,
     { method: 'PATCH', body: JSON.stringify({ featured }) },
     'Não foi possível salvar o destaque. Tente de novo.',
+  )
+
+export const setBookClubReading = (id: string, clubReading: ClubReading | null) =>
+  authedRequest<BookPayload>(
+    `/books/${id}/club-reading`,
+    { method: 'PATCH', body: JSON.stringify({ clubReading }) },
+    'Não foi possível salvar a leitura do clube. Tente de novo.',
   )
 
 export const removeBook = (id: string) =>

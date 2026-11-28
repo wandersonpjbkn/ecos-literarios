@@ -41,6 +41,12 @@ export interface Book {
   published_year?: number
   added_at?: string
   featured: boolean
+  clubReading: ClubReading | null
+}
+
+export interface ClubReading {
+  month: string
+  rating: number | null
 }
 
 export type ReadingStatus = 'quero_ler' | 'lido'
@@ -56,7 +62,7 @@ export interface ReadingCounts {
   lido: number
 }
 
-export type FilterKey = 'midia' | 'categoria' | 'subgenres' | 'person' | 'authors' | 'size' | 'featured'
+export type FilterKey = 'midia' | 'categoria' | 'subgenres' | 'person' | 'authors' | 'size' | 'featured' | 'clubReading'
 
 export type Options = Record<FilterKey, string[]>
 
@@ -87,6 +93,7 @@ export interface BookPayload {
   page_count?: number
   published_year?: number
   featured?: boolean
+  clubReading?: ClubReading | null
 }
 
 export interface SupportEntity {
@@ -137,6 +144,7 @@ export interface ApiBook {
   publisher?: string
   subgeneros: (ApiPopulated | string)[]
   featured?: boolean
+  clubReading?: ClubReading | null
 }
 
 export interface MyClaimStatus {
@@ -171,6 +179,7 @@ export type Resource =
   | 'permissions'
   | 'claim'
   | 'featured'
+  | 'clubReading'
 
 export type Action = 'create' | 'read' | 'update' | 'delete'
 
