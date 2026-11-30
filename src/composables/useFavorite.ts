@@ -19,6 +19,7 @@ export function useFavorite(bookId: Ref<string | undefined>) {
 
   const toggle = () =>
     run(async (id) => {
+      await loadMyFavorites(auth.user?._id)
       const next = !store.bookIds.has(id)
       if (next) await saveFavorite(id)
       else await removeFavorite(id)

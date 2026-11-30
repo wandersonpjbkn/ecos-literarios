@@ -36,6 +36,7 @@ export function useReading(bookId: Ref<string | undefined>) {
 
   const change = (next: ReadingStatus | null) =>
     run(async (id) => {
+      await loadMyReading(auth.user?._id)
       if (next) await saveReading(id, next)
       else await removeReading(id)
       store.set(id, next)
