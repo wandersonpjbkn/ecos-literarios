@@ -2,23 +2,11 @@
   <dl class="facts">
     <div class="facts__item">
       <dt>Publicado em</dt>
-      <dd :class="{ 'is-missing': !book.published_year }">{{ book.published_year || 'não sabemos' }}</dd>
+      <dd :class="{ 'is-missing': !book.published_year }">{{ book.published_year || 'ninguém anotou' }}</dd>
     </div>
     <div class="facts__item">
       <dt>Páginas</dt>
       <dd :class="{ 'is-missing': !book.page_count }">{{ book.page_count || 'ninguém anotou' }}</dd>
-    </div>
-    <div v-if="book.categoria" class="facts__item">
-      <dt>Gênero</dt>
-      <dd>
-        <RouterLink :to="catalogLink('categoria', book.categoria)" class="facts__link">{{ genre }}</RouterLink>
-      </dd>
-    </div>
-    <div v-if="book.midia" class="facts__item">
-      <dt>Formato</dt>
-      <dd>
-        <RouterLink :to="catalogLink('midia', book.midia)" class="facts__link">{{ book.midia }}</RouterLink>
-      </dd>
     </div>
     <div v-if="book.publisher" class="facts__item">
       <dt>Editora</dt>
@@ -28,19 +16,11 @@
 </template>
 
 <script lang="ts" setup>
-import { computed } from 'vue'
-
 import type { Book } from '@/types'
 
-import { useFilters } from '@/composables'
-
-const props = defineProps<{
+defineProps<{
   book: Book
 }>()
-
-const { catalogLink } = useFilters()
-
-const genre = computed(() => props.book.categoria.replace(/-/g, ' '))
 </script>
 
 <style lang="scss" scoped>
@@ -55,7 +35,7 @@ const genre = computed(() => props.book.categoria.replace(/-/g, ' '))
   border-radius: var(--radius-lg);
 
   @media (min-width: $bp-tablet-min) {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   &__item {
@@ -80,14 +60,6 @@ const genre = computed(() => props.book.categoria.replace(/-/g, ' '))
         color: var(--color-text-secondary);
       }
     }
-  }
-
-  &__link {
-    @include text-link;
-
-    display: inline-flex;
-    min-height: var(--touch-min);
-    align-items: center;
   }
 }
 </style>

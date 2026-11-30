@@ -18,22 +18,23 @@
     </EmptyState>
 
     <template v-if="book">
-      <RouterLink :to="lastList.path" class="book-page__back">
-        <BaseIcon name="arrow-left" aria-hidden="true" />
-        Voltar {{ lastList.label }}
-      </RouterLink>
+      <div class="book-page__top">
+        <RouterLink :to="lastList.path" class="book-page__back">
+          <BaseIcon name="arrow-left" aria-hidden="true" />
+          Voltar {{ lastList.label }}
+        </RouterLink>
+        <AppButton v-if="canEdit" size="md" :disabled="!canWrite" @click="openEditor(book.id)">
+          <BaseIcon name="pencil" aria-hidden="true" />
+          Editar
+        </AppButton>
+      </div>
+      <AppNotice v-if="editError" :text="editError" retry @retry="openEditor(book.id, editFocus)" />
 
       <div class="book-page__layout">
         <header class="book-page__head">
           <div class="book-page__badges">
             <FilterChip v-if="book.midia" :label="book.midia" :to="catalogLink('midia', book.midia)" />
             <FilterChip v-if="book.categoria" :label="genre" :to="catalogLink('categoria', book.categoria)" />
-            <FilterChip v-if="book.featured" :label="FEATURED_OPTION" :to="catalogLink('special', FEATURED_OPTION)" />
-            <FilterChip
-              v-if="book.clubReading"
-              :label="CLUB_READING_OPTION"
-              :to="catalogLink('special', CLUB_READING_OPTION)"
-            />
           </div>
           <h1 class="book-page__title">{{ book.titulo }}</h1>
           <p v-if="book.authors.length" class="book-page__authors">
@@ -66,61 +67,75 @@
         </aside>
 
         <div class="book-page__main">
-          <BookFacts :book="book" />
-
-          <section v-if="book.clubReading" class="book-page__reading" aria-labelledby="reading-title">
-            <h2 id="reading-title" class="book-page__section-title">Leitura do encontro</h2>
-            <p class="book-page__reading-month">{{ readingMonth }}</p>
-            <StarRating class="book-page__rating" :value="book.clubReading.rating" label="Nota do clube" />
-          </section>
-
-          <QuoteBlock
-            :text="book.porque"
-            :person="book.person"
-            :is-author="isOwner"
-            :can-write="canWrite"
-            :ask-link="askPerson"
-            @write="openEditor(book.id, 'porque')"
-          />
-
-          <div>
-            <BookFixLine
-              :book="book"
-              :can-edit="canEdit"
+          <section aria-labelledby="comment-title">
+            <h2 id="comment-title" class="book-page__section-title">Comentário</h2>
+            <QuoteBlock
+              class="book-page__section-body"
+              :text="book.porque"
+              :person="book.person"
+              :is-author="isOwner"
               :can-write="canWrite"
-              :ask-link="report"
-              @edit="openEditor(book.id)"
+              :ask-link="askPerson"
+              @write="openEditor(book.id, 'porque')"
             />
-            <AppNotice v-if="editError" :text="editError" retry @retry="openEditor(book.id, editFocus)" />
-          </div>
-
-          <section v-if="book.synopsis" class="book-page__about" aria-labelledby="about-title">
-            <h2 id="about-title" class="book-page__section-title">Sobre o livro</h2>
-            <p :id="synopsisId" class="book-page__synopsis" :class="{ 'is-collapsed': !synopsisOpen }">
-              {{ book.synopsis }}
-            </p>
-            <AppButton
-              v-if="synopsisIsLong"
-              variant="ghost"
-              size="md"
-              class="book-page__more"
-              :aria-expanded="synopsisOpen"
-              :aria-controls="synopsisId"
-              @click="synopsisOpen = !synopsisOpen"
-            >
-              {{ synopsisOpen ? 'Mostrar menos' : 'Ler o resto' }}
-            </AppButton>
           </section>
 
-          <section v-if="book.subgenreNames.length" class="book-page__tags" aria-labelledby="tags-title">
-            <h2 id="tags-title" class="book-page__section-title">Subgêneros</h2>
-            <div class="book-page__chips">
-              <FilterChip
-                v-for="tag in book.subgenreNames"
-                :key="tag"
-                :label="tag"
-                :to="catalogLink('subgenres', tag)"
-              />
+          <section v-if="book.featured || book.clubReading" aria-labelledby="special-title">
+            <h2 id="special-title" class="book-page__section-title">Especial</h2>
+            <ul class="club-marks book-page__section-body">
+              <li v-if="book.featured" class="club-marks__item">
+                <FilterChip :label="FEATURED_OPTION" :to="catalogLink('special', FEATURED_OPTION)" />
+              </li>
+              <li v-if="book.clubReading" class="club-marks__item">
+                <FilterChip :label="CLUB_READING_OPTION" :to="catalogLink('special', CLUB_READING_OPTION)" />
+                <dl class="club-marks__reading">
+                  <div>
+                    <dt>Mês do encontro</dt>
+                    <dd>{{ readingMonth }}</dd>
+                  </div>
+                  <div>
+                    <dt>Nota do clube</dt>
+                    <dd><StarRating :value="book.clubReading.rating" label="Nota do clube" /></dd>
+                  </div>
+                </dl>
+              </li>
+            </ul>
+          </section>
+
+          <section aria-labelledby="about-title">
+            <h2 id="about-title" class="book-page__section-title">Sobre o livro</h2>
+            <div class="book-page__about book-page__section-body">
+              <BookFacts :book="book" />
+              <BookFixLine v-if="!canEdit" :book="book" :ask-link="report" />
+
+              <div v-if="book.synopsis">
+                <p :id="synopsisId" class="book-page__synopsis" :class="{ 'is-collapsed': !synopsisOpen }">
+                  {{ book.synopsis }}
+                </p>
+                <AppButton
+                  v-if="synopsisIsLong"
+                  variant="ghost"
+                  size="md"
+                  class="book-page__more"
+                  :aria-expanded="synopsisOpen"
+                  :aria-controls="synopsisId"
+                  @click="synopsisOpen = !synopsisOpen"
+                >
+                  {{ synopsisOpen ? 'Mostrar menos' : 'Ler o resto' }}
+                </AppButton>
+              </div>
+
+              <div v-if="book.subgenreNames.length">
+                <h3 class="book-page__subtitle">Subgêneros</h3>
+                <div class="book-page__chips">
+                  <FilterChip
+                    v-for="tag in book.subgenreNames"
+                    :key="tag"
+                    :label="tag"
+                    :to="catalogLink('subgenres', tag)"
+                  />
+                </div>
+              </div>
             </div>
           </section>
         </div>
@@ -284,6 +299,14 @@ watch(book, () => (synopsisOpen.value = !synopsisIsLong.value), { immediate: tru
     padding: var(--space-6) var(--space-8) var(--space-24);
   }
 
+  &__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
   &__back {
     display: inline-flex;
     min-height: var(--touch-min);
@@ -338,18 +361,10 @@ watch(book, () => (synopsisOpen.value = !synopsisIsLong.value), { immediate: tru
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2);
-
-    @media (max-width: $bp-phone-max) {
-      display: none;
-    }
   }
 
   &__title {
     margin-top: var(--space-3);
-
-    @media (max-width: $bp-phone-max) {
-      margin-top: 0;
-    }
     font-size: var(--font-size-display-m);
     line-height: var(--line-height-display);
     font-weight: var(--font-weight-bold);
@@ -434,7 +449,11 @@ watch(book, () => (synopsisOpen.value = !synopsisIsLong.value), { immediate: tru
     display: flex;
     min-width: 0;
     flex-direction: column;
-    gap: var(--space-6);
+    gap: var(--space-10);
+
+    @media (min-width: $bp-tablet-min) {
+      gap: var(--space-14);
+    }
   }
 
   &__section-title {
@@ -444,18 +463,23 @@ watch(book, () => (synopsisOpen.value = !synopsisIsLong.value), { immediate: tru
     color: var(--color-text-default);
   }
 
-  &__reading-month {
-    margin-top: var(--space-2);
-    font-size: var(--font-size-body);
-    color: var(--color-text-secondary);
-  }
-
-  &__rating {
+  &__section-body {
     margin-top: var(--space-3);
   }
 
+  &__about {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+  }
+
+  &__subtitle {
+    font-size: var(--font-size-ui);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text-default);
+  }
+
   &__synopsis {
-    margin-top: var(--space-2);
     font-size: var(--font-size-body);
     line-height: var(--line-height-text);
     color: var(--color-text-secondary);
@@ -475,9 +499,49 @@ watch(book, () => (synopsisOpen.value = !synopsisIsLong.value), { immediate: tru
 
   &__chips {
     display: flex;
-    margin-top: var(--space-3);
+    margin-top: var(--space-2);
     flex-wrap: wrap;
     gap: var(--space-2);
+  }
+}
+
+.club-marks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--color-border-default);
+
+  &__item {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding: var(--space-4) 0;
+    border-bottom: 1px solid var(--color-border-default);
+  }
+
+  &__reading {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, max-content));
+    column-gap: var(--space-6);
+    row-gap: var(--space-3);
+    margin: 0;
+
+    @media (min-width: $bp-tablet-min) {
+      column-gap: var(--space-10);
+    }
+
+    dt {
+      font-size: var(--font-size-caption);
+      color: var(--color-text-subtle);
+    }
+
+    dd {
+      margin: var(--space-1) 0 0;
+      font-size: var(--font-size-body);
+      font-weight: var(--font-weight-semibold);
+      color: var(--color-text-default);
+    }
   }
 }
 
