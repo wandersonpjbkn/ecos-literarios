@@ -28,11 +28,11 @@
           <div class="book-page__badges">
             <FilterChip v-if="book.midia" :label="book.midia" :to="catalogLink('midia', book.midia)" />
             <FilterChip v-if="book.categoria" :label="genre" :to="catalogLink('categoria', book.categoria)" />
-            <FilterChip v-if="book.featured" label="Destaque do clube" :to="catalogLink('featured', FEATURED_OPTION)" />
+            <FilterChip v-if="book.featured" :label="FEATURED_OPTION" :to="catalogLink('special', FEATURED_OPTION)" />
             <FilterChip
               v-if="book.clubReading"
-              label="Leitura do clube"
-              :to="catalogLink('clubReading', CLUB_READING_OPTION)"
+              :label="CLUB_READING_OPTION"
+              :to="catalogLink('special', CLUB_READING_OPTION)"
             />
           </div>
           <h1 class="book-page__title">{{ book.titulo }}</h1>
@@ -69,7 +69,7 @@
           <BookFacts :book="book" />
 
           <section v-if="book.clubReading" class="book-page__reading" aria-labelledby="reading-title">
-            <h2 id="reading-title" class="book-page__section-title">Leitura do clube</h2>
+            <h2 id="reading-title" class="book-page__section-title">Leitura do encontro</h2>
             <p class="book-page__reading-month">{{ readingMonth }}</p>
             <StarRating class="book-page__rating" :value="book.clubReading.rating" label="Nota do clube" />
           </section>

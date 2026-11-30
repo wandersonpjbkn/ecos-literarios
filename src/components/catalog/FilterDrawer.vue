@@ -103,13 +103,14 @@ type Group = {
   searchable?: boolean
 }
 
-const HIDE_WHEN_EMPTY: FilterKey[] = ['featured', 'clubReading']
+const HIDE_WHEN_EMPTY: FilterKey[] = ['special']
+
+const FIXED_ORDER: FilterKey[] = ['size', 'special']
 
 const GROUPS: Group[] = [
-  { title: 'Destaque do clube', key: 'featured' },
-  { title: 'Leitura do clube', key: 'clubReading' },
   { title: 'Gênero', key: 'categoria', more: ['gêneros', 'gênero', 'o'] },
   { title: 'Subgênero', key: 'subgenres', searchable: true },
+  { title: 'Especial', key: 'special' },
   { title: 'Tamanho', key: 'size' },
   { title: 'O que você quer ver' },
   { title: 'Quem mencionou', key: 'person', more: ['pessoas', 'pessoa', 'a'] },
@@ -160,7 +161,7 @@ const byCount = (key: FilterKey) => (a: string, b: string) =>
   (optionCounts.value[key][b] ?? 0) - (optionCounts.value[key][a] ?? 0) || a.localeCompare(b, 'pt-BR')
 
 const sortedOptions = (key: FilterKey) =>
-  key === 'size' ? options.value[key] : [...options.value[key]].sort(byCount(key))
+  FIXED_ORDER.includes(key) ? options.value[key] : [...options.value[key]].sort(byCount(key))
 
 const visibleOptions = (group: Group) => {
   const all = sortedOptions(group.key!)

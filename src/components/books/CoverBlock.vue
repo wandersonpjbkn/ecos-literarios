@@ -11,7 +11,7 @@
       <BaseIcon name="star" class="cover-block__star" aria-hidden="true" />
     </span>
 
-    <span v-if="clubReading" class="cover-block__reading" role="img" aria-label="Leitura do clube">
+    <span v-if="clubReading" class="cover-block__reading" role="img" aria-label="Leitura do encontro">
       <BaseIcon name="wings" class="cover-block__wings" aria-hidden="true" />
     </span>
   </div>

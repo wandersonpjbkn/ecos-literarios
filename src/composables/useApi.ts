@@ -326,7 +326,7 @@ export const setBookClubReading = (id: string, clubReading: ClubReading | null) 
   authedRequest<BookPayload>(
     `/books/${id}/club-reading`,
     { method: 'PATCH', body: JSON.stringify({ clubReading }) },
-    'Não foi possível salvar a leitura do clube. Tente de novo.',
+    'Não foi possível salvar a leitura do encontro. Tente de novo.',
   )
 
 export const removeBook = (id: string) =>

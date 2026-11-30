@@ -67,7 +67,7 @@ export interface ReadingCounts {
   lido: number
 }
 
-export type FilterKey = 'midia' | 'categoria' | 'subgenres' | 'person' | 'authors' | 'size' | 'featured' | 'clubReading'
+export type FilterKey = 'midia' | 'categoria' | 'subgenres' | 'person' | 'authors' | 'size' | 'special'
 
 export type Options = Record<FilterKey, string[]>
 

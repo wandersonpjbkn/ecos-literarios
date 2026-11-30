@@ -134,22 +134,49 @@
               :rows="3"
               :disabled="isSaving"
             />
-            <CheckRow
-              v-if="canFeature"
+            <BookDataLine
+              v-if="canSearchData"
+              ref="dataLine"
               class="form-grid__full"
-              label="Destaque do clube"
-              :checked="form.featured"
-              :disabled="isSaving"
-              @change="form.featured = !form.featured"
+              :can-search="!!form.titulo.trim() && form.authors.length > 0"
+              :editing="isEditMode"
+              :has-cover="!!form.cover_url"
+              :has-synopsis="!!form.synopsis"
+              :cover-url="form.cover_url || undefined"
+              :chosen="chosenLabels"
+              @search="openSearch"
+              @undo="undoChoice"
             />
-            <CheckRow
-              v-if="canMarkReading"
-              class="form-grid__full"
-              label="Leitura do clube"
-              :checked="form.clubReading"
-              :disabled="isSaving"
-              @change="toggleClubReading"
-            />
+          </div>
+        </section>
+
+        <section v-if="canFeature || canMarkReading" class="form-section" aria-labelledby="bf-special">
+          <h3 id="bf-special" class="form-section__title">Especial</h3>
+          <div class="form-grid">
+            <div v-if="canFeature" class="form-grid__full special-option">
+              <CheckRow
+                label="Destaque do clube"
+                aria-describedby="bf-featured-hint"
+                :checked="form.featured"
+                :disabled="isSaving"
+                @change="form.featured = !form.featured"
+              />
+              <p id="bf-featured-hint" class="special-option__hint">
+                Livro que marcou o clube. Ganha uma estrela na capa.
+              </p>
+            </div>
+            <div v-if="canMarkReading" class="form-grid__full special-option">
+              <CheckRow
+                label="Leitura do encontro"
+                aria-describedby="bf-reading-hint"
+                :checked="form.clubReading"
+                :disabled="isSaving"
+                @change="toggleClubReading"
+              />
+              <p id="bf-reading-hint" class="special-option__hint">
+                Livro lido em um encontro. Abre o mês e a nota do clube.
+              </p>
+            </div>
             <template v-if="canMarkReading && form.clubReading">
               <AppField label="Mês da leitura">
                 <template #default="{ labelId }">
@@ -181,19 +208,6 @@
                 :disabled="isSaving"
               />
             </template>
-            <BookDataLine
-              v-if="canSearchData"
-              ref="dataLine"
-              class="form-grid__full"
-              :can-search="!!form.titulo.trim() && form.authors.length > 0"
-              :editing="isEditMode"
-              :has-cover="!!form.cover_url"
-              :has-synopsis="!!form.synopsis"
-              :cover-url="form.cover_url || undefined"
-              :chosen="chosenLabels"
-              @search="openSearch"
-              @undo="undoChoice"
-            />
           </div>
         </section>
 
@@ -911,8 +925,8 @@ const applyClubReading = async (bookId: string): Promise<string> => {
   } catch (e) {
     useErrorReporter().captureException(e, { context: 'BookFormDrawer.clubReading' })
     return isEditMode.value
-      ? 'O livro foi salvo, mas a leitura do clube não. Tente de novo.'
-      : 'O livro foi adicionado, mas a leitura do clube não. Abra o livro para marcar de novo.'
+      ? 'O livro foi salvo, mas a leitura do encontro não. Tente de novo.'
+      : 'O livro foi adicionado, mas a leitura do encontro não. Abra o livro para marcar de novo.'
   }
 }
 
@@ -1071,6 +1085,18 @@ onMounted(() => {
 
   &__more {
     margin-top: var(--space-3);
+  }
+}
+
+.special-option {
+  display: flex;
+  flex-direction: column;
+
+  &__hint {
+    margin: 0;
+    padding-left: calc(var(--control-box) + var(--space-3));
+    font-size: var(--font-size-meta);
+    color: var(--color-text-subtle);
   }
 }
 
