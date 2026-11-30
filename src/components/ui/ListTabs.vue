@@ -1,10 +1,18 @@
 <template>
   <div class="list-tabs">
-    <div class="list-tabs__bar" role="tablist" :aria-label="label" @keydown="onKeydown">
+    <div
+      ref="bar"
+      class="list-tabs__bar"
+      :class="{ 'has-more-start': edges.start, 'has-more-end': edges.end }"
+      role="tablist"
+      :aria-label="label"
+      @keydown="onKeydown"
+    >
       <button
         v-for="tab in tabs"
         :id="tabId(tab.key)"
         :key="tab.key"
+        ref="tabButtons"
         type="button"
         class="list-tabs__btn"
         :class="{ 'is-active': active === tab.key }"
@@ -26,7 +34,8 @@
 </template>
 
 <script lang="ts" setup>
-import { nextTick, useId, watch } from 'vue'
+import { useEventListener, useResizeObserver } from '@vueuse/core'
+import { nextTick, onMounted, ref, useId, watch } from 'vue'
 
 export type ListTab = { key: string; label: string; count?: number }
 
@@ -41,6 +50,35 @@ const emit = defineEmits<{ select: [key: string] }>()
 const id = useId()
 const panelId = `${id}-panel`
 const tabId = (key: string) => `${id}-tab-${key}`
+
+const bar = ref<HTMLElement | null>(null)
+const tabButtons = ref<HTMLElement[]>([])
+const edges = ref({ start: false, end: false })
+
+const measureEdges = () => {
+  const el = bar.value
+  if (!el) return
+  edges.value = {
+    start: el.scrollLeft > 1,
+    end: el.scrollLeft + el.clientWidth < el.scrollWidth - 1,
+  }
+}
+
+useEventListener(bar, 'scroll', measureEdges, { passive: true })
+useResizeObserver(() => [bar.value, ...tabButtons.value], measureEdges)
+
+const revealActive = () => {
+  const tab = document.getElementById(tabId(props.active))
+  if (!bar.value || !tab) return
+  const edge = bar.value.getBoundingClientRect()
+  const box = tab.getBoundingClientRect()
+  if (box.left < edge.left) bar.value.scrollLeft -= edge.left - box.left
+  else if (box.right > edge.right) bar.value.scrollLeft += box.right - edge.right
+  measureEdges()
+}
+
+onMounted(revealActive)
+watch(() => props.active, revealActive, { flush: 'post' })
 
 let focusWhenActive: string | null = null
 watch(
@@ -79,6 +117,20 @@ const onKeydown = (event: KeyboardEvent) => {
 
     &::-webkit-scrollbar {
       display: none;
+    }
+
+    --fade: var(--space-8);
+
+    &.has-more-end {
+      mask-image: linear-gradient(to right, #000 calc(100% - var(--fade)), transparent);
+    }
+
+    &.has-more-start {
+      mask-image: linear-gradient(to left, #000 calc(100% - var(--fade)), transparent);
+    }
+
+    &.has-more-start.has-more-end {
+      mask-image: linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
     }
   }
 }

@@ -150,6 +150,67 @@
           </div>
         </section>
 
+        <section v-if="canFeature || canMarkReading" class="form-section" aria-labelledby="bf-special">
+          <h3 id="bf-special" class="form-section__title">Especial</h3>
+          <div class="form-grid">
+            <div v-if="canFeature" class="form-grid__full special-option">
+              <CheckRow
+                label="Destaque do clube"
+                aria-describedby="bf-featured-hint"
+                :checked="form.featured"
+                :disabled="isSaving"
+                @change="form.featured = !form.featured"
+              />
+              <p id="bf-featured-hint" class="special-option__hint">
+                Livro que marcou o clube. Ganha uma estrela na capa.
+              </p>
+            </div>
+            <div v-if="canMarkReading" class="form-grid__full special-option">
+              <CheckRow
+                label="Leitura do encontro"
+                aria-describedby="bf-reading-hint"
+                :checked="form.clubReading"
+                :disabled="isSaving"
+                @change="toggleClubReading"
+              />
+              <p id="bf-reading-hint" class="special-option__hint">
+                Livro lido em um encontro. Abre o mês e a nota do clube.
+              </p>
+            </div>
+            <template v-if="canMarkReading && form.clubReading">
+              <AppField label="Mês da leitura">
+                <template #default="{ labelId }">
+                  <MultiSelect
+                    label="Escolher o mês"
+                    :labelledby="labelId"
+                    :options="MONTH_OPTIONS"
+                    :selected="form.readingMonth"
+                    :multiple="false"
+                    :searchable="false"
+                    @toggle="(v) => (form.readingMonth = v)"
+                  />
+                </template>
+              </AppField>
+              <AppField
+                v-model="form.readingYear"
+                trim
+                label="Ano da leitura"
+                type="number"
+                min="0"
+                step="1"
+                :disabled="isSaving"
+                autocomplete="off"
+              />
+              <StarRatingInput
+                v-model="form.readingRating"
+                class="form-grid__full"
+                label="Nota do clube"
+                :disabled="isSaving"
+              />
+            </template>
+          </div>
+        </section>
+
         <section class="form-section form-section--optional">
           <button
             type="button"
@@ -308,14 +369,22 @@
 import { ref, reactive, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 
 import { joinWords } from '@/data/words'
-import type { BookCandidate, BookPayload } from '@/types'
+import type { BookCandidate, BookPayload, ClubReading } from '@/types'
 
 import { useAuthStore, usePermissionsStore } from '@/stores'
 
 import { useEntityCrud, useErrorReporter, useToast } from '@/composables'
 import { reloadAccount } from '@/composables/accountSync'
 import { errorText } from '@/composables/apiError'
-import { claimRegister, getPeople, removeBook, saveBook, useApi } from '@/composables/useApi'
+import {
+  claimRegister,
+  getPeople,
+  removeBook,
+  saveBook,
+  setBookClubReading,
+  setBookFeatured,
+  useApi,
+} from '@/composables/useApi'
 import { useBackCloses } from '@/composables/useBackCloses'
 import { useBookSearch } from '@/composables/useBookSearch'
 
@@ -326,12 +395,18 @@ import AppButton from '@/components/ui/AppButton.vue'
 import AppDrawer from '@/components/ui/AppDrawer.vue'
 import AppField from '@/components/ui/AppField.vue'
 import AppNotice from '@/components/ui/AppNotice.vue'
+import CheckRow from '@/components/ui/CheckRow.vue'
 import ConfirmModal from '@/components/ui/ConfirmModal.vue'
 import MultiSelect from '@/components/ui/MultiSelect.vue'
+import StarRatingInput from '@/components/ui/StarRatingInput.vue'
 
 const USER = 'user:'
 const NAME = 'name:'
 const NEW_NAME = 'new:'
+const MONTH_OPTIONS = Array.from({ length: 12 }, (_, index) => {
+  const label = new Date(2000, index, 1).toLocaleDateString('pt-BR', { month: 'long' })
+  return { label: label.charAt(0).toUpperCase() + label.slice(1), value: String(index + 1).padStart(2, '0') }
+})
 
 const props = defineProps<{
   book: BookPayload | null
@@ -375,6 +450,11 @@ const form = reactive({
   synopsis: '',
   page_count: '',
   published_year: '',
+  featured: false,
+  clubReading: false,
+  readingMonth: '',
+  readingYear: '',
+  readingRating: null as number | null,
 })
 
 const showMore = ref(false)
@@ -406,6 +486,8 @@ const cancel = async () => {
 
 const people = ref<{ user_id: string | null; name: string }[]>([])
 const initialPerson = ref('')
+const initialFeatured = ref(false)
+const initialReading = ref<ClubReading | null>(null)
 const currentAccount = ref<{ value: string; label: string } | null>(null)
 
 const peopleError = ref('')
@@ -417,6 +499,8 @@ const claimError = ref('')
 let closeTimer: ReturnType<typeof setTimeout> | undefined
 
 const isMemberScope = computed(() => !permissions.can('books', 'update'))
+const canFeature = computed(() => !isMemberScope.value && permissions.can('featured', 'update'))
+const canMarkReading = computed(() => !isMemberScope.value && permissions.can('clubReading', 'update'))
 const canSearchData = computed(() => permissions.can('books', 'create') || permissions.can('books', 'update'))
 
 const isEditMode = computed(() => !!props.book)
@@ -428,13 +512,27 @@ const missingText = computed(() => {
     !form.authors.length && 'o autor',
     !form.midia && 'o formato',
     !form.categoria && 'o gênero',
+    ...readingMissing.value,
   ].filter(Boolean) as string[]
   if (!missing.length) return ''
   return `${missing.length === 1 ? 'Falta' : 'Faltam'} ${joinWords(missing)}.`
 })
 
+const readingMissing = computed(() =>
+  canMarkReading.value && form.clubReading
+    ? [!form.readingMonth && 'o mês da leitura', !/^\d{4}$/.test(form.readingYear) && 'o ano da leitura'].filter(
+        (part): part is string => !!part,
+      )
+    : [],
+)
+
 const isValid = computed(
-  () => form.titulo.trim().length > 0 && form.authors.length > 0 && form.midia.length > 0 && form.categoria.length > 0,
+  () =>
+    form.titulo.trim().length > 0 &&
+    form.authors.length > 0 &&
+    form.midia.length > 0 &&
+    form.categoria.length > 0 &&
+    !readingMissing.value.length,
 )
 
 const canAddName = computed(() => permissions.can('claim', 'create'))
@@ -569,6 +667,9 @@ const resetForm = (): void => {
   form.synopsis = ''
   form.page_count = ''
   form.published_year = ''
+  form.featured = false
+  initialFeatured.value = false
+  adoptReading(null)
 }
 
 const adoptOptional = (book: BookPayload): void => {
@@ -589,6 +690,9 @@ const populateForm = (book: BookPayload): void => {
   form.person = book.quem_user_id ? `${USER}${book.quem_user_id._id}` : book.quem_nome ? `${NAME}${book.quem_nome}` : ''
   currentAccount.value = book.quem_user_id ? { value: form.person, label: book.quem_user_id.name } : null
   form.porque = book.porque ?? ''
+  form.featured = book.featured === true
+  initialFeatured.value = form.featured
+  adoptReading(book.clubReading ?? null)
   adoptOptional(book)
 }
 
@@ -779,6 +883,56 @@ const resolvePickedItems = async () => {
   for (const [index, value] of form.subgeneros.entries()) form.subgeneros[index] = await resolvePicked(subgenres, value)
 }
 
+const applyFeatured = async (bookId: string): Promise<string> => {
+  if (!canFeature.value || form.featured === initialFeatured.value) return ''
+  try {
+    await setBookFeatured(bookId, form.featured)
+    initialFeatured.value = form.featured
+    return ''
+  } catch (e) {
+    useErrorReporter().captureException(e, { context: 'BookFormDrawer.featured' })
+    return isEditMode.value
+      ? 'O livro foi salvo, mas o destaque não. Tente de novo.'
+      : 'O livro foi adicionado, mas o destaque não. Abra o livro para marcar de novo.'
+  }
+}
+
+const readingPayload = (): ClubReading | null =>
+  form.clubReading ? { month: `${form.readingYear}-${form.readingMonth}`, rating: form.readingRating } : null
+
+const readingFields = (reading: ClubReading | null) => {
+  const [year = '', month = ''] = reading?.month.split('-') ?? []
+  return { clubReading: !!reading, readingMonth: month, readingYear: year, readingRating: reading?.rating ?? null }
+}
+
+const adoptReading = (reading: ClubReading | null): void => {
+  Object.assign(form, readingFields(reading))
+  initialReading.value = reading
+}
+
+const toggleClubReading = () => {
+  form.clubReading = !form.clubReading
+  if (form.clubReading && !form.readingYear) form.readingYear = String(new Date().getFullYear())
+}
+
+const applyClubReading = async (bookId: string): Promise<string> => {
+  const reading = readingPayload()
+  if (!canMarkReading.value || JSON.stringify(reading) === JSON.stringify(initialReading.value)) return ''
+  try {
+    await setBookClubReading(bookId, reading)
+    initialReading.value = reading
+    return ''
+  } catch (e) {
+    useErrorReporter().captureException(e, { context: 'BookFormDrawer.clubReading' })
+    return isEditMode.value
+      ? 'O livro foi salvo, mas a leitura do encontro não. Tente de novo.'
+      : 'O livro foi adicionado, mas a leitura do encontro não. Abra o livro para marcar de novo.'
+  }
+}
+
+const unsavedSnapshot = () =>
+  JSON.stringify({ ...form, featured: initialFeatured.value, ...readingFields(initialReading.value) })
+
 const handleSubmit = async () => {
   if (!isValid.value || isAdded.value) return
   if (isMemberScope.value && !props.book) return
@@ -801,16 +955,19 @@ const handleSubmit = async () => {
     }
     const person = !isMemberScope.value && form.person !== initialPerson.value ? personPayload() : {}
     const payload = { ...shared, ...person }
-    await saveBook(payload, { id: props.book?._id, asOwner: isMemberScope.value })
+    const saved = await saveBook(payload, { id: props.book?._id, asOwner: isMemberScope.value })
+    const afterSaveError = [await applyFeatured(saved._id), await applyClubReading(saved._id)].filter(Boolean).join(' ')
 
-    success.value = isEditMode.value ? 'Livro atualizado.' : 'Livro adicionado.'
+    if (afterSaveError) error.value = afterSaveError
+    else success.value = isEditMode.value ? 'Livro atualizado.' : 'Livro adicionado.'
     choice.value = null
     takeSnapshot()
+    if (afterSaveError && isEditMode.value) openedAs.value = unsavedSnapshot()
     emit('saved')
 
     if (!isEditMode.value) {
       isAdded.value = true
-      closeTimer = setTimeout(close, 800)
+      if (!afterSaveError) closeTimer = setTimeout(close, 800)
     }
   } catch (e) {
     error.value = errorText(e, 'Não foi possível salvar. Tente de novo.')
@@ -931,6 +1088,18 @@ onMounted(() => {
   }
 }
 
+.special-option {
+  display: flex;
+  flex-direction: column;
+
+  &__hint {
+    margin: 0;
+    padding-left: calc(var(--control-box) + var(--space-3));
+    font-size: var(--font-size-meta);
+    color: var(--color-text-subtle);
+  }
+}
+
 .form-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1001,7 +1170,7 @@ onMounted(() => {
 
 @media (max-width: $bp-phone-max) {
   .form-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-3);
   }
 

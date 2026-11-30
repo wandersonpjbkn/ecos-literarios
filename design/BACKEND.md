@@ -180,3 +180,19 @@ Só onde o sistema mostra algo do Google: os resultados da busca e a capa. O don
 A página do livro mostra a atribuição quando o endereço da capa é do Google Books (`books.google.com`). O endereço é o que guarda a origem da capa; `cover_source` não serve para isso (em 2026-10-02, 63 das 75 capas do acervo estavam sem `cover_source`). Trocar a capa por outra tira a atribuição sozinho. Não precisa de campo novo.
 
 **Diretrizes de marca (conferidas em 2026-10-02, developers.google.com/books/branding):** o logo "powered by Google" junto dos resultados ("must appear adjacent to these results"), e cada livro mostrado com um link para a página dele no Google Books. Na página do livro, o link usa o `id` que o próprio endereço da capa traz. "You must not alter results": vale para os resultados como a API devolve (a vista não reordena nem reescreve); o que a pessoa escolhe e edita passa a ser dado do livro (leitura do dono e do estudo, 2026-10-02).
+
+## 12. Destaque do clube (fatia 8h)
+
+- **Dado.** `Book.featured`: subdocumento `{ by, at }` (quem marcou e quando) ou `null`. Só o estado atual; marcar e desmarcar não deixam histórico (dono, 2026-11-27).
+- **Permissão.** Recurso novo `featured` em `RESOURCES` e em `CONFIGURABLE` (só `update`). Semente padrão: `update` para Administrador e Editor, nada para Visitante. A semente do boot insere as linhas novas sem tocar nas que já existem.
+- **Rota.** `PATCH /books/:id/featured` com corpo `{ "featured": true | false }` e mais nenhum campo; exige `featured: update`. O `PATCH /books/:id` comum recusa `featured`, então editar o livro não marca destaque.
+- **Resposta pública.** `GET /books`, `GET /books/:id` e as respostas de escrita trazem `featured` como booleano. Quem marcou não sai do servidor: a tela não mostra essa informação.
+- **Filtro.** "Só destaques do clube" filtra a cópia do catálogo no aparelho; a API não ganha filtro.
+
+## 13. Leitura do clube
+
+- **Dado.** `Book.clubReading`: subdocumento `{ month, rating }` ou `null`. `month` é `AAAA-MM`; `rating` vai de 0,5 a 5, em meios, ou `null` enquanto o clube não deu nota. Um campo só: ler o livro de novo não muda nada ("não vejo necessidade ou sentido em controlar isso via código", dono, 2026-11-27).
+- **Permissão.** Recurso próprio `clubReading` em `RESOURCES` e em `CONFIGURABLE` (só `update`), separado de `featured`. Semente padrão: `update` para Administrador e Editor, nada para Visitante.
+- **Rota.** `PATCH /books/:id/club-reading` com corpo `{ "clubReading": { "month": "AAAA-MM", "rating": 4.5 } }` ou `{ "clubReading": null }`, e mais nenhum campo; exige `clubReading: update`. Criar e editar livro pelas rotas comuns recusam `clubReading`.
+- **Resposta pública.** `clubReading` sai só com `month` e `rating`.
+- **Filtro.** "Só leituras do clube" filtra a cópia do catálogo no aparelho; a API não ganha filtro.

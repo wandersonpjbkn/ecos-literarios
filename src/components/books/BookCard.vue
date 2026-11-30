@@ -1,6 +1,13 @@
 <template>
   <RouterLink :to="{ name: 'catalog-book-details', params: { id: book.id } }" class="book-card" :aria-label="label">
-    <CoverBlock :title="book.titulo" :genre="book.categoria" :format="book.midia" :cover-url="book.cover_url" />
+    <CoverBlock
+      :title="book.titulo"
+      :genre="book.categoria"
+      :format="book.midia"
+      :cover-url="book.cover_url"
+      :featured="book.featured"
+      :club-reading="!!book.clubReading"
+    />
 
     <p class="book-card__author">
       <span class="book-card__author-name">{{ book.authors[0] }}</span>
@@ -26,6 +33,8 @@ const props = defineProps<{
 const label = computed(() =>
   [
     props.book.titulo,
+    props.book.featured && 'Destaque do clube',
+    props.book.clubReading && 'Leitura do encontro',
     authorLineSpoken(props.book.authors),
     !props.hideMention && props.book.person && `mencionado por ${props.book.person}`,
   ]

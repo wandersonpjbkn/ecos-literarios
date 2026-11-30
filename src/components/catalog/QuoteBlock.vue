@@ -1,7 +1,5 @@
 <template>
-  <section class="quote-block" :class="{ 'is-empty': !hasText }" aria-labelledby="quote-block-title">
-    <h2 id="quote-block-title" class="quote-block__label">Comentário</h2>
-
+  <div class="quote-block" :class="{ 'is-empty': !hasText }">
     <template v-if="hasText">
       <blockquote :id="textId" class="quote-block__text" :class="{ 'is-collapsed': isLong && !expanded }">
         {{ text }}
@@ -35,7 +33,7 @@
         </template>
       </div>
     </template>
-  </section>
+  </div>
 </template>
 
 <script lang="ts" setup>
@@ -75,14 +73,8 @@ const isLong = computed(() => props.text.length > COLLAPSE_CHARS)
     border-left-color: var(--color-border-strong);
   }
 
-  &__label {
-    font-size: var(--font-size-caption);
-    font-weight: var(--font-weight-bold);
-    color: var(--color-text-subtle);
-  }
-
   &__text {
-    margin: var(--space-3) 0 0;
+    margin: 0;
     font-size: var(--font-size-body-l);
     line-height: var(--line-height-reading);
     color: var(--color-text-default);
@@ -102,7 +94,6 @@ const isLong = computed(() => props.text.length > COLLAPSE_CHARS)
   }
 
   &__empty-title {
-    margin-top: var(--space-3);
     font-size: var(--font-size-body);
     font-weight: var(--font-weight-semibold);
     color: var(--color-text-default);

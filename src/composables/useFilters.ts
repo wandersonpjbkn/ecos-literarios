@@ -9,7 +9,10 @@ import { useBooksStore, usePreferencesStore } from '@/stores'
 
 import { useUtils } from '@/composables/useUtils'
 
-const FILTER_KEYS: FilterKey[] = ['midia', 'categoria', 'subgenres', 'person', 'authors', 'size']
+export const FEATURED_OPTION = 'Destaque do clube'
+export const CLUB_READING_OPTION = 'Leitura do encontro'
+
+const FILTER_KEYS: FilterKey[] = ['midia', 'categoria', 'subgenres', 'person', 'authors', 'size', 'special']
 
 const QUERY_PARAM: Record<FilterKey, string> = {
   midia: 'midia',
@@ -18,6 +21,7 @@ const QUERY_PARAM: Record<FilterKey, string> = {
   person: 'quem',
   authors: 'autor',
   size: 'tamanho',
+  special: 'especial',
 }
 
 const SIZES: { slug: string; label: string; phrase: string; match: (book: Book) => boolean }[] = [
@@ -47,6 +51,11 @@ const SIZES: { slug: string; label: string; phrase: string; match: (book: Book) 
   },
 ]
 
+const SPECIALS: { slug: string; label: string; phrase: string; match: (book: Book) => boolean }[] = [
+  { slug: 'destaque', label: FEATURED_OPTION, phrase: 'os destaques do clube', match: (b) => b.featured },
+  { slug: 'encontro', label: CLUB_READING_OPTION, phrase: 'as leituras do encontro', match: (b) => !!b.clubReading },
+]
+
 const orList = (values: string[]) => values.join(' ou ')
 const inSentence = (value: string) => (value === value.toUpperCase() ? value : value.toLowerCase())
 
@@ -60,6 +69,8 @@ export const describeSelection = (selection: Options): string => {
     selection.size.length && orList(selection.size.map((label) => SIZES.find((s) => s.label === label)!.phrase)),
     selection.authors.length && `de ${orList(selection.authors)}`,
     selection.person.length && `mencionado por ${orList(selection.person)}`,
+    selection.special.length &&
+      `entre ${orList(selection.special.map((label) => SPECIALS.find((s) => s.label === label)!.phrase))}`,
   ]
   return `${parts.filter(Boolean).join(' ')}.`
 }
@@ -68,6 +79,7 @@ const valuesOf = (book: Book, key: FilterKey): string[] => {
   if (key === 'size') return SIZES.filter((size) => size.match(book)).map((size) => size.label)
   if (key === 'subgenres') return book.subgenreNames ?? []
   if (key === 'authors') return book.authors ?? []
+  if (key === 'special') return SPECIALS.filter((special) => special.match(book)).map((special) => special.label)
   const value = book[key]
   return value ? [value] : []
 }
@@ -102,9 +114,11 @@ export function useFilters() {
           key,
           key === 'size'
             ? SIZES.map((size) => size.label)
-            : [...new Set(books.value.flatMap((book) => valuesOf(book, key)))].sort((a, b) =>
-                a.localeCompare(b, 'pt-BR'),
-              ),
+            : key === 'special'
+              ? SPECIALS.filter((special) => books.value.some(special.match)).map((special) => special.label)
+              : [...new Set(books.value.flatMap((book) => valuesOf(book, key)))].sort((a, b) =>
+                  a.localeCompare(b, 'pt-BR'),
+                ),
         ]),
       ) as unknown as Options,
   )
@@ -155,8 +169,11 @@ export function useFilters() {
 
   const searchSuggestions = computed(() => titleSuggestions(books.value, search.value))
 
-  const toSlug = (key: FilterKey, value: string) =>
-    key === 'size' ? (SIZES.find((size) => size.label === value)?.slug ?? '') : slugify(value)
+  const toSlug = (key: FilterKey, value: string) => {
+    if (key === 'size') return SIZES.find((size) => size.label === value)?.slug ?? ''
+    if (key === 'special') return SPECIALS.find((special) => special.label === value)?.slug ?? ''
+    return slugify(value)
+  }
 
   const queryFor = (selection: Options): LocationQueryRaw => {
     const query: LocationQueryRaw = { ...route.query }

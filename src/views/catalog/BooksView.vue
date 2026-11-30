@@ -25,17 +25,6 @@
               <span class="catalog-bar__count">{{ summary.count }}</span
               >{{ summary.rest }}
             </p>
-            <AppButton
-              v-if="booksStore.books.length"
-              class="catalog-bar__refresh"
-              variant="outline"
-              size="md"
-              :aria-busy="refreshing"
-              @click="refresh"
-            >
-              <BaseIcon name="reload" aria-hidden="true" />
-              {{ refreshing ? 'Atualizando…' : 'Atualizar' }}
-            </AppButton>
           </header>
 
           <template v-if="booksStore.books.length">
@@ -143,7 +132,6 @@ import {
   useBreakpoints,
   useCanWrite,
   useCatalogNotice,
-  useCatalogRefresh,
   useEcoOfTheWeek,
   useFilters,
   useBookSort,
@@ -169,7 +157,7 @@ const CHIP_LABEL: Partial<Record<FilterKey, (value: string) => string>> = {
   authors: (value) => `de ${value}`,
 }
 
-const APPLIED_ORDER: FilterKey[] = ['categoria', 'subgenres', 'size', 'midia', 'person', 'authors']
+const APPLIED_ORDER: FilterKey[] = ['categoria', 'subgenres', 'special', 'size', 'midia', 'person', 'authors']
 
 const FORMAT_NAMES: Record<string, [string, string]> = {
   Livro: ['livro', 'livros'],
@@ -289,8 +277,6 @@ const announced = computed(() =>
 const retry = () => useApi().fetchBooks()
 
 onMounted(() => useApi().fetchBooks())
-
-const { refreshing, refresh } = useCatalogRefresh()
 
 const formatName = (format: string, count: number) => {
   const [singular, plural] = FORMAT_NAMES[format] ?? [format, format]

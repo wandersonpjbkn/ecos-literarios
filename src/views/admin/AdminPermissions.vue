@@ -112,6 +112,8 @@ import SectionHeader from '@/components/ui/SectionHeader.vue'
 const ROLES: Role[] = ['admin', 'editor', 'viewer']
 const RESOURCES: Resource[] = [
   'books',
+  'featured',
+  'clubReading',
   'users',
   'autores',
   'midias',
@@ -133,6 +135,8 @@ const NOUN: Partial<Record<Resource, string>> = {
 const VERB: Record<Action, string> = { create: 'adicionar', read: 'ver', update: 'editar', delete: 'remover' }
 const PHRASE: Partial<Record<Resource, Partial<Record<Action, string>>>> = {
   users: { read: 'ver a lista de membros' },
+  featured: { update: 'marcar um livro como destaque do clube' },
+  clubReading: { update: 'marcar um livro como leitura do encontro' },
   claim: { update: 'vincular a própria conta a um nome do grupo', create: 'incluir um nome novo de pessoa do clube' },
 }
 
@@ -177,6 +181,8 @@ const resourceLabel = (r: string) =>
     categorias: 'Gêneros',
     subgeneros: 'Subgêneros',
     claim: 'Vínculo',
+    featured: 'Destaque do clube',
+    clubReading: 'Leitura do encontro',
     permissions: 'Permissões',
   })[r] ?? r
 

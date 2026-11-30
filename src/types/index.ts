@@ -40,6 +40,13 @@ export interface Book {
   page_count?: number
   published_year?: number
   added_at?: string
+  featured: boolean
+  clubReading: ClubReading | null
+}
+
+export interface ClubReading {
+  month: string
+  rating: number | null
 }
 
 export type ReadingStatus = 'quero_ler' | 'lido'
@@ -50,12 +57,17 @@ export interface ReadingEntry {
   updated_at: string
 }
 
+export interface FavoriteEntry {
+  book_id: string
+  created_at: string
+}
+
 export interface ReadingCounts {
   quero_ler: number
   lido: number
 }
 
-export type FilterKey = 'midia' | 'categoria' | 'subgenres' | 'person' | 'authors' | 'size'
+export type FilterKey = 'midia' | 'categoria' | 'subgenres' | 'person' | 'authors' | 'size' | 'special'
 
 export type Options = Record<FilterKey, string[]>
 
@@ -85,6 +97,8 @@ export interface BookPayload {
   synopsis?: string
   page_count?: number
   published_year?: number
+  featured?: boolean
+  clubReading?: ClubReading | null
 }
 
 export interface SupportEntity {
@@ -134,6 +148,8 @@ export interface ApiBook {
   isbn?: string
   publisher?: string
   subgeneros: (ApiPopulated | string)[]
+  featured?: boolean
+  clubReading?: ClubReading | null
 }
 
 export interface MyClaimStatus {
@@ -158,7 +174,17 @@ export type SegmentFilter = 'all' | 'missing' | 'complete' | 'missing-isbn'
 
 export type Role = 'admin' | 'editor' | 'viewer'
 
-export type Resource = 'books' | 'users' | 'autores' | 'midias' | 'categorias' | 'subgeneros' | 'permissions' | 'claim'
+export type Resource =
+  | 'books'
+  | 'users'
+  | 'autores'
+  | 'midias'
+  | 'categorias'
+  | 'subgeneros'
+  | 'permissions'
+  | 'claim'
+  | 'featured'
+  | 'clubReading'
 
 export type Action = 'create' | 'read' | 'update' | 'delete'
 

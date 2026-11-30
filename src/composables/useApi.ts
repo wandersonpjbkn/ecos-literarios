@@ -13,12 +13,14 @@ import type {
   BookSearchSource,
   BookForEdit,
   BookPayload,
+  ClubReading,
   SupportEntity,
   Book,
   ApiBook,
   ApiPopulated,
   MyClaimStatus,
   Permission,
+  FavoriteEntry,
   ReadingCounts,
   ReadingEntry,
   ReadingStatus,
@@ -58,6 +60,8 @@ const normalizeBook = (raw: ApiBook): Book => ({
   added_at: raw.added_at,
   isbn: raw.isbn,
   publisher: raw.publisher,
+  featured: raw.featured === true,
+  clubReading: raw.clubReading ?? null,
   subgenreNames: raw.subgeneros.map((s) => (typeof s === 'string' ? s : s.nome.toLowerCase())),
 })
 
@@ -230,6 +234,28 @@ export const getReadingCounts = (bookId: string) =>
     'Não foi possível carregar essa contagem.',
   )
 
+// ── Favorites ──
+export const getMyFavorites = () =>
+  authedRequest<FavoriteEntry[]>(
+    '/users/me/favorites',
+    { method: 'GET' },
+    'Não foi possível abrir seus favoritos. Tente de novo.',
+  )
+
+export const saveFavorite = (bookId: string) =>
+  authedRequest<FavoriteEntry>(
+    `/users/me/favorites/${bookId}`,
+    { method: 'PUT' },
+    'Não foi possível salvar o favorito. Tente de novo.',
+  )
+
+export const removeFavorite = (bookId: string) =>
+  authedRequest<null>(
+    `/users/me/favorites/${bookId}`,
+    { method: 'DELETE' },
+    'Não foi possível tirar dos favoritos. Tente de novo.',
+  )
+
 // ── Account ──
 export const getMe = () =>
   authedRequest<{
@@ -287,6 +313,20 @@ export const saveBook = (payload: Record<string, unknown>, target: { id?: string
     target.asOwner ? `/users/me/books/${target.id}` : target.id ? `/books/${target.id}` : '/books',
     { method: target.id ? 'PATCH' : 'POST', body: JSON.stringify(payload) },
     'Não foi possível salvar. Tente de novo.',
+  )
+
+export const setBookFeatured = (id: string, featured: boolean) =>
+  authedRequest<BookPayload>(
+    `/books/${id}/featured`,
+    { method: 'PATCH', body: JSON.stringify({ featured }) },
+    'Não foi possível salvar o destaque. Tente de novo.',
+  )
+
+export const setBookClubReading = (id: string, clubReading: ClubReading | null) =>
+  authedRequest<BookPayload>(
+    `/books/${id}/club-reading`,
+    { method: 'PATCH', body: JSON.stringify({ clubReading }) },
+    'Não foi possível salvar a leitura do encontro. Tente de novo.',
   )
 
 export const removeBook = (id: string) =>
