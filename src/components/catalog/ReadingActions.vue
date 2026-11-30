@@ -1,35 +1,39 @@
 <template>
-  <div ref="root" class="reading" :aria-busy="pending">
-    <template v-if="status === 'lido'">
-      <p class="reading__state">
-        <BaseIcon name="check" aria-hidden="true" />
-        <RouterLink :to="shelfLink('lidos')" class="reading__link"
-          >Lido<span class="visually-hidden">, ver em Meus livros</span></RouterLink
-        >
-        <AppButton variant="ghost" size="md" :disabled="!canWrite || pending" @click="act(null)">Desmarcar</AppButton>
-      </p>
-    </template>
+  <div ref="root" class="reading" :aria-busy="pending || favoritePending">
+    <div class="reading__row">
+      <ActionMenu
+        class="reading__status"
+        :items="menuItems"
+        :tone="status ? 'soft' : 'primary'"
+        :disabled="!canWrite || pending"
+        @select="onSelect"
+      >
+        <template v-if="status">
+          <BaseIcon name="check" aria-hidden="true" />
+          <span><span class="visually-hidden">Na sua lista: </span>{{ STATUS_LABEL[status] }}</span>
+        </template>
+        <span v-else>Quero ler ou lido</span>
+      </ActionMenu>
 
-    <template v-else>
-      <p v-if="status === 'quero_ler'" class="reading__state">
-        <BaseIcon name="check" aria-hidden="true" />
-        <span
-          >Guardado em
-          <RouterLink :to="shelfLink('quero-ler')" class="reading__link"
-            >Quero ler<span class="visually-hidden">, ver em Meus livros</span></RouterLink
-          ></span
-        >
-        <AppButton variant="ghost" size="md" :disabled="!canWrite || pending" @click="act(null)">
-          Tirar da lista
-        </AppButton>
-      </p>
-      <AppButton v-else variant="primary" :disabled="!canWrite || pending" @click="act('quero_ler')">
-        Guardar em “Quero ler”
-      </AppButton>
-      <AppButton :disabled="!canWrite || pending" @click="act('lido')">Marcar como lido</AppButton>
-    </template>
+      <BasePill
+        ref="heart"
+        as="button"
+        type="button"
+        size="lg"
+        :tone="isFavorite ? 'soft' : 'neutral'"
+        class="reading__favorite"
+        aria-label="Favorito"
+        title="Favorito"
+        :aria-pressed="isFavorite"
+        :disabled="!canWrite || favoritePending || undefined"
+        @click="onFavorite"
+      >
+        <BaseIcon :name="isFavorite ? 'heart' : 'heart-outline'" aria-hidden="true" />
+      </BasePill>
+    </div>
 
     <AppNotice v-if="error" :text="error" />
+    <AppNotice v-if="favoriteError" :text="favoriteError" />
     <p v-if="countsLabel" class="reading__counts">{{ countsLabel }}</p>
   </div>
 </template>
@@ -39,20 +43,49 @@ import { computed, nextTick, ref, toRef } from 'vue'
 
 import type { ReadingStatus } from '@/types'
 
-import { useReading } from '@/composables'
+import { useFavorite, useReading } from '@/composables'
 
-import AppButton from '@/components/ui/AppButton.vue'
+import ActionMenu, { type ActionMenuItem } from '@/components/ui/ActionMenu.vue'
 import AppNotice from '@/components/ui/AppNotice.vue'
+import BaseIcon from '@/components/ui/BaseIcon.vue'
+import BasePill from '@/components/ui/BasePill.vue'
+
+const STATUS_LABEL: Record<ReadingStatus, string> = { quero_ler: 'Quero ler', lido: 'Lido' }
+const SHELF: Record<ReadingStatus, string> = { quero_ler: 'quero-ler', lido: 'lidos' }
+const REMOVE = 'remove'
 
 const props = defineProps<{
   bookId: string
 }>()
 
-const { status, counts, pending, error, canWrite, change } = useReading(toRef(props, 'bookId'))
+const bookId = toRef(props, 'bookId')
+
+const { status, counts, pending, error, canWrite, change } = useReading(bookId)
+const { isFavorite, pending: favoritePending, error: favoriteError, toggle: toggleFavorite } = useFavorite(bookId)
 
 const root = ref<HTMLElement | null>(null)
+const heart = ref<{ $el: HTMLElement } | null>(null)
 
-const shelfLink = (shelf: 'quero-ler' | 'lidos') => ({ name: 'profile-books', query: { lista: shelf } })
+const isStatus = (key: string): key is ReadingStatus => key in STATUS_LABEL
+
+const menuItems = computed<ActionMenuItem[]>(() => {
+  const choices = (Object.keys(STATUS_LABEL) as ReadingStatus[]).map((key) => ({
+    key,
+    label: STATUS_LABEL[key],
+    checked: status.value === key,
+  }))
+  if (!status.value) return choices
+  return [
+    ...choices,
+    {
+      key: 'shelf',
+      label: 'Ver em Meus livros',
+      to: { name: 'profile-books', query: { lista: SHELF[status.value] } },
+      separated: true,
+    },
+    { key: REMOVE, label: 'Tirar da lista' },
+  ]
+})
 
 const countsLabel = computed(() => {
   if (!counts.value) return ''
@@ -66,12 +99,20 @@ const countsLabel = computed(() => {
     .join(' · ')
 })
 
-const act = async (next: ReadingStatus | null) => {
+const lostFocus = () => !root.value?.contains(document.activeElement)
+
+const onSelect = async (key: string) => {
+  const next = key === REMOVE ? null : isStatus(key) ? key : undefined
+  if (next === undefined || next === status.value) return
   await change(next)
   await nextTick()
-  const here = root.value
-  if (!here || here.contains(document.activeElement)) return
-  here.querySelector<HTMLButtonElement>('button:not([disabled])')?.focus()
+  if (lostFocus()) root.value?.querySelector<HTMLButtonElement>('button:not([disabled])')?.focus()
+}
+
+const onFavorite = async () => {
+  await toggleFavorite()
+  await nextTick()
+  if (lostFocus()) heart.value?.$el.focus()
 }
 
 const plural = (n: number, one: string, many: string) => (n === 1 ? `1 ${one}` : `${n} ${many}`)
@@ -83,37 +124,22 @@ const plural = (n: number, one: string, many: string) => (n === 1 ? `1 ${one}` :
   flex-direction: column;
   gap: var(--space-3);
 
-  > .app-button {
-    width: 100%;
-  }
-
-  &__link {
-    @include text-link;
-  }
-
-  &__state {
+  &__row {
     display: flex;
-    min-height: var(--touch-cta);
-    padding: 0 var(--space-2) 0 var(--space-4);
-    align-items: center;
     gap: var(--space-2);
+  }
 
-    font-size: var(--font-size-ui);
-    font-weight: var(--font-weight-semibold);
-    color: var(--color-action-default-hover);
+  &__status {
+    flex: 1 1 auto;
+  }
 
-    background: var(--color-action-background-subtle);
-    border: 1px solid var(--color-action-border-subtle);
-    border-radius: var(--radius-lg);
+  &__favorite {
+    width: var(--touch-cta);
+    padding: 0;
 
     :deep(.base-icon) {
-      width: var(--icon-md);
-      height: var(--icon-md);
-      flex-shrink: 0;
-    }
-
-    .app-button {
-      margin-left: auto;
+      width: var(--icon-lg);
+      height: var(--icon-lg);
     }
   }
 

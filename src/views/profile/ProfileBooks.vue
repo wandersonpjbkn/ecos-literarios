@@ -4,7 +4,7 @@
       <div>
         <h1 class="my-books__title">Meus livros</h1>
         <p class="my-books__subtitle">
-          Os livros que você mencionou no grupo, os que adicionou aqui e os que marcou em Quero ler e Lidos.
+          Os livros que você mencionou no grupo, os que adicionou aqui e os que marcou em Quero ler, Lidos e Favoritos.
         </p>
       </div>
       <LiveStatus :text="announced" />
@@ -122,9 +122,10 @@ import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
 import { matchesSearch } from '@/data/bookSearch'
 import type { Book } from '@/types'
 
-import { useAuthStore, useBooksStore, usePermissionsStore, useReadingStore } from '@/stores'
+import { useAuthStore, useBooksStore, useFavoritesStore, usePermissionsStore, useReadingStore } from '@/stores'
 
 import {
+  loadMyFavorites,
   loadMyReading,
   rememberMyBooks,
   useAccessRequest,
@@ -150,20 +151,22 @@ import ListTabs from '@/components/ui/ListTabs.vue'
 import LiveStatus from '@/components/ui/LiveStatus.vue'
 
 type Segment = 'all' | 'no-cover' | 'no-synopsis'
-type Shelf = 'estante' | 'quero-ler' | 'lidos'
+type Shelf = 'estante' | 'quero-ler' | 'lidos' | 'favorites'
 
-const SHELVES: { value: Shelf; label: string }[] = [
+const SHELVES: { value: Shelf; label: string; query?: string }[] = [
   { value: 'estante', label: 'Estante' },
   { value: 'quero-ler', label: 'Quero ler' },
   { value: 'lidos', label: 'Lidos' },
+  { value: 'favorites', label: 'Favoritos', query: 'favoritos' },
 ]
 
 const SHELF_EMPTY: Record<Exclude<Shelf, 'estante'>, { title: string; text: string }> = {
   'quero-ler': {
     title: 'Nenhum livro em Quero ler ainda',
-    text: 'Na página de um livro, use “Guardar em Quero ler” para ele aparecer aqui.',
+    text: 'Na página de um livro, escolha “Quero ler” para ele aparecer aqui.',
   },
-  lidos: { title: 'Nenhum livro marcado como lido', text: 'Na página de um livro, use “Marcar como lido”.' },
+  lidos: { title: 'Nenhum livro marcado como lido', text: 'Na página de um livro, escolha “Lido”.' },
+  favorites: { title: 'Nenhum favorito ainda', text: 'Na página de um livro, use o coração.' },
 }
 
 const SEGMENTS: SegmentOption<Segment, Book>[] = [
@@ -194,10 +197,12 @@ const booksStore = useBooksStore()
 const banner = useCatalogNotice()
 const canWrite = useCanWrite()
 const readingStore = useReadingStore()
+const favoritesStore = useFavoritesStore()
 
 usePageMeta({
   title: 'Meus livros',
-  description: 'Os livros que você mencionou no grupo, os que adicionou aqui e os que marcou em Quero ler e Lidos.',
+  description:
+    'Os livros que você mencionou no grupo, os que adicionou aqui e os que marcou em Quero ler, Lidos e Favoritos.',
 })
 
 const editor = useBookForm()
@@ -230,15 +235,21 @@ const shelfItems = computed<Record<Shelf, Book[]>>(() => ({
   estante: myBooks.value,
   'quero-ler': withStatus('quero_ler'),
   lidos: withStatus('lido'),
+  favorites: booksStore.books.filter((book) => favoritesStore.bookIds.has(book.id)),
 }))
 
 const shelfTabs = computed(() =>
   SHELVES.map((option) => ({ key: option.value, label: option.label, count: shelfItems.value[option.value].length })),
 )
 
-const shelf = computed<Shelf>(() => SHELVES.find((option) => option.value === route.query.lista)?.value ?? 'estante')
+const shelf = computed<Shelf>(
+  () => SHELVES.find((option) => (option.query ?? option.value) === route.query.lista)?.value ?? 'estante',
+)
 
-const selectShelf = (key: string) => router.replace({ query: { ...route.query, lista: key, mostrar: undefined } })
+const selectShelf = (key: string) => {
+  const option = SHELVES.find((one) => one.value === key)
+  router.replace({ query: { ...route.query, lista: option?.query ?? key, mostrar: undefined } })
+}
 
 const shelfEmpty = computed(() => SHELF_EMPTY[shelf.value as Exclude<Shelf, 'estante'>])
 
@@ -278,6 +289,7 @@ watch(
 )
 
 watch(() => authStore.user?._id, loadMyReading, { immediate: true })
+watch(() => authStore.user?._id, loadMyFavorites, { immediate: true })
 
 onMounted(async () => {
   hasClaim.value = await getMyClaimStatus()

@@ -20,6 +20,7 @@ import type {
   ApiPopulated,
   MyClaimStatus,
   Permission,
+  FavoriteEntry,
   ReadingCounts,
   ReadingEntry,
   ReadingStatus,
@@ -231,6 +232,28 @@ export const getReadingCounts = (bookId: string) =>
     `/books/${bookId}/reading`,
     { method: 'GET' },
     'Não foi possível carregar essa contagem.',
+  )
+
+// ── Favorites ──
+export const getMyFavorites = () =>
+  authedRequest<FavoriteEntry[]>(
+    '/users/me/favorites',
+    { method: 'GET' },
+    'Não foi possível abrir seus favoritos. Tente de novo.',
+  )
+
+export const saveFavorite = (bookId: string) =>
+  authedRequest<FavoriteEntry>(
+    `/users/me/favorites/${bookId}`,
+    { method: 'PUT' },
+    'Não foi possível salvar o favorito. Tente de novo.',
+  )
+
+export const removeFavorite = (bookId: string) =>
+  authedRequest<null>(
+    `/users/me/favorites/${bookId}`,
+    { method: 'DELETE' },
+    'Não foi possível tirar dos favoritos. Tente de novo.',
   )
 
 // ── Account ──

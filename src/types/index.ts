@@ -57,6 +57,11 @@ export interface ReadingEntry {
   updated_at: string
 }
 
+export interface FavoriteEntry {
+  book_id: string
+  created_at: string
+}
+
 export interface ReadingCounts {
   quero_ler: number
   lido: number

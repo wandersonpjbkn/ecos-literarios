@@ -19,6 +19,8 @@ const props = defineProps<{
     | 'external'
     | 'filter'
     | 'funil'
+    | 'heart'
+    | 'heart-outline'
     | 'home'
     | 'link'
     | 'menu'

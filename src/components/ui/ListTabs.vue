@@ -1,6 +1,6 @@
 <template>
   <div class="list-tabs">
-    <div class="list-tabs__bar" role="tablist" :aria-label="label" @keydown="onKeydown">
+    <div ref="bar" class="list-tabs__bar" role="tablist" :aria-label="label" @keydown="onKeydown">
       <button
         v-for="tab in tabs"
         :id="tabId(tab.key)"
@@ -26,7 +26,7 @@
 </template>
 
 <script lang="ts" setup>
-import { nextTick, useId, watch } from 'vue'
+import { nextTick, onMounted, ref, useId, watch } from 'vue'
 
 export type ListTab = { key: string; label: string; count?: number }
 
@@ -41,6 +41,20 @@ const emit = defineEmits<{ select: [key: string] }>()
 const id = useId()
 const panelId = `${id}-panel`
 const tabId = (key: string) => `${id}-tab-${key}`
+
+const bar = ref<HTMLElement | null>(null)
+
+const revealActive = () => {
+  const tab = document.getElementById(tabId(props.active))
+  if (!bar.value || !tab) return
+  const edge = bar.value.getBoundingClientRect()
+  const box = tab.getBoundingClientRect()
+  if (box.left < edge.left) bar.value.scrollLeft -= edge.left - box.left
+  else if (box.right > edge.right) bar.value.scrollLeft += box.right - edge.right
+}
+
+onMounted(revealActive)
+watch(() => props.active, revealActive, { flush: 'post' })
 
 let focusWhenActive: string | null = null
 watch(
