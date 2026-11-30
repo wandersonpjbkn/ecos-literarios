@@ -90,7 +90,6 @@ const menuItems = computed<ActionMenuItem[]>(() => {
 const countsLabel = computed(() => {
   if (!counts.value) return ''
   const { quero_ler: want, lido: read } = counts.value
-  if (!want && !read) return 'Ninguém guardou nem marcou como lido ainda.'
   return [
     want && plural(want, 'pessoa quer ler', 'pessoas querem ler'),
     read && plural(read, 'pessoa já leu', 'pessoas já leram'),
