@@ -12,6 +12,7 @@
         v-for="tab in tabs"
         :id="tabId(tab.key)"
         :key="tab.key"
+        ref="tabButtons"
         type="button"
         class="list-tabs__btn"
         :class="{ 'is-active': active === tab.key }"
@@ -51,6 +52,7 @@ const panelId = `${id}-panel`
 const tabId = (key: string) => `${id}-tab-${key}`
 
 const bar = ref<HTMLElement | null>(null)
+const tabButtons = ref<HTMLElement[]>([])
 const edges = ref({ start: false, end: false })
 
 const measureEdges = () => {
@@ -63,7 +65,7 @@ const measureEdges = () => {
 }
 
 useEventListener(bar, 'scroll', measureEdges, { passive: true })
-useResizeObserver(bar, measureEdges)
+useResizeObserver(() => [bar.value, ...tabButtons.value], measureEdges)
 
 const revealActive = () => {
   const tab = document.getElementById(tabId(props.active))
