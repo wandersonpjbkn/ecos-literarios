@@ -5,7 +5,7 @@
     <AppNotice v-if="error" :text="error" retry @retry="fetchPermissions()" />
 
     <BaseSpinner v-if="loading">
-      <p>Carregando permissões…</p>
+      <p>Carregando permissões</p>
     </BaseSpinner>
 
     <div v-else-if="permissions.length" class="permissions-grid">

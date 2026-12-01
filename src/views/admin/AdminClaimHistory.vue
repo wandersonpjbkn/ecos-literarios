@@ -3,8 +3,8 @@
     <SectionHeader title="Histórico de vínculos">
       <span>Quem vinculou a conta a um nome dos livros ou desfez o vínculo, e quantos livros isso mudou.</span>
       <template v-if="loaded" #actions>
-        <AppButton size="md" :disabled="loading" @click="loadHistory">
-          {{ loading ? 'Atualizando…' : 'Atualizar' }}
+        <AppButton size="md" :busy="loading" @click="loadHistory">
+          {{ loading ? 'Atualizando' : 'Atualizar' }}
         </AppButton>
       </template>
     </SectionHeader>
@@ -12,7 +12,7 @@
     <AppNotice v-if="error" :text="error" retry @retry="loadHistory" />
 
     <BaseSpinner v-if="loading && !loaded">
-      <p>Carregando o histórico…</p>
+      <p>Carregando o histórico</p>
     </BaseSpinner>
 
     <EmptyState

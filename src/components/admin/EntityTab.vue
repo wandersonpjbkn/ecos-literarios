@@ -20,16 +20,22 @@
       />
       <div class="entity-form__actions">
         <AppButton size="md" :disabled="isCreating" @click="closeForm">Cancelar</AppButton>
-        <AppButton type="submit" variant="primary" size="md" :disabled="isCreating || !newName.trim()">
-          {{ isCreating ? 'Adicionando…' : 'Adicionar' }}
+        <AppButton type="submit" variant="primary" size="md" :disabled="!newName.trim()" :busy="isCreating">
+          {{ isCreating ? 'Adicionando' : 'Adicionar' }}
         </AppButton>
       </div>
     </form>
 
-    <AppNotice v-if="actionError" class="entity-notice" :text="actionError" />
+    <AppNotice
+      v-if="actionError"
+      class="entity-notice"
+      :text="actionError"
+      :retry="!!retryAction"
+      @retry="retryAction?.()"
+    />
 
     <BaseSpinner v-if="crud.loading.value" class="entity-state">
-      <p>Carregando {{ title.toLowerCase() }}…</p>
+      <p>Carregando {{ title.toLowerCase() }}</p>
     </BaseSpinner>
 
     <AppNotice
@@ -97,9 +103,15 @@
             </AppButton>
             <AppButton size="md" :disabled="isUpdating" @click="cancelEdit">Cancelar</AppButton>
             <span v-if="canDelete" class="entity-row__remove">
-              <AppButton variant="danger" size="md" :disabled="isUpdating" @click="confirmDelete(item)">
+              <AppButton
+                variant="danger"
+                size="md"
+                :disabled="isUpdating"
+                :busy="countingId === item._id"
+                @click="confirmDelete(item)"
+              >
                 <BaseIcon name="trash" aria-hidden="true" />
-                Remover este {{ singular }}
+                {{ countingId === item._id ? 'Abrindo' : `Remover este ${singular}` }}
               </AppButton>
             </span>
           </form>
@@ -131,7 +143,7 @@
       destructive
       :description="removeHint"
       :confirm-label="`Remover o ${singular}`"
-      busy-label="Removendo…"
+      busy-label="Removendo"
       :error="deleteModal.error"
       :loading="isDeleting"
       :return-focus="() => list?.querySelector<HTMLElement>('[data-list-item]')"
@@ -142,7 +154,7 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount, reactive } from 'vue'
+import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount, reactive, shallowRef } from 'vue'
 
 import { counted } from '@/data/words'
 import type { SupportEntity, TabConfig } from '@/types'
@@ -184,6 +196,8 @@ const editingName = ref('')
 const newName = ref('')
 const searchQuery = ref('')
 const actionError = ref('')
+const countingId = ref<string | null>(null)
+const retryAction = shallowRef<(() => void) | null>(null)
 
 const deleteModal = reactive({ open: false, title: '', error: '', targetId: '', usage: 0 })
 
@@ -229,6 +243,7 @@ const handleCreate = async () => {
   if (!name) return
   isCreating.value = true
   actionError.value = ''
+  retryAction.value = null
 
   try {
     const created = await crud.create(name)
@@ -244,6 +259,7 @@ const handleCreate = async () => {
 
 const startEdit = (item: SupportEntity) => {
   actionError.value = ''
+  retryAction.value = null
   editingId.value = item._id
   editingName.value = item.nome
   focusField(`edit-${item._id}`)
@@ -259,6 +275,7 @@ const handleUpdate = async () => {
   if (!editingId.value || !name) return
   isUpdating.value = true
   actionError.value = ''
+  retryAction.value = null
 
   try {
     const updated = await crud.update(editingId.value, name)
@@ -273,12 +290,18 @@ const handleUpdate = async () => {
 }
 
 const confirmDelete = async (item: SupportEntity) => {
+  if (countingId.value) return
   actionError.value = ''
+  retryAction.value = null
+  countingId.value = item._id
   try {
     deleteModal.usage = props.resource === 'subgeneros' ? (await getSubgenreUsage(item._id)).books : 0
   } catch (e) {
     actionError.value = errorText(e, 'Não foi possível contar os livros. Tente de novo.')
+    retryAction.value = () => confirmDelete(item)
     return
+  } finally {
+    countingId.value = null
   }
   deleteModal.title = `Remover "${item.nome}"?`
   deleteModal.error = ''

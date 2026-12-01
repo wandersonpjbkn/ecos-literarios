@@ -5,10 +5,12 @@
         class="reading__status"
         :items="menuItems"
         :tone="status ? 'soft' : 'primary'"
-        :disabled="!canWrite || pending"
+        :disabled="!canWrite"
+        :busy="pending"
         @select="onSelect"
       >
-        <template v-if="status">
+        <span v-if="pending">Salvando</span>
+        <template v-else-if="status">
           <BaseIcon name="check" aria-hidden="true" />
           <span><span class="visually-hidden">Na sua lista: </span>{{ STATUS_LABEL[status] }}</span>
         </template>
@@ -25,15 +27,21 @@
         aria-label="Favorito"
         title="Favorito"
         :aria-pressed="isFavorite"
-        :disabled="!canWrite || favoritePending || undefined"
+        :aria-busy="favoritePending || undefined"
+        :aria-disabled="favoritePending || undefined"
+        :disabled="!canWrite || undefined"
         @click="onFavorite"
       >
-        <BaseIcon :name="isFavorite ? 'heart' : 'heart-outline'" aria-hidden="true" />
+        <BaseIcon
+          :name="isFavorite ? 'heart' : 'heart-outline'"
+          :class="{ 'is-waiting': favoritePending }"
+          aria-hidden="true"
+        />
       </BasePill>
     </div>
 
-    <AppNotice v-if="error" :text="error" />
-    <AppNotice v-if="favoriteError" :text="favoriteError" />
+    <AppNotice v-if="error" :text="error" retry @retry="retryReading" />
+    <AppNotice v-if="favoriteError" :text="favoriteError" retry @retry="retryFavorite" />
     <p v-if="countsLabel" class="reading__counts">{{ countsLabel }}</p>
   </div>
 </template>
@@ -60,8 +68,14 @@ const props = defineProps<{
 
 const bookId = toRef(props, 'bookId')
 
-const { status, counts, pending, error, canWrite, change } = useReading(bookId)
-const { isFavorite, pending: favoritePending, error: favoriteError, toggle: toggleFavorite } = useFavorite(bookId)
+const { status, counts, pending, error, canWrite, change, retry: retryReading } = useReading(bookId)
+const {
+  isFavorite,
+  pending: favoritePending,
+  error: favoriteError,
+  toggle: toggleFavorite,
+  retry: retryFavorite,
+} = useFavorite(bookId)
 
 const root = ref<HTMLElement | null>(null)
 const heart = ref<{ $el: HTMLElement } | null>(null)
@@ -140,12 +154,27 @@ const plural = (n: number, one: string, many: string) => (n === 1 ? `1 ${one}` :
       width: var(--icon-lg);
       height: var(--icon-lg);
     }
+
+    :deep(.base-icon.is-waiting) {
+      animation: favorite-wait var(--motion-spin) ease-in-out infinite alternate;
+
+      @media (prefers-reduced-motion: reduce) {
+        opacity: var(--opacity-pending);
+        animation: none;
+      }
+    }
   }
 
   &__counts {
     font-size: var(--font-size-meta);
     text-align: center;
     color: var(--color-text-subtle);
+  }
+}
+
+@keyframes favorite-wait {
+  to {
+    opacity: var(--opacity-pending);
   }
 }
 </style>

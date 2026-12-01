@@ -13,7 +13,7 @@ export function useFavorite(bookId: Ref<string | undefined>) {
   const auth = useAuthStore()
   const store = useFavoritesStore()
 
-  const { pending, error, canWrite, run } = useBookAction(bookId)
+  const { pending, error, canWrite, run, retry } = useBookAction(bookId)
 
   const isFavorite = computed(() => !!bookId.value && store.bookIds.has(bookId.value))
 
@@ -28,5 +28,5 @@ export function useFavorite(bookId: Ref<string | undefined>) {
 
   watch(() => auth.user?._id, loadMyFavorites, { immediate: true })
 
-  return { isFavorite, pending, error, canWrite, toggle }
+  return { isFavorite, pending, error, canWrite, toggle, retry }
 }

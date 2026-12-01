@@ -2,7 +2,7 @@
   <div class="callback-page">
     <div class="callback-card">
       <BaseSpinner v-if="status === 'loading'">
-        <p class="callback-loading">Entrando…</p>
+        <p class="callback-loading">Entrando</p>
       </BaseSpinner>
 
       <EmptyState

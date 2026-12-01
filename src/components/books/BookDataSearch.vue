@@ -37,7 +37,7 @@
     </div>
 
     <template v-if="status === 'searching'">
-      <BaseSpinner inline label="Buscando…" />
+      <BaseSpinner inline label="Buscando" />
       <ul class="data-search__list" aria-hidden="true">
         <li v-for="n in 3" :key="n" class="data-search__ghost" />
       </ul>

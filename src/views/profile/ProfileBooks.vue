@@ -10,10 +10,10 @@
       <LiveStatus :text="announced" />
     </header>
 
-    <AppNotice v-if="editor.error.value" :text="editor.error.value" />
+    <AppNotice v-if="editor.error.value" :text="editor.error.value" retry @retry="editor.retryEdit()" />
 
     <BaseSpinner v-if="loading && !myBooks.length">
-      <p>Carregando seus livros…</p>
+      <p>Carregando seus livros</p>
     </BaseSpinner>
 
     <AppNotice
@@ -89,16 +89,12 @@
           <li v-for="book in visibleBooks" :key="book.id" class="my-book">
             <BookCard :book="book" :hide-mention="shelf === 'estante'" data-list-item />
             <div class="my-book__foot">
-              <AppButton
+              <BookEditButton
                 v-if="permissions.canEditBook(book.quem_user_id)"
-                size="md"
+                :book-id="book.id"
+                :title="book.titulo"
                 :disabled="!canWrite"
-                @click="editor.openEdit(book.id)"
-              >
-                <BaseIcon name="pencil" aria-hidden="true" />
-                {{ editor.loadingId.value === book.id ? 'Abrindo…' : 'Editar' }}
-                <span class="visually-hidden">{{ book.titulo }}</span>
-              </AppButton>
+              />
             </div>
           </li>
         </ul>
@@ -116,7 +112,7 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
 
 import { matchesSearch } from '@/data/bookSearch'
@@ -141,6 +137,7 @@ import { useLoadMore } from '@/composables/useLoadMore'
 import { useSegments, type SegmentOption } from '@/composables/useSegments'
 
 import BookCard from '@/components/books/BookCard.vue'
+import BookEditButton from '@/components/books/BookEditButton.vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppNotice from '@/components/ui/AppNotice.vue'
 import AppSelect from '@/components/ui/AppSelect.vue'
@@ -290,6 +287,8 @@ watch(
 
 watch(() => authStore.user?._id, loadMyReading, { immediate: true })
 watch(() => authStore.user?._id, loadMyFavorites, { immediate: true })
+
+onBeforeUnmount(editor.dismissError)
 
 onMounted(async () => {
   hasClaim.value = await getMyClaimStatus()

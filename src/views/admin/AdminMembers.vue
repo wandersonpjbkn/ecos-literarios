@@ -5,7 +5,7 @@
     <AppNotice v-if="error" :text="error" retry @retry="fetchUsers" />
 
     <BaseSpinner v-if="loading">
-      <p>Carregando membros…</p>
+      <p>Carregando membros</p>
     </BaseSpinner>
 
     <EmptyState
@@ -87,7 +87,7 @@
       :title="confirm.title"
       :description="confirm.description"
       :confirm-label="`Mudar para ${roleLabel(confirm.newRole)}`"
-      busy-label="Mudando…"
+      busy-label="Mudando"
       :error="confirm.error"
       :loading="confirm.loading"
       @confirm="applyRoleChange"
@@ -194,7 +194,7 @@ const accessCopy = computed(() => {
       title: `Remover a conta de ${name}?`,
       description: `Os livros que ${name} mencionou continuam no acervo, com o nome. Se entrar de novo pelo mesmo e-mail, ${name} volta como Visitante.`,
       confirm: 'Remover a conta',
-      busy: 'Removendo…',
+      busy: 'Removendo',
     }
   }
   if (access.kind === 'reactivate') {
@@ -202,14 +202,14 @@ const accessCopy = computed(() => {
       title: `Reativar a conta de ${name}?`,
       description: `${name} volta a entrar com o mesmo nível.`,
       confirm: 'Reativar a conta',
-      busy: 'Reativando…',
+      busy: 'Reativando',
     }
   }
   return {
     title: `Suspender a conta de ${name}?`,
     description: `${name} não entra mais até a conta ser reativada. Os livros e a lista de leitura continuam.`,
     confirm: 'Suspender a conta',
-    busy: 'Suspendendo…',
+    busy: 'Suspendendo',
   }
 })
 

@@ -4,8 +4,8 @@
     <AppNotice v-if="refreshFailed" text="Não foi possível atualizar o catálogo." retry @retry="refreshCatalog" />
     <ul class="device panel-box width-column">
       <li class="device__row panel-row">
-        <AppButton size="md" :aria-busy="refreshing" @click="refreshCatalog">
-          {{ refreshing ? 'Atualizando…' : 'Atualizar o catálogo' }}
+        <AppButton size="md" :busy="refreshing" @click="refreshCatalog">
+          {{ refreshing ? 'Atualizando' : 'Atualizar o catálogo' }}
         </AppButton>
         <p class="device__what">Baixa o catálogo de novo. Você continua na conta.</p>
       </li>
@@ -21,7 +21,7 @@
       title="Limpar os dados deste aparelho?"
       description="Você sai da conta neste aparelho e o catálogo é baixado de novo. Sua escolha de formatos fica. Para voltar, entre de novo pelo link do e-mail."
       confirm-label="Limpar e sair"
-      busy-label="Limpando…"
+      busy-label="Limpando"
       :loading="clearing"
       @confirm="clearDevice"
       @cancel="confirmOpen = false"

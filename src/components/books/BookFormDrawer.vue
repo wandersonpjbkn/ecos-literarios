@@ -44,8 +44,8 @@
             </p>
             <AppNotice v-if="claimError" :text="claimError" />
             <div class="claim-offer__actions">
-              <AppButton size="md" :disabled="claiming" @click="claimOfferedName">
-                {{ claiming ? 'Vinculando…' : 'Vincular este nome' }}
+              <AppButton size="md" :busy="claiming" @click="claimOfferedName">
+                {{ claiming ? 'Vinculando' : 'Vincular este nome' }}
               </AppButton>
               <AppButton variant="ghost" size="md" :disabled="claiming" @click="dismissClaimOffer">
                 Não sou eu, continuar
@@ -321,8 +321,8 @@
 
         <div class="drawer-footer__actions">
           <AppButton size="md" :disabled="isSaving" @click="cancel">Cancelar</AppButton>
-          <AppButton variant="primary" size="md" :disabled="isSaving || isAdded || !isValid" @click="handleSubmit">
-            {{ isSaving ? 'Salvando…' : isEditMode ? 'Salvar alterações' : 'Adicionar o livro' }}
+          <AppButton variant="primary" size="md" :disabled="isAdded || !isValid" :busy="isSaving" @click="handleSubmit">
+            {{ isSaving ? 'Salvando' : isEditMode ? 'Salvar alterações' : 'Adicionar o livro' }}
           </AppButton>
         </div>
         <p v-if="missingText" class="drawer-footer__missing" aria-live="polite">{{ missingText }}</p>
@@ -357,7 +357,7 @@
     :title="`Remover &quot;${book?.titulo}&quot;?`"
     description="O livro sai do catálogo e das listas de quem guardou. Não é possível desfazer."
     confirm-label="Remover o livro"
-    busy-label="Removendo…"
+    busy-label="Removendo"
     :error="removal.error"
     :loading="removal.loading"
     @confirm="remove"

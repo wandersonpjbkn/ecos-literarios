@@ -19,8 +19,8 @@
           @keydown.enter="submit"
         />
 
-        <AppButton class="submit-btn" variant="primary" :disabled="loading" @click="submit">
-          {{ loading ? 'Enviando…' : 'Enviar o link' }}
+        <AppButton class="submit-btn" variant="primary" :busy="loading" @click="submit">
+          {{ loading ? 'Enviando' : 'Enviar o link' }}
         </AppButton>
       </div>
 

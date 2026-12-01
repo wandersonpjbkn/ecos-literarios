@@ -29,7 +29,7 @@
               ref="confirmButton"
               :variant="destructive ? 'danger' : 'primary'"
               class="modal-btn"
-              :disabled="loading"
+              :busy="loading"
               @click="emit('confirm')"
             >
               {{ loading ? busyLabel : confirmLabel }}
@@ -66,7 +66,7 @@ const props = withDefaults(
     description: '',
     confirmLabel: 'Confirmar',
     cancelLabel: 'Cancelar',
-    busyLabel: 'Salvando…',
+    busyLabel: 'Salvando',
     error: '',
     loading: false,
     returnFocus: undefined,
