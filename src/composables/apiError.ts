@@ -17,6 +17,13 @@ const endpointOf = (url: string, method: string) => {
   return `${method} ${path.replace(/[a-f\d]{24}/gi, ':id')}`
 }
 
+export class ApiTimeoutError extends ApiError {
+  constructor(url: string, method = 'GET') {
+    super('A plataforma demorou para responder. Tente de novo.', 0, endpointOf(url, method))
+    this.name = 'ApiTimeoutError'
+  }
+}
+
 export const toApiError = async (res: Response, fallback: string, method = 'GET'): Promise<ApiError> => {
   const body = (await res.json().catch(() => ({}))) as { error?: string }
   return new ApiError(body.error ?? fallback, res.status, endpointOf(res.url, method))

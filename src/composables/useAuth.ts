@@ -5,6 +5,7 @@ import type { UserRole } from '@/types'
 import { useAuthStore } from '@/stores'
 
 import { useErrorReporter } from '@/composables'
+import { ApiTimeoutError } from '@/composables/apiError'
 import { type SessionEndReason, takeEndReason } from '@/composables/sessionEnd'
 import { supabase } from '@/composables/supabase'
 import { verifyAuth } from '@/composables/useApi'
@@ -74,7 +75,8 @@ export function useAuth() {
       await syncWithApi(accessToken)
     } catch (err) {
       const status = (err as { status?: number }).status
-      throw new CallbackError(err instanceof TypeError || (status ?? 0) >= 500 ? 'platform' : 'link', err)
+      const platformDown = err instanceof TypeError || err instanceof ApiTimeoutError || (status ?? 0) >= 500
+      throw new CallbackError(platformDown ? 'platform' : 'link', err)
     }
   }
 
