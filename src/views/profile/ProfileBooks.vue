@@ -10,7 +10,7 @@
       <LiveStatus :text="announced" />
     </header>
 
-    <AppNotice v-if="editor.error.value" :text="editor.error.value" retry @retry="editor.retryEdit()" />
+    <AppNotice v-if="editor.error.value" take-focus :text="editor.error.value" retry @retry="editor.retryEdit()" />
 
     <BaseSpinner v-if="loading && !myBooks.length">
       <p>Carregando seus livros</p>

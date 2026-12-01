@@ -44,7 +44,7 @@
         <AppButton v-else :to="{ name: 'auth-login' }" variant="primary">Pedir outro link</AppButton>
         <SupportLink pill :email="lastEmail" />
       </EmptyState>
-      <AppNotice v-if="status === 'link' && resendError" :text="resendError" />
+      <AppNotice v-if="status === 'link' && resendError" take-focus :text="resendError" />
 
       <AppButton
         v-if="status === 'link' || status === 'resent' || status === 'suspended'"

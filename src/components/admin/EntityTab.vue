@@ -29,13 +29,14 @@
     <AppNotice
       v-if="actionError"
       class="entity-notice"
+      take-focus
       :text="actionError"
       :retry="!!retryAction"
       @retry="retryAction?.()"
     />
 
     <BaseSpinner v-if="crud.loading.value" class="entity-state">
-      <p>Carregando {{ title.toLowerCase() }}</p>
+      <p>Carregando os {{ title.toLowerCase() }}</p>
     </BaseSpinner>
 
     <AppNotice

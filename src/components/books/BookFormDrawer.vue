@@ -42,7 +42,7 @@
               O nome "{{ claimOffer }}" já está no catálogo. É você? Se for, vincule esse nome e esses livros passam a
               ser seus.
             </p>
-            <AppNotice v-if="claimError" :text="claimError" />
+            <AppNotice v-if="claimError" take-focus :text="claimError" />
             <div class="claim-offer__actions">
               <AppButton size="md" :busy="claiming" @click="claimOfferedName">
                 {{ claiming ? 'Vinculando' : 'Vincular este nome' }}
@@ -316,7 +316,7 @@
     </template>
     <template v-else-if="view === 'form'" #footer>
       <div class="drawer-footer">
-        <AppNotice v-if="error" class="drawer-footer__notice" :text="error" />
+        <AppNotice v-if="error" class="drawer-footer__notice" take-focus :text="error" />
         <p v-if="success" class="drawer-footer__success" role="status">{{ success }}</p>
 
         <div class="drawer-footer__actions">

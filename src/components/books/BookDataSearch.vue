@@ -77,7 +77,7 @@
       </AppButton>
     </div>
 
-    <AppNotice v-else-if="status === 'failed'" :text="errorMessage" retry @retry="emit('search', query)" />
+    <AppNotice v-else-if="status === 'failed'" take-focus :text="errorMessage" retry @retry="emit('search', query)" />
   </div>
 </template>
 

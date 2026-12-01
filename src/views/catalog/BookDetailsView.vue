@@ -4,7 +4,7 @@
       :loading="booksStore.loading && !book"
       :error="!book && !booksStore.books.length ? booksStore.error : null"
       :on-retry="retry"
-      loading-text="Carregando livro"
+      loading-text="Carregando o livro"
       what="o livro"
     />
 
@@ -25,7 +25,7 @@
         </RouterLink>
         <BookEditButton v-if="canEdit" :book-id="book.id" :disabled="!canWrite" />
       </div>
-      <AppNotice v-if="editError" :text="editError" retry @retry="retryEdit" />
+      <AppNotice v-if="editError" class="book-page__notice" take-focus :text="editError" retry @retry="retryEdit" />
 
       <div class="book-page__layout">
         <header class="book-page__head">
@@ -297,6 +297,10 @@ onBeforeUnmount(dismissError)
     align-items: center;
     justify-content: space-between;
     gap: var(--space-3);
+  }
+
+  &__notice {
+    margin-top: var(--space-4);
   }
 
   &__back {

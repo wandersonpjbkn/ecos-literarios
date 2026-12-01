@@ -5,7 +5,7 @@
     <AppNotice v-if="error" :text="error" retry @retry="fetchUsers" />
 
     <BaseSpinner v-if="loading">
-      <p>Carregando membros</p>
+      <p>Carregando os membros</p>
     </BaseSpinner>
 
     <EmptyState

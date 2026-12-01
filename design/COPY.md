@@ -190,7 +190,7 @@ Um nome só: **"Capa e dados"**, na linha do formulário, no botão e no título
 
 | Estado | Texto |
 | --- | --- |
-| V1 | Buscando por **{título}**, de {autor} · Buscando… |
+| V1 | Buscando por **{título}**, de {autor} · Buscando |
 | V2 | {n} livros encontrados (1 livro encontrado) · Toque no livro certo para conferir. (Computador: "Escolha o livro certo para conferir.") · `[Mudar a busca]` |
 | V2, consulta aberta | Título · Autor · ISBN (opcional), com o apoio "Fica no verso do livro, perto do código de barras." · `[Buscar de novo]` |
 | V3 | Título da vista: **Conferir** · Sinopse · **O que entra no livro** · Campo vazio: "O livro ainda não tem {capa/sinopse…}." · Campo preenchido: "O livro já tem {atual}. A busca traz {novo}." · Nada marcado: "Marque pelo menos um dado para usar." · `[Escolher outro]` `[Usar estes dados]` |
@@ -225,6 +225,19 @@ Na tela, inclusive no painel do clube e nas mensagens que vêm do servidor:
 - "Resetar cache" vira **"Limpar os dados deste aparelho"**, com o que acontece: "Sai da conta e baixa o catálogo de novo. Sua escolha de formatos fica." Ao lado, **"Recarregar o catálogo"**: "Baixa o catálogo de novo. Você continua na conta." Cada ação na sua linha, com a consequência embaixo (fatia 8e);
 - "Mídia" vira **"Formato"** (coluna, aba e permissão no painel, campo do livro); "Enriquecimento" vira **"Capa e dados"**, em todo lugar;
 - "cadastrei" vira **"adicionei"**.
+
+## Espera e erro
+
+Um formato só no app inteiro, para a mesma situação ser reconhecida em qualquer tela:
+
+| Situação | Texto | Exemplo |
+| --- | --- | --- |
+| Botão esperando a resposta | Gerúndio da ação, com o spinner no lugar do ícone | "Salvando", "Abrindo", "Enviando" |
+| Área carregando | "Carregando" + artigo + o quê | "Carregando os livros", "Carregando o vínculo" |
+| Espera passou de 10 s | Uma linha só, na pilha de avisos | "Ainda carregando. Pode levar até um minuto." |
+| Erro, inclusive quando o servidor não responde a tempo | O texto da tela | "Não foi possível abrir este livro para editar. Tente de novo." |
+
+Reticências não marcam espera: "reticências é uma forma barata de 'loading' [...] é um recurso de português para indicar frases não terminadas" (dono, 2026-12-01). A trava é `src/__tests__/waitTexts.spec.ts`.
 
 ## Acervo e catálogo
 

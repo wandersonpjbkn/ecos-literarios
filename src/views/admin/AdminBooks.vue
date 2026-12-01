@@ -9,7 +9,7 @@
     </SectionHeader>
 
     <BaseSpinner v-if="booksStore.loading && !books.length">
-      <p>Carregando livros</p>
+      <p>Carregando os livros</p>
     </BaseSpinner>
 
     <AppNotice
@@ -31,7 +31,13 @@
 
     <template v-else>
       <AppNotice v-if="banner" live="status" :text="banner" :retry="!!booksStore.error" @retry="retry" />
-      <AppNotice v-if="bookForm.error.value" :text="bookForm.error.value" retry @retry="bookForm.retryEdit()" />
+      <AppNotice
+        v-if="bookForm.error.value"
+        take-focus
+        :text="bookForm.error.value"
+        retry
+        @retry="bookForm.retryEdit()"
+      />
 
       <div class="books-toolbar">
         <div class="books-segments chip-strip" role="group" aria-label="Mostrar">

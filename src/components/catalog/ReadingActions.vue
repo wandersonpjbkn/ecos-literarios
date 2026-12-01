@@ -40,8 +40,8 @@
       </BasePill>
     </div>
 
-    <AppNotice v-if="error" :text="error" retry @retry="retryReading" />
-    <AppNotice v-if="favoriteError" :text="favoriteError" retry @retry="retryFavorite" />
+    <AppNotice v-if="error" take-focus :text="error" retry @retry="retryReading" />
+    <AppNotice v-if="favoriteError" take-focus :text="favoriteError" retry @retry="retryFavorite" />
     <p v-if="countsLabel" class="reading__counts">{{ countsLabel }}</p>
   </div>
 </template>

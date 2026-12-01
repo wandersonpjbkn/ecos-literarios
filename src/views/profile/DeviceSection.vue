@@ -1,7 +1,13 @@
 <template>
   <div class="area-section">
     <SectionHeader title="Dados salvos" />
-    <AppNotice v-if="refreshFailed" text="Não foi possível atualizar o catálogo." retry @retry="refreshCatalog" />
+    <AppNotice
+      v-if="refreshFailed"
+      take-focus
+      text="Não foi possível atualizar o catálogo. Tente de novo."
+      retry
+      @retry="refreshCatalog"
+    />
     <ul class="device panel-box width-column">
       <li class="device__row panel-row">
         <AppButton size="md" :busy="refreshing" @click="refreshCatalog">

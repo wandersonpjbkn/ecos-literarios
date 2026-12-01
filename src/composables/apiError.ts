@@ -29,4 +29,5 @@ export const toApiError = async (res: Response, fallback: string, method = 'GET'
   return new ApiError(body.error ?? fallback, res.status, endpointOf(res.url, method))
 }
 
-export const errorText = (e: unknown, fallback: string): string => (e instanceof ApiError ? e.message : fallback)
+export const errorText = (e: unknown, fallback: string): string =>
+  e instanceof ApiError && !(e instanceof ApiTimeoutError) ? e.message : fallback

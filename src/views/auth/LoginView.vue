@@ -26,7 +26,7 @@
 
       <!-- Sent -->
       <div v-else class="login-sent">
-        <AppNotice v-if="errorMsg" :text="errorMsg" />
+        <AppNotice v-if="errorMsg" take-focus :text="errorMsg" />
         <EmptyState ref="sentMessage" title="Enviamos o link" title-tag="h1">
           <template #text
             >Foi para <strong>{{ email }}</strong

@@ -53,7 +53,7 @@
           />
         </template>
       </AppField>
-      <AppNotice v-if="actionError" :text="actionError" />
+      <AppNotice v-if="actionError" take-focus :text="actionError" />
       <AppButton type="submit" variant="primary" :disabled="!chosenName" :busy="isSubmitting">
         {{ isSubmitting ? 'Vinculando' : 'Vincular este nome' }}
       </AppButton>
