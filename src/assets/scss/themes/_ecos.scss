@@ -150,6 +150,7 @@ $config: (
     --tab-item: 58px;
     --tab-bar-h: var(--tab-item);
     --above-tab-bar: calc(var(--tab-bar-h) + var(--space-4) + env(safe-area-inset-bottom));
+    --notice-stack-h: 0px;
 
     --cover-h: 206px;
     --cover-h-lg: 212px;

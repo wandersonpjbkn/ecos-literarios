@@ -23,8 +23,7 @@
       @removed="onBookRemoved"
     />
 
-    <UpdateNotification />
-    <AppToast />
+    <NoticeStack />
   </div>
 </template>
 
@@ -43,10 +42,9 @@ import { startFormatsSync } from '@/composables/formatsSync'
 import { startServerKeepAlive } from '@/composables/serverKeepAlive'
 import { useRouteFocus } from '@/composables/useRouteFocus'
 
-import AppToast from '@/layouts/AppToast.vue'
 import AuthLayout from '@/layouts/AuthLayout.vue'
+import NoticeStack from '@/layouts/NoticeStack.vue'
 import ReadingLayout from '@/layouts/ReadingLayout.vue'
-import UpdateNotification from '@/layouts/UpdateNotification.vue'
 
 import BookFormDrawer from '@/components/books/BookFormDrawer.vue'
 
