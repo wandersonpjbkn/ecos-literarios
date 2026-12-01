@@ -2,6 +2,7 @@
   <div ref="root" class="app-notice" :role="live" :tabindex="takeFocus ? -1 : undefined">
     <p class="app-notice__text">{{ text }}</p>
     <AppButton v-if="retry" size="md" @click="$emit('retry')">Tentar de novo</AppButton>
+    <slot />
   </div>
 </template>
 

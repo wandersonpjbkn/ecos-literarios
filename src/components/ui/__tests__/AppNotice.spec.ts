@@ -5,10 +5,17 @@ import AppNotice from '@/components/ui/AppNotice.vue'
 
 const mounted: Array<() => void> = []
 
-const mountNotice = (props: Record<string, unknown>) => {
+const mountNotice = (props: Record<string, unknown>, action?: () => ReturnType<typeof h>) => {
   const host = document.createElement('div')
   document.body.append(host)
-  const app = createApp({ render: () => h(AppNotice, { text: 'Não foi possível salvar. Tente de novo.', ...props }) })
+  const app = createApp({
+    render: () =>
+      h(
+        AppNotice,
+        { text: 'Não foi possível salvar. Tente de novo.', ...props },
+        action ? { default: action } : undefined,
+      ),
+  })
   app.mount(host)
   mounted.push(() => {
     app.unmount()
@@ -37,5 +44,10 @@ describe('AppNotice', () => {
 
     expect(notice.hasAttribute('tabindex')).toBe(false)
     expect(document.activeElement).toBe(before)
+  })
+
+  it('shows the action given in place of the retry', () => {
+    const notice = mountNotice({}, () => h('button', 'Ver o livro'))
+    expect(notice.querySelector('button')?.textContent).toBe('Ver o livro')
   })
 })

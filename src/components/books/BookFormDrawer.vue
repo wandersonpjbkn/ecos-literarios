@@ -316,7 +316,9 @@
     </template>
     <template v-else-if="view === 'form'" #footer>
       <div class="drawer-footer">
-        <AppNotice v-if="error" class="drawer-footer__notice" take-focus :text="error" />
+        <AppNotice v-if="error" class="drawer-footer__notice" take-focus :text="error">
+          <AppButton v-if="existingBook" size="md" @click="seeExistingBook">Ver o livro</AppButton>
+        </AppNotice>
         <p v-if="success" class="drawer-footer__success" role="status">{{ success }}</p>
 
         <div class="drawer-footer__actions">
@@ -367,6 +369,7 @@
 
 <script lang="ts" setup>
 import { ref, reactive, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
+import { useRouter } from 'vue-router'
 
 import { joinWords } from '@/data/words'
 import type { BookCandidate, BookPayload, ClubReading } from '@/types'
@@ -375,7 +378,7 @@ import { useAuthStore, usePermissionsStore } from '@/stores'
 
 import { useEntityCrud, useErrorReporter, useToast } from '@/composables'
 import { reloadAccount } from '@/composables/accountSync'
-import { errorText } from '@/composables/apiError'
+import { DuplicateBookError, errorText, type ExistingBook } from '@/composables/apiError'
 import {
   claimRegister,
   getPeople,
@@ -482,6 +485,21 @@ const mayLeave = (): boolean | Promise<boolean> => {
 }
 const cancel = async () => {
   if (await mayLeave()) close()
+}
+
+const router = useRouter()
+const showSaveError = (e: unknown) => {
+  error.value = errorText(e, 'Não foi possível salvar. Tente de novo.')
+  if (e instanceof DuplicateBookError) existingBook.value = e.book
+  else useErrorReporter().captureException(e, { context: 'BookFormDrawer.submit' })
+}
+const existingBook = ref<ExistingBook | null>(null)
+const seeExistingBook = async () => {
+  const target = existingBook.value
+  if (!target || !(await mayLeave())) return
+  await nextTick()
+  await nextTick()
+  drawer.value?.closeThen(() => router.push({ name: 'catalog-book-details', params: { id: target._id } }))
 }
 
 const people = ref<{ user_id: string | null; name: string }[]>([])
@@ -939,6 +957,7 @@ const handleSubmit = async () => {
 
   isSaving.value = true
   error.value = ''
+  existingBook.value = null
   success.value = ''
 
   try {
@@ -970,8 +989,7 @@ const handleSubmit = async () => {
       if (!afterSaveError) closeTimer = setTimeout(close, 800)
     }
   } catch (e) {
-    error.value = errorText(e, 'Não foi possível salvar. Tente de novo.')
-    useErrorReporter().captureException(e, { context: 'BookFormDrawer.submit' })
+    showSaveError(e)
   } finally {
     isSaving.value = false
   }
@@ -984,6 +1002,7 @@ watch(
 
     isAdded.value = false
     error.value = ''
+    existingBook.value = null
     success.value = ''
 
     if (props.book) populateForm(props.book)
