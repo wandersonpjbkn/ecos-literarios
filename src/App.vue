@@ -40,6 +40,7 @@ import { useApi, useAuth, useBookForm, useToast } from '@/composables'
 import { startAccountSync } from '@/composables/accountSync'
 import { startCatalogSync } from '@/composables/catalogSync'
 import { startFormatsSync } from '@/composables/formatsSync'
+import { startServerKeepAlive } from '@/composables/serverKeepAlive'
 import { useRouteFocus } from '@/composables/useRouteFocus'
 
 import AppToast from '@/layouts/AppToast.vue'
@@ -92,6 +93,7 @@ useHead({
 let stopWatchSession: (() => void) | null = null
 let stopAccount: (() => void) | null = null
 let stopCatalog: (() => void) | null = null
+let stopKeepAlive: (() => void) | null = null
 
 onMounted(async () => {
   stopWatchSession = watchSession(async (reason) => {
@@ -103,6 +105,7 @@ onMounted(async () => {
     else router.replace({ name: 'auth-login', query: { voltar: current.fullPath } })
   })
   stopCatalog = startCatalogSync()
+  stopKeepAlive = startServerKeepAlive()
   await restoreSession()
   const formats = startFormatsSync()
   const stopAccountSync = startAccountSync(formats)
@@ -116,6 +119,7 @@ onUnmounted(() => {
   stopWatchSession?.()
   stopAccount?.()
   stopCatalog?.()
+  stopKeepAlive?.()
 })
 </script>
 

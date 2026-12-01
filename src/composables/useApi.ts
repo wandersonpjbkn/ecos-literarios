@@ -147,6 +147,12 @@ export function useApi() {
   return { fetchBooks }
 }
 
+// ── Keep awake ──
+export const pingServer = async (): Promise<void> => {
+  if (!API_BASE) return
+  await fetch(`${API_BASE}/health`, { cache: 'no-store' }).catch(() => undefined)
+}
+
 // ── Signed-in calls ──
 export const verifyAuth = async (token: string) => {
   const res = await fetch(`${API_BASE}/auth/verify`, {
