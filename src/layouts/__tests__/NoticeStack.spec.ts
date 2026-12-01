@@ -97,4 +97,27 @@ describe('NoticeStack', () => {
     await vi.advanceTimersByTimeAsync(1000)
     expect(await items()).toEqual([])
   })
+
+  it('stays quiet when the newest notice leaves', async () => {
+    useToast().show('Nome salvo.', 60000)
+    await vi.advanceTimersByTimeAsync(10)
+    useToast().show('Link copiado.', 1000)
+    expect(await spoken()).toBe('Link copiado.')
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(await spoken()).not.toBe('Nome salvo.')
+  })
+
+  it('announces a repeated toast again', async () => {
+    const region = host.querySelector('[aria-live="polite"]') as HTMLElement
+    useToast().show('Nome salvo.')
+    expect(await spoken()).toBe('Nome salvo.')
+    const changes: string[] = []
+    const watcher = new MutationObserver(() => changes.push(region.textContent ?? ''))
+    watcher.observe(region, { childList: true, characterData: true, subtree: true })
+    await vi.advanceTimersByTimeAsync(10)
+    useToast().show('Nome salvo.')
+    expect(await spoken()).toBe('Nome salvo.')
+    watcher.disconnect()
+    expect(changes.length).toBeGreaterThan(0)
+  })
 })

@@ -12,7 +12,7 @@
 
 <script lang="ts" setup>
 import { useResizeObserver } from '@vueuse/core'
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { useApiWait, useToast } from '@/composables'
 import { UPDATE_TEXT, useUpdateNotice } from '@/composables/useUpdateNotice'
@@ -48,7 +48,8 @@ const all = computed<Item[]>(() => [
     : []),
 ])
 const items = computed(() => [...all.value].sort((a, b) => b.since - a.since))
-const spoken = computed(() => items.value[0]?.text ?? '')
+const spoken = ref('')
+let heard = new Set<string>()
 
 const publishHeight = (height: number) => {
   const value = height > 0 ? `calc(${Math.round(height)}px + var(--space-2))` : '0px'
@@ -71,6 +72,18 @@ watch(all, (list) => {
     .slice(0, extra)
     .forEach((item) => item.id !== undefined && toast.dismiss(item.id))
 })
+watch(
+  items,
+  async (list) => {
+    const fresh = list.find((item) => !heard.has(item.key))
+    heard = new Set(list.map((item) => item.key))
+    if (!fresh) return
+    spoken.value = ''
+    await nextTick()
+    spoken.value = fresh.text
+  },
+  { immediate: true },
+)
 useResizeObserver(stack, ([entry]) => publishHeight(entry?.contentRect.height ?? 0))
 onMounted(() => {
   stopListening = update.listen()
