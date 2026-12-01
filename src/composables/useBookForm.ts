@@ -22,6 +22,8 @@ const error = ref('')
 const lastChange = shallowRef<BookChange | null>(null)
 const lastEdit = shallowRef<{ bookId: string; options: EditOptions } | null>(null)
 
+let opening: AbortController | null = null
+
 export function useBookForm() {
   const openAdd = ({ title: typedTitle = '', fallback }: { title?: string; fallback?: ReturnFocus } = {}) => {
     book.value = null
@@ -32,24 +34,35 @@ export function useBookForm() {
     isOpen.value = true
   }
 
+  const stopOpening = () => {
+    opening?.abort()
+    opening = null
+    loadingId.value = null
+    loadingField.value = undefined
+  }
+
   const openEdit = async (bookId: string, options: EditOptions = {}) => {
-    if (loadingId.value !== null) return
+    stopOpening()
+    const mine = new AbortController()
+    opening = mine
     loadingId.value = bookId
     loadingField.value = options.field
     lastEdit.value = { bookId, options }
     error.value = ''
     try {
-      book.value = await getBookForEdit(bookId)
+      const found = await getBookForEdit(bookId, mine.signal)
+      if (opening !== mine) return
+      book.value = found
       title.value = ''
       focus.value = options.field
       returnFocus.value = options.fallback
       isOpen.value = true
     } catch (err) {
+      if (opening !== mine) return
       error.value = errorText(err, 'Não foi possível abrir este livro para editar. Tente de novo.')
       useErrorReporter().captureException(err, { context: 'useBookForm.openEdit' })
     } finally {
-      loadingId.value = null
-      loadingField.value = undefined
+      if (opening === mine) stopOpening()
     }
   }
 
@@ -59,7 +72,8 @@ export function useBookForm() {
 
   const isOpening = (bookId: string, field?: Focus) => loadingId.value === bookId && loadingField.value === field
 
-  const dismissError = () => {
+  const cancelEdit = () => {
+    stopOpening()
     error.value = ''
   }
 
@@ -85,7 +99,7 @@ export function useBookForm() {
     openEdit,
     retryEdit,
     isOpening,
-    dismissError,
+    cancelEdit,
     close,
     notify,
   }

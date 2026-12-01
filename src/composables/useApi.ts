@@ -96,14 +96,20 @@ type WaitOptions = { quiet?: boolean }
 
 const waitedFetch = async (url: string, init: RequestInit, { quiet = false }: WaitOptions = {}): Promise<Response> => {
   const controller = new AbortController()
+  const caller = init.signal
+  const stop = () => controller.abort(caller?.reason)
+  if (caller?.aborted) stop()
+  caller?.addEventListener('abort', stop)
   const giveUp = setTimeout(() => controller.abort(), GIVE_UP_AFTER_MS)
   const done = quiet ? () => undefined : trackWait()
   try {
     return await fetch(url, { ...init, signal: controller.signal })
   } catch (err) {
+    if (caller?.aborted) throw err
     if (controller.signal.aborted) throw new ApiTimeoutError(url, init.method)
     throw err
   } finally {
+    caller?.removeEventListener('abort', stop)
     clearTimeout(giveUp)
     done()
   }
@@ -326,10 +332,10 @@ export const getPeople = () =>
     'Não foi possível carregar a lista de pessoas. Tente de novo.',
   )
 
-export const getBookForEdit = (id: string) =>
+export const getBookForEdit = (id: string, signal?: AbortSignal) =>
   authedRequest<BookForEdit>(
     `/books/${id}`,
-    { method: 'GET' },
+    { method: 'GET', signal },
     'Não foi possível abrir este livro para editar. Tente de novo.',
   )
 

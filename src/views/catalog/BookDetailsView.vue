@@ -217,7 +217,7 @@ const authStore = useAuthStore()
 const permissions = usePermissionsStore()
 
 const canWrite = useCanWrite()
-const { error: editError, retryEdit, dismissError, lastChange } = useBookForm()
+const { error: editError, retryEdit, cancelEdit, lastChange } = useBookForm()
 
 const lastCatalog = useLastCatalog()
 const lastList = useLastList()
@@ -278,7 +278,7 @@ const ask = (message: string) => askGroupLink(message, bookPath.value)
 const report = (message: string) => reportLink(message, bookPath.value)
 
 watch(book, () => (synopsisOpen.value = !synopsisIsLong.value), { immediate: true })
-onBeforeUnmount(dismissError)
+onBeforeUnmount(cancelEdit)
 </script>
 
 <style lang="scss" scoped>

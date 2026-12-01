@@ -254,7 +254,7 @@ const openCreate = (title = '') => bookForm.openAdd({ title, fallback: firstRow 
 watch(searchQuery, () => reset())
 
 onMounted(() => useApi().fetchBooks())
-onBeforeUnmount(bookForm.dismissError)
+onBeforeUnmount(bookForm.cancelEdit)
 </script>
 
 <style lang="scss" scoped>

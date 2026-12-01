@@ -288,7 +288,7 @@ watch(
 watch(() => authStore.user?._id, loadMyReading, { immediate: true })
 watch(() => authStore.user?._id, loadMyFavorites, { immediate: true })
 
-onBeforeUnmount(editor.dismissError)
+onBeforeUnmount(editor.cancelEdit)
 
 onMounted(async () => {
   hasClaim.value = await getMyClaimStatus()

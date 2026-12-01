@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ApiTimeoutError } from '@/composables/apiError'
 import { GIVE_UP_AFTER_MS, SLOW_AFTER_MS, useApiWait } from '@/composables/apiWait'
-import { getMe, useApi, verifyAuth } from '@/composables/useApi'
+import { getBookForEdit, getMe, useApi, verifyAuth } from '@/composables/useApi'
 
 const books = { books: [] as unknown[], loading: false, error: null as string | null, savedAt: 0 }
 
@@ -86,5 +86,19 @@ describe('calls that wait for the API', () => {
     expect(isSlow.value).toBe(true)
     await vi.advanceTimersByTimeAsync(GIVE_UP_AFTER_MS)
     await call
+  })
+
+  it('stop when the caller gives up, without calling it a timeout', async () => {
+    const caller = new AbortController()
+    const call = getBookForEdit('book-1', caller.signal).catch((err: unknown) => err)
+    await vi.advanceTimersByTimeAsync(1000)
+
+    caller.abort()
+    const failure = await call
+
+    expect(failure).not.toBeInstanceOf(ApiTimeoutError)
+    expect((failure as DOMException).name).toBe('AbortError')
+    await vi.advanceTimersByTimeAsync(SLOW_AFTER_MS)
+    expect(isSlow.value).toBe(false)
   })
 })
