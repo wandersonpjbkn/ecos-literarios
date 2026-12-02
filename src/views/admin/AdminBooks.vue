@@ -9,7 +9,7 @@
     </SectionHeader>
 
     <BaseSpinner v-if="booksStore.loading && !books.length">
-      <p>Carregando livros…</p>
+      <p>Carregando os livros</p>
     </BaseSpinner>
 
     <AppNotice
@@ -31,6 +31,13 @@
 
     <template v-else>
       <AppNotice v-if="banner" live="status" :text="banner" :retry="!!booksStore.error" @retry="retry" />
+      <AppNotice
+        v-if="bookForm.error.value"
+        take-focus
+        :text="bookForm.error.value"
+        retry
+        @retry="bookForm.retryEdit()"
+      />
 
       <div class="books-toolbar">
         <div class="books-segments chip-strip" role="group" aria-label="Mostrar">
@@ -98,16 +105,13 @@
           <span role="cell" class="books-table__field" data-label="Quem mencionou">{{ book.person || 'ninguém' }}</span>
           <span role="cell" class="books-table__missing" data-label="Faltando">{{ missingLabel(book) }}</span>
           <span role="cell" class="books-table__actions">
-            <AppButton
+            <BookEditButton
               v-if="permissions.canEditBook(book.quem_user_id)"
-              size="md"
+              :book-id="book.id"
+              :title="book.titulo"
+              :fallback="firstRow"
               :disabled="!canWrite"
-              @click="openEdit(book)"
-            >
-              <BaseIcon name="pencil" aria-hidden="true" />
-              {{ bookForm.loadingId.value === book.id ? 'Abrindo…' : 'Editar'
-              }}<span class="visually-hidden">{{ ' ' }}{{ book.titulo }}</span>
-            </AppButton>
+            />
           </span>
         </div>
       </div>
@@ -124,7 +128,7 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, computed, watch, onMounted } from 'vue'
+import { ref, computed, watch, onBeforeUnmount, onMounted } from 'vue'
 
 import { authorLine } from '@/data/authors'
 import { matchesSearch, titleSuggestions } from '@/data/bookSearch'
@@ -137,6 +141,7 @@ import { useApi, useBookForm, useCanWrite, useCatalogNotice } from '@/composable
 import { useLoadMore } from '@/composables/useLoadMore'
 import { useSegments, type SegmentOption } from '@/composables/useSegments'
 
+import BookEditButton from '@/components/books/BookEditButton.vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppNotice from '@/components/ui/AppNotice.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
@@ -245,11 +250,11 @@ const onSelectSuggestion = (suggestion: Suggestion) => {
 
 const firstRow = () => table.value?.querySelector<HTMLElement>('[data-list-item]')
 const openCreate = (title = '') => bookForm.openAdd({ title, fallback: firstRow })
-const openEdit = (book: Book) => bookForm.openEdit(book.id, { fallback: firstRow })
 
 watch(searchQuery, () => reset())
 
 onMounted(() => useApi().fetchBooks())
+onBeforeUnmount(bookForm.cancelEdit)
 </script>
 
 <style lang="scss" scoped>

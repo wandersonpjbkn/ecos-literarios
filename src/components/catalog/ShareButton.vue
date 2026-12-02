@@ -4,7 +4,7 @@
       <BaseIcon name="link" aria-hidden="true" />
       Compartilhar
     </AppButton>
-    <AppNotice v-if="uncopied" :text="`Não foi possível copiar. O link é ${uncopied}`" />
+    <AppNotice v-if="uncopied" take-focus :text="`Não foi possível copiar. O link é ${uncopied}`" />
   </div>
 </template>
 

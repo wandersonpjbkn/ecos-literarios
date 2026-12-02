@@ -11,6 +11,7 @@
       :aria-expanded="isOpen"
       :aria-controls="isOpen ? menuId : undefined"
       :disabled="disabled || undefined"
+      :busy="busy"
       @click="isOpen ? close() : open('checked')"
       @keydown="onTriggerKeydown"
     >
@@ -78,6 +79,7 @@ const props = defineProps<{
   items: ActionMenuItem[]
   tone?: PillTone
   disabled?: boolean
+  busy?: boolean
 }>()
 
 const emit = defineEmits<{ select: [key: string] }>()
@@ -98,7 +100,7 @@ const focusAt = (index: number) => {
 }
 
 const open = async (start: 'checked' | 'first' | 'last') => {
-  if (props.disabled) return
+  if (props.disabled || props.busy) return
   isOpen.value = true
   await nextTick()
   const all = entries()

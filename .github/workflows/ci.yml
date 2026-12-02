@@ -21,6 +21,7 @@ jobs:
 
       - run: yarn install --frozen-lockfile
       - run: yarn ts
+      - run: yarn test
       - run: yarn eslint .
       - run: yarn lint:style
       - run: yarn prettier --check src/ eslint/ scripts/

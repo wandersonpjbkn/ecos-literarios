@@ -196,3 +196,7 @@ A página do livro mostra a atribuição quando o endereço da capa é do Google
 - **Rota.** `PATCH /books/:id/club-reading` com corpo `{ "clubReading": { "month": "AAAA-MM", "rating": 4.5 } }` ou `{ "clubReading": null }`, e mais nenhum campo; exige `clubReading: update`. Criar e editar livro pelas rotas comuns recusam `clubReading`.
 - **Resposta pública.** `clubReading` sai só com `month` e `rating`.
 - **Filtro.** "Só leituras do clube" filtra a cópia do catálogo no aparelho; a API não ganha filtro.
+
+## 14. Livro repetido
+
+`POST /books`, `PUT` e `PATCH /books/:id` e `PATCH /users/me/books/:id` recusam o livro que já está no catálogo (nas edições, só quando o título ou os autores mudam, comparando com os outros livros): mesmo título e mesmos autores, em qualquer ordem, com o título comparado pelo `titleKey` de `utils/global.ts` (sem diferença de maiúsculas, acentos, espaços e pontuação, e preservando letras de qualquer alfabeto; título sem letras nem números nunca é dado como repetido). O formato não conta. A resposta é `409` com `{ error: 'O livro "{título}" já está no catálogo.', book: { _id, titulo } }`, só esses dois campos do livro. No front, `toApiError` transforma essa resposta em `DuplicateBookError`, e a gaveta do livro mostra o aviso com "Ver o livro", que pede a confirmação de sair quando há algo preenchido e leva à página do livro que já existe. A trava protege também o "Tentar de novo" depois do limite de espera, quando o primeiro pedido pode ter criado o livro sem a resposta chegar.

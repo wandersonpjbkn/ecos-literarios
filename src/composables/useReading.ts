@@ -16,7 +16,7 @@ export function useReading(bookId: Ref<string | undefined>) {
   const auth = useAuthStore()
   const store = useReadingStore()
 
-  const { pending, error, canWrite, run } = useBookAction(bookId)
+  const { pending, error, canWrite, run, retry } = useBookAction(bookId)
 
   const counts = ref<ReadingCounts | null>(null)
 
@@ -46,5 +46,5 @@ export function useReading(bookId: Ref<string | undefined>) {
   watch(() => auth.user?._id, loadMyReading, { immediate: true })
   watch(bookId, loadCounts, { immediate: true })
 
-  return { status, counts, pending, error, canWrite, change }
+  return { status, counts, pending, error, canWrite, change, retry }
 }

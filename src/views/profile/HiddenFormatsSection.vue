@@ -5,7 +5,7 @@
     </SectionHeader>
 
     <BaseSpinner v-if="formats.length === 0 && booksStore.loading">
-      <p>Carregando os formatos…</p>
+      <p>Carregando os formatos</p>
     </BaseSpinner>
     <AppNotice
       v-else-if="formats.length === 0 && booksStore.error"

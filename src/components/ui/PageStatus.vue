@@ -30,7 +30,7 @@ const props = withDefaults(
     loading: false,
     error: null,
     onRetry: null,
-    loadingText: 'Carregando…',
+    loadingText: 'Carregando',
     what: 'o catálogo',
   },
 )

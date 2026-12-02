@@ -27,8 +27,8 @@
 
     <div v-if="isChanged" class="you__actions">
       <AppButton size="md" :disabled="isSubmitting" @click="reset">Cancelar</AppButton>
-      <AppButton variant="primary" size="md" :disabled="isSubmitting || !isValid" @click="submit">
-        {{ isSubmitting ? 'Salvando…' : 'Salvar o nome' }}
+      <AppButton variant="primary" size="md" :disabled="!isValid" :busy="isSubmitting" @click="submit">
+        {{ isSubmitting ? 'Salvando' : 'Salvar o nome' }}
       </AppButton>
     </div>
 

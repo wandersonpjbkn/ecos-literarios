@@ -4,7 +4,7 @@
       :loading="booksStore.loading && !book"
       :error="!book && !booksStore.books.length ? booksStore.error : null"
       :on-retry="retry"
-      loading-text="Carregando livro…"
+      loading-text="Carregando o livro"
       what="o livro"
     />
 
@@ -23,12 +23,9 @@
           <BaseIcon name="arrow-left" aria-hidden="true" />
           Voltar {{ lastList.label }}
         </RouterLink>
-        <AppButton v-if="canEdit" size="md" :disabled="!canWrite" @click="openEditor(book.id)">
-          <BaseIcon name="pencil" aria-hidden="true" />
-          Editar
-        </AppButton>
+        <BookEditButton v-if="canEdit" :book-id="book.id" :disabled="!canWrite" />
       </div>
-      <AppNotice v-if="editError" :text="editError" retry @retry="openEditor(book.id, editFocus)" />
+      <AppNotice v-if="editError" class="book-page__notice" take-focus :text="editError" retry @retry="retryEdit" />
 
       <div class="book-page__layout">
         <header class="book-page__head">
@@ -71,12 +68,12 @@
             <h2 id="comment-title" class="book-page__section-title">Comentário</h2>
             <QuoteBlock
               class="book-page__section-body"
+              :book-id="book.id"
               :text="book.porque"
               :person="book.person"
               :is-author="isOwner"
               :can-write="canWrite"
               :ask-link="askPerson"
-              @write="openEditor(book.id, 'porque')"
             />
           </section>
 
@@ -168,7 +165,7 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, ref, useId, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, useId, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { authorNames } from '@/data/authors'
@@ -192,6 +189,7 @@ import {
 } from '@/composables'
 
 import BookCard from '@/components/books/BookCard.vue'
+import BookEditButton from '@/components/books/BookEditButton.vue'
 import CoverBlock from '@/components/books/CoverBlock.vue'
 import BookFacts from '@/components/catalog/BookFacts.vue'
 import BookFixLine from '@/components/catalog/BookFixLine.vue'
@@ -219,15 +217,13 @@ const authStore = useAuthStore()
 const permissions = usePermissionsStore()
 
 const canWrite = useCanWrite()
-const { error: editError, openEdit, lastChange } = useBookForm()
+const { error: editError, retryEdit, cancelEdit, lastChange } = useBookForm()
 
 const lastCatalog = useLastCatalog()
 const lastList = useLastList()
 const { catalogLink } = useFilters()
 
 const synopsisId = useId()
-
-const editFocus = ref<'porque' | undefined>()
 
 const synopsisOpen = ref(false)
 
@@ -273,11 +269,6 @@ const sameGenre = computed(() => booksStore.books.filter((b) => b.categoria === 
 const genreTotal = computed(() => sameGenre.value.length)
 const related = computed(() => sameGenre.value.filter((b) => b.id !== book.value?.id).slice(0, RELATED_COUNT))
 
-const openEditor = (id: string, focus?: 'porque') => {
-  editFocus.value = focus
-  return openEdit(id, { field: focus })
-}
-
 const retry = () => useApi().fetchBooks()
 watch(lastChange, (change) => {
   if (change?.kind === 'removed' && change.id === String(route.params.id)) router.push(lastList.value.path)
@@ -287,6 +278,7 @@ const ask = (message: string) => askGroupLink(message, bookPath.value)
 const report = (message: string) => reportLink(message, bookPath.value)
 
 watch(book, () => (synopsisOpen.value = !synopsisIsLong.value), { immediate: true })
+onBeforeUnmount(cancelEdit)
 </script>
 
 <style lang="scss" scoped>
@@ -305,6 +297,10 @@ watch(book, () => (synopsisOpen.value = !synopsisIsLong.value), { immediate: tru
     align-items: center;
     justify-content: space-between;
     gap: var(--space-3);
+  }
+
+  &__notice {
+    margin-top: var(--space-4);
   }
 
   &__back {

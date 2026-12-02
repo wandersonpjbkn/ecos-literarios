@@ -33,13 +33,13 @@ const backTop = () => {
 .back-top {
   position: fixed;
   right: var(--space-6);
-  bottom: var(--space-6);
+  bottom: calc(var(--space-6) + var(--notice-stack-h));
   z-index: var(--layer-back-top);
   box-shadow: var(--shadow-default);
 
   @media (max-width: $bp-phone-max) {
     right: var(--space-4);
-    bottom: var(--above-tab-bar);
+    bottom: calc(var(--above-tab-bar) + var(--notice-stack-h));
   }
 
   &__icon {

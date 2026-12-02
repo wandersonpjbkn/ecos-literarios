@@ -8,7 +8,7 @@
     </SectionHeader>
 
     <BaseSpinner v-if="loading">
-      <p>Carregando o vínculo…</p>
+      <p>Carregando o vínculo</p>
     </BaseSpinner>
 
     <AppNotice v-else-if="loadError" :text="loadError" retry @retry="load" />
@@ -53,9 +53,9 @@
           />
         </template>
       </AppField>
-      <AppNotice v-if="actionError" :text="actionError" />
-      <AppButton type="submit" variant="primary" :disabled="isSubmitting || !chosenName">
-        {{ isSubmitting ? 'Vinculando…' : 'Vincular este nome' }}
+      <AppNotice v-if="actionError" take-focus :text="actionError" />
+      <AppButton type="submit" variant="primary" :disabled="!chosenName" :busy="isSubmitting">
+        {{ isSubmitting ? 'Vinculando' : 'Vincular este nome' }}
       </AppButton>
     </form>
 
@@ -70,7 +70,7 @@
       destructive
       description="Os livros saem de Meus livros e o nome volta a ficar livre."
       confirm-label="Desfazer o vínculo"
-      busy-label="Desfazendo…"
+      busy-label="Desfazendo"
       :error="undo.error"
       :loading="undo.loading"
       @confirm="unclaim"

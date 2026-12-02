@@ -20,10 +20,9 @@
     <template v-else>
       <p class="quote-block__empty-title">{{ person }} não escreveu nada sobre este livro</p>
       <div class="quote-block__actions">
-        <AppButton v-if="isAuthor" size="md" :disabled="!canWrite" @click="emit('write')">
-          <BaseIcon name="pencil" aria-hidden="true" />
+        <BookEditButton v-if="isAuthor" :book-id="bookId" field="porque" :disabled="!canWrite">
           Escrever o que achei
-        </AppButton>
+        </BookEditButton>
         <template v-else>
           <AppButton size="md" :href="askLink">
             <BaseIcon name="whatsapp" aria-hidden="true" />
@@ -39,19 +38,19 @@
 <script lang="ts" setup>
 import { computed, ref, useId } from 'vue'
 
+import BookEditButton from '@/components/books/BookEditButton.vue'
 import AppButton from '@/components/ui/AppButton.vue'
 
 const COLLAPSE_CHARS = 240
 
 const props = defineProps<{
+  bookId: string
   text: string
   person: string
   isAuthor: boolean
   canWrite: boolean
   askLink: string
 }>()
-
-const emit = defineEmits<{ write: [] }>()
 
 const textId = useId()
 

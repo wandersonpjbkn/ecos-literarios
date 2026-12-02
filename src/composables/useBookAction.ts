@@ -14,7 +14,10 @@ export function useBookAction(bookId: Ref<string | undefined>) {
   const pending = ref(false)
   const error = ref('')
 
+  let lastRun: (() => Promise<void>) | null = null
+
   const run = async (action: (id: string) => Promise<void>, fallback: string) => {
+    lastRun = () => run(action, fallback)
     const id = bookId.value
     if (!id || !canWrite.value || pending.value) return
     if (!auth.isLoggedIn) {
@@ -32,7 +35,11 @@ export function useBookAction(bookId: Ref<string | undefined>) {
     }
   }
 
+  const retry = async () => {
+    if (lastRun) await lastRun()
+  }
+
   watch(bookId, () => (error.value = ''))
 
-  return { pending, error, canWrite, run }
+  return { pending, error, canWrite, run, retry }
 }

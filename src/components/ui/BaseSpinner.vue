@@ -14,7 +14,7 @@
 </template>
 
 <script lang="ts" setup>
-withDefaults(defineProps<{ inline?: boolean; label?: string }>(), { inline: false, label: 'Carregando…' })
+withDefaults(defineProps<{ inline?: boolean; label?: string }>(), { inline: false, label: 'Carregando' })
 </script>
 
 <style lang="scss" scoped>

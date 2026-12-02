@@ -5,6 +5,7 @@
     v-bind="externalAttrs"
     :type="isLink || isExternal ? undefined : type"
     :disabled="disabled || undefined"
+    :busy="busy"
     :tone="TONE[variant]"
     :size="size"
     class="app-button"
@@ -40,8 +41,9 @@ const props = withDefaults(
     href?: string
     type?: 'button' | 'submit'
     disabled?: boolean
+    busy?: boolean
   }>(),
-  { variant: 'secondary', size: 'lg', to: undefined, href: undefined, type: 'button', disabled: false },
+  { variant: 'secondary', size: 'lg', to: undefined, href: undefined, type: 'button', disabled: false, busy: false },
 )
 
 const isLink = computed(() => !!props.to && !props.disabled)

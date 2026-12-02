@@ -37,7 +37,7 @@
     </div>
 
     <template v-if="status === 'searching'">
-      <BaseSpinner inline label="Buscando…" />
+      <BaseSpinner inline label="Buscando" />
       <ul class="data-search__list" aria-hidden="true">
         <li v-for="n in 3" :key="n" class="data-search__ghost" />
       </ul>
@@ -77,7 +77,7 @@
       </AppButton>
     </div>
 
-    <AppNotice v-else-if="status === 'failed'" :text="errorMessage" retry @retry="emit('search', query)" />
+    <AppNotice v-else-if="status === 'failed'" take-focus :text="errorMessage" retry @retry="emit('search', query)" />
   </div>
 </template>
 

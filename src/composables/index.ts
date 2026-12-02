@@ -1,3 +1,4 @@
+import { useApiWait } from '@/composables/apiWait'
 import { useAddTarget } from '@/composables/useAddTarget'
 import { useApi } from '@/composables/useApi'
 import { askGroupLink } from '@/composables/useAskGroup'
@@ -49,6 +50,7 @@ export {
   accessRequestLink,
   reportLink,
   useToast,
+  useApiWait,
   useEcoOfTheWeek,
   usePageMeta,
   useApi,

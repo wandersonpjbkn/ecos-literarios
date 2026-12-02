@@ -18,7 +18,7 @@
           <div class="modal-body">
             <p v-if="description" :id="descId" class="modal-desc">{{ description }}</p>
             <slot />
-            <AppNotice v-if="error" class="modal-error" :text="error" />
+            <AppNotice v-if="error" class="modal-error" take-focus :text="error" />
           </div>
 
           <div class="modal-footer">
@@ -29,7 +29,7 @@
               ref="confirmButton"
               :variant="destructive ? 'danger' : 'primary'"
               class="modal-btn"
-              :disabled="loading"
+              :busy="loading"
               @click="emit('confirm')"
             >
               {{ loading ? busyLabel : confirmLabel }}
@@ -66,7 +66,7 @@ const props = withDefaults(
     description: '',
     confirmLabel: 'Confirmar',
     cancelLabel: 'Cancelar',
-    busyLabel: 'Salvando…',
+    busyLabel: 'Salvando',
     error: '',
     loading: false,
     returnFocus: undefined,
@@ -101,7 +101,7 @@ watch(
     if (!props.modelValue) return
     if (loading) return card.value?.contains(document.activeElement) && card.value.focus()
     await nextTick()
-    if (props.modelValue) confirmButton.value?.$el.focus()
+    if (props.modelValue && !props.error) confirmButton.value?.$el.focus()
   },
 )
 </script>

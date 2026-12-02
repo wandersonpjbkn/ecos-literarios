@@ -1,0 +1,143 @@
+<template>
+  <div ref="stack" class="notice-stack">
+    <p class="visually-hidden" role="status" aria-live="polite">{{ spoken }}</p>
+    <TransitionGroup name="notice-stack" tag="div" class="notice-stack__list">
+      <template v-for="item in items" :key="item.key">
+        <UpdateNotification v-if="item.kind === 'update'" class="notice-stack__item" />
+        <p v-else class="notice-stack__item notice-stack__box">{{ item.text }}</p>
+      </template>
+    </TransitionGroup>
+  </div>
+</template>
+
+<script lang="ts" setup>
+import { useResizeObserver } from '@vueuse/core'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+
+import { useApiWait, useToast } from '@/composables'
+import { UPDATE_TEXT, useUpdateNotice } from '@/composables/useUpdateNotice'
+
+import UpdateNotification from '@/layouts/UpdateNotification.vue'
+
+type Item = { key: string; kind: 'toast' | 'wait' | 'update'; text: string; since: number; id?: number }
+
+const MAX_VISIBLE = 3
+const WAIT_TEXT = 'Ainda carregando. Pode levar até um minuto.'
+const HEIGHT_VAR = '--notice-stack-h'
+
+const toast = useToast()
+const { isSlow } = useApiWait()
+const update = useUpdateNotice()
+
+const stack = ref<HTMLElement | null>(null)
+const slowSince = ref(0)
+
+let stopListening: () => void = () => undefined
+
+const all = computed<Item[]>(() => [
+  ...toast.toasts.value.map((t) => ({
+    key: `toast-${t.id}`,
+    kind: 'toast' as const,
+    text: t.text,
+    since: t.since,
+    id: t.id,
+  })),
+  ...(isSlow.value ? [{ key: 'wait', kind: 'wait' as const, text: WAIT_TEXT, since: slowSince.value }] : []),
+  ...(update.isVisible.value
+    ? [{ key: 'update', kind: 'update' as const, text: UPDATE_TEXT, since: update.since.value }]
+    : []),
+])
+const items = computed(() => [...all.value].sort((a, b) => b.since - a.since))
+const spoken = ref('')
+let heard = new Set<string>()
+
+const publishHeight = (height: number) => {
+  const value = height > 0 ? `calc(${Math.round(height)}px + var(--space-2))` : '0px'
+  document.documentElement.style.setProperty(HEIGHT_VAR, value)
+}
+
+watch(
+  isSlow,
+  (slow) => {
+    if (slow) slowSince.value = Date.now()
+  },
+  { immediate: true },
+)
+watch(all, (list) => {
+  const extra = list.length - MAX_VISIBLE
+  if (extra <= 0) return
+  list
+    .filter((item) => item.kind === 'toast')
+    .sort((a, b) => a.since - b.since)
+    .slice(0, extra)
+    .forEach((item) => item.id !== undefined && toast.dismiss(item.id))
+})
+watch(
+  items,
+  async (list) => {
+    const fresh = list.find((item) => !heard.has(item.key))
+    heard = new Set(list.map((item) => item.key))
+    if (!fresh) return
+    spoken.value = ''
+    await nextTick()
+    spoken.value = fresh.text
+  },
+  { immediate: true },
+)
+useResizeObserver(stack, ([entry]) => publishHeight(entry?.contentRect.height ?? 0))
+onMounted(() => {
+  stopListening = update.listen()
+})
+onBeforeUnmount(() => {
+  stopListening()
+  document.documentElement.style.removeProperty(HEIGHT_VAR)
+})
+</script>
+
+<style lang="scss" scoped>
+.notice-stack {
+  position: fixed;
+  bottom: calc(var(--space-6) + env(safe-area-inset-bottom));
+  left: 50%;
+  z-index: var(--layer-notice);
+  width: max-content;
+  max-width: calc(100vw - 2 * var(--space-4));
+  transform: translateX(-50%);
+  pointer-events: none;
+
+  @media (max-width: $bp-phone-max) {
+    bottom: var(--above-tab-bar);
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  &__box {
+    margin: 0;
+    padding: var(--space-3) var(--space-5);
+
+    font-size: var(--font-size-ui);
+    color: var(--color-on-inverse);
+    background: var(--color-text-default);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+  }
+}
+
+.notice-stack-enter-active,
+.notice-stack-leave-active {
+  transition:
+    opacity var(--motion-transition-default),
+    transform var(--motion-transition-default);
+}
+
+.notice-stack-enter-from,
+.notice-stack-leave-to {
+  opacity: 0;
+  transform: translateY(var(--space-2));
+}
+</style>

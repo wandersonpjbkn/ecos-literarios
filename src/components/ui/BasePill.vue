@@ -1,5 +1,13 @@
 <template>
-  <component :is="as" class="pill" :class="[`pill--${tone}`, `pill--${size}`]">
+  <component
+    :is="as"
+    class="pill"
+    :class="[`pill--${tone}`, `pill--${size}`, { 'is-busy': busy }]"
+    :aria-busy="busy || undefined"
+    :aria-disabled="busy || undefined"
+    @click.capture="holdWhileBusy"
+  >
+    <span v-if="busy" class="pill__spinner" aria-hidden="true" />
     <slot />
   </component>
 </template>
@@ -9,14 +17,21 @@ import type { Component } from 'vue'
 
 export type PillTone = 'primary' | 'neutral' | 'quiet' | 'soft' | 'outline' | 'ghost' | 'danger'
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     as?: string | Component
     tone?: PillTone
     size?: 'md' | 'lg'
+    busy?: boolean
   }>(),
-  { as: 'span', tone: 'neutral', size: 'md' },
+  { as: 'span', tone: 'neutral', size: 'md', busy: false },
 )
+
+const holdWhileBusy = (event: MouseEvent) => {
+  if (!props.busy) return
+  event.preventDefault()
+  event.stopImmediatePropagation()
+}
 </script>
 
 <style lang="scss" scoped>
@@ -47,7 +62,7 @@ withDefaults(
   }
 
   &:disabled,
-  &[aria-disabled='true'] {
+  &[aria-disabled='true']:not([aria-busy='true']) {
     color: var(--color-text-subtle);
     background: var(--color-background-subtle);
     border-color: var(--color-border-default);
@@ -75,7 +90,7 @@ withDefaults(
     color: var(--color-on-action);
     background: var(--color-action-default);
 
-    &:hover {
+    &:hover:not([aria-busy='true']) {
       background: var(--color-action-default-hover);
     }
   }
@@ -85,7 +100,7 @@ withDefaults(
     background: var(--color-surface-default);
     border-color: var(--color-border-strong);
 
-    &:hover {
+    &:hover:not([aria-busy='true']) {
       color: var(--color-text-default);
       border-color: var(--color-action-border-subtle);
     }
@@ -96,7 +111,7 @@ withDefaults(
     background: var(--color-surface-default);
     border-color: var(--color-border-default);
 
-    &:hover {
+    &:hover:not([aria-busy='true']) {
       border-color: var(--color-action-border-subtle);
     }
   }
@@ -106,7 +121,7 @@ withDefaults(
     background: var(--color-action-background-subtle);
     border-color: var(--color-action-border-subtle);
 
-    &:hover {
+    &:hover:not([aria-busy='true']) {
       border-color: var(--color-action-default);
     }
   }
@@ -116,7 +131,7 @@ withDefaults(
     background: var(--color-surface-default);
     border-color: var(--color-action-border-subtle);
 
-    &:hover {
+    &:hover:not([aria-busy='true']) {
       color: var(--color-action-default-hover);
       border-color: var(--color-action-default);
     }
@@ -127,7 +142,7 @@ withDefaults(
     background: var(--color-surface-default);
     border-color: var(--danger-line);
 
-    &:hover {
+    &:hover:not([aria-busy='true']) {
       background: var(--danger-soft);
       border-color: var(--danger-ink);
     }
@@ -138,9 +153,66 @@ withDefaults(
     color: var(--color-action-default);
     background: none;
 
-    &:hover {
+    &:hover:not([aria-busy='true']) {
       color: var(--color-action-default-hover);
     }
+  }
+  &.is-busy {
+    cursor: progress;
+
+    :deep(.base-icon) {
+      display: none;
+    }
+  }
+
+  &__spinner {
+    flex-shrink: 0;
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+
+    &::before {
+      content: '';
+      display: block;
+      box-sizing: border-box;
+      width: 100%;
+      height: 100%;
+      border: 2px solid currentColor;
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: pill-spin var(--motion-spin) linear infinite;
+    }
+  }
+
+  &--primary.is-busy,
+  &--soft.is-busy {
+    color: var(--color-action-default-hover);
+    background: var(--color-action-background-subtle);
+    border-color: var(--color-action-border-subtle);
+  }
+
+  &--soft.is-busy {
+    background: var(--color-background-subtle);
+  }
+
+  &--neutral.is-busy,
+  &--quiet.is-busy,
+  &--outline.is-busy,
+  &--ghost.is-busy {
+    color: var(--color-text-subtle);
+    background: var(--color-surface-default);
+    border-color: var(--color-border-default);
+  }
+
+  &--danger.is-busy {
+    color: var(--danger-ink);
+    background: var(--danger-soft);
+    border-color: var(--danger-line);
+  }
+}
+
+@keyframes pill-spin {
+  to {
+    transform: rotate(360deg);
   }
 }
 </style>

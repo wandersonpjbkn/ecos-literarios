@@ -23,8 +23,7 @@
       @removed="onBookRemoved"
     />
 
-    <UpdateNotification />
-    <AppToast />
+    <NoticeStack />
   </div>
 </template>
 
@@ -40,12 +39,12 @@ import { useApi, useAuth, useBookForm, useToast } from '@/composables'
 import { startAccountSync } from '@/composables/accountSync'
 import { startCatalogSync } from '@/composables/catalogSync'
 import { startFormatsSync } from '@/composables/formatsSync'
+import { startServerKeepAlive } from '@/composables/serverKeepAlive'
 import { useRouteFocus } from '@/composables/useRouteFocus'
 
-import AppToast from '@/layouts/AppToast.vue'
 import AuthLayout from '@/layouts/AuthLayout.vue'
+import NoticeStack from '@/layouts/NoticeStack.vue'
 import ReadingLayout from '@/layouts/ReadingLayout.vue'
-import UpdateNotification from '@/layouts/UpdateNotification.vue'
 
 import BookFormDrawer from '@/components/books/BookFormDrawer.vue'
 
@@ -92,6 +91,7 @@ useHead({
 let stopWatchSession: (() => void) | null = null
 let stopAccount: (() => void) | null = null
 let stopCatalog: (() => void) | null = null
+let stopKeepAlive: (() => void) | null = null
 
 onMounted(async () => {
   stopWatchSession = watchSession(async (reason) => {
@@ -103,6 +103,7 @@ onMounted(async () => {
     else router.replace({ name: 'auth-login', query: { voltar: current.fullPath } })
   })
   stopCatalog = startCatalogSync()
+  stopKeepAlive = startServerKeepAlive()
   await restoreSession()
   const formats = startFormatsSync()
   const stopAccountSync = startAccountSync(formats)
@@ -116,6 +117,7 @@ onUnmounted(() => {
   stopWatchSession?.()
   stopAccount?.()
   stopCatalog?.()
+  stopKeepAlive?.()
 })
 </script>
 

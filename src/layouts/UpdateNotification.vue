@@ -1,45 +1,28 @@
 <template>
-  <Transition name="update-banner">
-    <div v-if="isVisible" class="update-banner" role="status" aria-live="polite">
-      <span class="update-banner__text">Tem uma versão nova da plataforma</span>
-      <AppButton class="update-banner__btn" variant="primary" size="md" @click="reload">
-        <BaseIcon name="reload" aria-hidden="true" />
-        Atualizar
-      </AppButton>
-      <button class="update-banner__dismiss" type="button" aria-label="Fechar" @click="isVisible = false">
-        <BaseIcon name="times" aria-hidden="true" />
-      </button>
-    </div>
-  </Transition>
+  <div class="update-banner">
+    <span class="update-banner__text">{{ UPDATE_TEXT }}</span>
+    <AppButton class="update-banner__btn" variant="primary" size="md" @click="reload">
+      <BaseIcon name="reload" aria-hidden="true" />
+      Atualizar
+    </AppButton>
+    <button class="update-banner__dismiss" type="button" aria-label="Fechar" @click="dismiss">
+      <BaseIcon name="times" aria-hidden="true" />
+    </button>
+  </div>
 </template>
 
 <script lang="ts" setup>
-import { ref, onMounted } from 'vue'
+import { UPDATE_TEXT, useUpdateNotice } from '@/composables/useUpdateNotice'
 
 import AppButton from '@/components/ui/AppButton.vue'
+import BaseIcon from '@/components/ui/BaseIcon.vue'
 
-const isVisible = ref(false)
-
-const reload = () => window.location.reload()
-
-onMounted(() => {
-  if (!('serviceWorker' in navigator)) return
-
-  navigator.serviceWorker.addEventListener('controllerchange', () => {
-    isVisible.value = true
-  })
-})
+const { reload, dismiss } = useUpdateNotice()
 </script>
 
 <style lang="scss" scoped>
 .update-banner {
   --icn-size: var(--icon-sm);
-
-  position: fixed;
-  bottom: var(--space-4);
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: var(--layer-notice);
 
   display: flex;
   align-items: center;
@@ -52,6 +35,7 @@ onMounted(() => {
   color: var(--color-on-inverse);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-xl);
+  pointer-events: auto;
 
   :deep(.base-icon) {
     width: var(--icn-size);
@@ -97,23 +81,9 @@ onMounted(() => {
   @media (max-width: $bp-phone-max) {
     --icn-size: var(--icon-xs);
 
-    bottom: var(--above-tab-bar);
-
     &__text {
       font-size: var(--font-size-caption);
     }
   }
-}
-
-.update-banner-enter-active,
-.update-banner-leave-active {
-  transition:
-    opacity var(--motion-transition-default),
-    transform var(--motion-transition-default);
-}
-.update-banner-enter-from,
-.update-banner-leave-to {
-  opacity: 0;
-  transform: translateX(-50%) translateY(12px);
 }
 </style>

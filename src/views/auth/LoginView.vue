@@ -19,14 +19,14 @@
           @keydown.enter="submit"
         />
 
-        <AppButton class="submit-btn" variant="primary" :disabled="loading" @click="submit">
-          {{ loading ? 'Enviando…' : 'Enviar o link' }}
+        <AppButton class="submit-btn" variant="primary" :busy="loading" @click="submit">
+          {{ loading ? 'Enviando' : 'Enviar o link' }}
         </AppButton>
       </div>
 
       <!-- Sent -->
       <div v-else class="login-sent">
-        <AppNotice v-if="errorMsg" :text="errorMsg" />
+        <AppNotice v-if="errorMsg" take-focus :text="errorMsg" />
         <EmptyState ref="sentMessage" title="Enviamos o link" title-tag="h1">
           <template #text
             >Foi para <strong>{{ email }}</strong

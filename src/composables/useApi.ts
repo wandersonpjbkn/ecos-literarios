@@ -32,7 +32,8 @@ import type {
 import { useBooksStore } from '@/stores'
 
 import { useErrorReporter } from '@/composables'
-import { toApiError } from '@/composables/apiError'
+import { ApiTimeoutError, toApiError } from '@/composables/apiError'
+import { GIVE_UP_AFTER_MS, trackWait } from '@/composables/apiWait'
 import { endSession } from '@/composables/sessionEnd'
 import { supabase } from '@/composables/supabase'
 
@@ -91,8 +92,32 @@ const isSuspended = async (res: Response): Promise<boolean> =>
       .catch(() => ({}))) as { code?: string }
   ).code === 'account_suspended'
 
-const apiFetch = async (path: string, init: RequestInit = {}): Promise<Response> => {
-  const send = (token: string | null) => fetch(`${API_BASE}${path}`, { ...init, headers: headersWith(token) })
+type WaitOptions = { quiet?: boolean }
+
+const waitedFetch = async (url: string, init: RequestInit, { quiet = false }: WaitOptions = {}): Promise<Response> => {
+  const controller = new AbortController()
+  const caller = init.signal
+  const stop = () => controller.abort(caller?.reason)
+  if (caller?.aborted) stop()
+  caller?.addEventListener('abort', stop)
+  const giveUp = setTimeout(() => controller.abort(), GIVE_UP_AFTER_MS)
+  const done = quiet ? () => undefined : trackWait()
+  try {
+    return await fetch(url, { ...init, signal: controller.signal })
+  } catch (err) {
+    if (caller?.aborted) throw err
+    if (controller.signal.aborted) throw new ApiTimeoutError(url, init.method)
+    throw err
+  } finally {
+    caller?.removeEventListener('abort', stop)
+    clearTimeout(giveUp)
+    done()
+  }
+}
+
+const apiFetch = async (path: string, init: RequestInit = {}, options: WaitOptions = {}): Promise<Response> => {
+  const send = (token: string | null) =>
+    waitedFetch(`${API_BASE}${path}`, { ...init, headers: headersWith(token) }, options)
   const token = await currentToken()
   let res = await send(token)
 
@@ -119,7 +144,7 @@ const loadBooks = async () => {
   store.loading = true
   store.error = null
   try {
-    const res = await apiFetch('/books', { cache: 'no-cache' })
+    const res = await apiFetch('/books', { cache: 'no-cache' }, { quiet: store.books.length > 0 })
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
 
     const raw: ApiBook[] = await res.json()
@@ -147,9 +172,15 @@ export function useApi() {
   return { fetchBooks }
 }
 
+// ── Keep awake ──
+export const pingServer = async (): Promise<void> => {
+  if (!API_BASE) return
+  await fetch(`${API_BASE}/health`, { cache: 'no-store' }).catch(() => undefined)
+}
+
 // ── Signed-in calls ──
 export const verifyAuth = async (token: string) => {
-  const res = await fetch(`${API_BASE}/auth/verify`, {
+  const res = await waitedFetch(`${API_BASE}/auth/verify`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -301,10 +332,10 @@ export const getPeople = () =>
     'Não foi possível carregar a lista de pessoas. Tente de novo.',
   )
 
-export const getBookForEdit = (id: string) =>
+export const getBookForEdit = (id: string, signal?: AbortSignal) =>
   authedRequest<BookForEdit>(
     `/books/${id}`,
-    { method: 'GET' },
+    { method: 'GET', signal },
     'Não foi possível abrir este livro para editar. Tente de novo.',
   )
 
