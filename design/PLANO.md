@@ -171,17 +171,17 @@ Aceite: Editor abre Capas e sinopses e roda a busca; Visitante não vê a seçã
 
 **O pedido (dono, 2026-09-30, palavras dele).** "sistema ainda podia melhorar a palheta de cores, hoje, ela só tem o azul; mas algumas telas que não tem capa e coisas assim, fica bem 'plain' (sem graça) só com azul e cinza [...] a identidade da marca carrega duas cores, não teria mesmo como espandir a palheta?"
 
-**A proposta (estudo do Claude Design, 2026-10-01; trazida para esta pasta a pedido do dono; ainda não implementada).** O sistema ganha uma segunda cor, um rosa do outro lado do logo, que **nunca clica** e marca o que é do clube, não da interface. Capa, moldura e blocos ficam como estão. Estudo e medição no canvas, linha "Cor · um acento que não clica".
+**A proposta (estudo do Claude Design, 2026-10-01; trazida para esta pasta a pedido do dono; implementada na auditoria do plano de design, com os desvios abaixo).** O sistema ganha uma segunda cor, um rosa do outro lado do logo, que **nunca clica** e marca o que é do clube, não da interface. Capa, moldura e blocos ficam como estão. Estudo e medição no canvas, linha "Cor · um acento que não clica".
 
 Argumento do estudo, não do dono: a cor nova não entra na página sem capa, porque ali o que falta é a capa, e enfeitar o vazio esconderia isso.
 
-**Tokens.** `--voice-soft`, `--voice-line`, `--voice-mark` e `--voice-ink` entram no tema (`src/assets/scss/themes/_ecos.scss`), no bloco de `:root[data-theme='ecos']` ao lado dos `--alert-*`. Valores e contrastes em `tokens/tokens.json` e em `COMPONENTES.md`.
+**Tokens.** `--voice-soft`, `--voice-line`, `--voice-mark` e `--voice-ink` entram no tema (`src/assets/scss/themes/_ecos.scss`), no bloco de `:root[data-theme='ecos']`, junto de `--voice-reading`. Valores e contrastes em `tokens/tokens.json` e em `COMPONENTES.md`.
 
 **Onde entra, e só aí.**
 
-1. **`UserAvatar` ganha `kind`** (`pessoa` | `conta`, padrão `pessoa`). Pessoa: fundo `voice-soft`, borda `voice-line`, inicial em `voice-ink`, peso 700. Conta: o neutro de hoje. `UserMenu` passa `kind="conta"`; `EcoCard` e `ClaimNameSection` ficam no padrão. É papel, não cor: nada de `color` por prop.
-2. **Página do livro:** o monograma de pessoa (26px) entra antes de "mencionado por", na mesma linha. O nome continua `RouterLink` azul.
-3. **`EcoCard`:** o rótulo "O eco da semana" passa a `voice-ink` com o ícone de conversa (14px, traço 2) em `voice-mark` antes dele. Moldura e fundo do cartão não mudam.
+1. **`UserAvatar` ganha `kind`** (`person` | `account`, obrigatório, sem padrão: quem esquece a prop é acusado pelo `vue-tsc` em vez de ganhar rosa). Pessoa: fundo `voice-soft`, borda `voice-line`, inicial em `voice-ink`, peso 700. Conta: o neutro de hoje. `UserMenu` passa `account`; `EcoCard`, `ClaimNameSection` e a página do livro passam `person`. É papel, não cor: nada de `color` por prop. O tamanho também é prop (`size`: `sm` 24px com a inicial em `micro`, `md` 32px, `lg` 40px, padrão `lg`), pelos tokens `--avatar-*`, sem medida repetida no consumidor.
+2. **Página do livro:** o monograma de pessoa (`sm`, 24px, o mesmo do eco; não há token de 26px) entra antes de "mencionado por", na mesma linha, fora do link. O nome continua `RouterLink` azul.
+3. **`EcoCard`:** o rótulo "O eco da semana" passa a `voice-ink`, sem ícone. O ícone de conversa previsto antes do rótulo saiu: com ele o rótulo quebrava em duas linhas nos cartões de 1280 e 1440, e a cor já marca a voz. Moldura e fundo do cartão não mudam.
 
 A estrela do Destaque do clube usa os mesmos tokens, mas depende de dado novo: está na 8h.
 
@@ -190,7 +190,7 @@ A estrela do Destaque do clube usa os mesmos tokens, mas depende de dado novo: e
 Aceite:
 
 - Monograma rosa no eco da semana, em "Vincular meu nome" e ao lado de "mencionado por" na página do livro; neutro no menu da conta.
-- Rótulo do eco em `voice-ink` com o ícone; cartão do eco igual ao de hoje no resto.
+- Rótulo do eco em `voice-ink`, em uma linha; cartão do eco igual ao de antes no resto.
 - `yarn lint` passa sem valor cru: tudo pelos tokens novos.
 - Nenhum outro elemento em rosa (busca por `--voice-` mostra só `UserAvatar`, `EcoCard` e, depois da 8h, `CoverBlock`).
 
