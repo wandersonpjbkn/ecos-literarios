@@ -6,7 +6,7 @@
     </RouterLink>
 
     <RouterLink v-else :to="{ name: 'profile-account' }" class="user-btn">
-      <UserAvatar :alt="store.user!.name" />
+      <UserAvatar :alt="store.user!.name" kind="account" size="md" />
       <span class="user-btn__label">Minha conta</span>
     </RouterLink>
   </div>
@@ -55,11 +55,6 @@ const store = useAuthStore()
   :deep(.base-icon) {
     width: var(--icon-lg);
     height: var(--icon-lg);
-  }
-
-  :deep(.avatar) {
-    width: var(--avatar-md);
-    height: var(--avatar-md);
   }
 }
 

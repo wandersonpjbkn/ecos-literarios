@@ -41,7 +41,10 @@ $config: (
 @include create-theme('ecos', $config);
 
 :root[data-theme='ecos'] {
+    --voice-soft: #FBEFF4;
+    --voice-line: #EFCADB;
     --voice-mark: #C25E88;
+    --voice-ink: #8A3A5C;
     --voice-reading: #7A5AB8;
     --tint-ficcao-bg: #EEF1F5;
     --tint-ficcao-line: #DFE5EC;

@@ -6,7 +6,7 @@
       <p class="eco-card__foot">
         <strong class="eco-card__book">{{ book.titulo }}</strong>
         <span class="eco-card__who">
-          <UserAvatar :alt="book.person" class="eco-card__avatar" />
+          <UserAvatar :alt="book.person" kind="person" size="sm" />
           mencionado por {{ book.person }}
         </span>
       </p>
@@ -60,7 +60,7 @@ defineProps<{
   &__label {
     font-size: var(--font-size-meta);
     font-weight: var(--font-weight-semibold);
-    color: var(--color-text-subtle);
+    color: var(--voice-ink);
   }
 
   &__text {
@@ -101,12 +101,6 @@ defineProps<{
     gap: var(--space-2);
     font-size: var(--font-size-caption);
     color: var(--color-text-subtle);
-  }
-
-  &__avatar {
-    width: var(--avatar-sm);
-    height: var(--avatar-sm);
-    font-size: var(--font-size-micro);
   }
 }
 </style>
