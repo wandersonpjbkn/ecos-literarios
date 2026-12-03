@@ -25,7 +25,7 @@
         @keydown.tab="close"
       />
 
-      <span v-if="model" class="search__count">
+      <span v-if="model && filtered !== undefined" class="search__count">
         <strong>{{ filtered }}</strong
         ><span> de {{ total }}</span>
       </span>
