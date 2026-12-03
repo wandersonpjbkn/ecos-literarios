@@ -93,7 +93,7 @@ Aceite: logado como Visitante, nenhum "Adicionar" na tela; deslogado, o Adiciona
 
 O texto da confirmação diz o que vai junto: **"O livro sai do catálogo e das listas de quem guardou. Não é possível desfazer."**
 
-**Editar e Remover não ficam colados na linha.** Nas tabelas do painel (Livros, Autores e gêneros) a linha fica só com **Editar**. "Remover" vai para o rodapé da gaveta de edição, separado das ações de salvar, com o peso destrutivo: **"Remover este livro do acervo"**. Metade dos alvos da tela some, e remover vira uma decisão tomada com o livro aberto na frente.
+**Editar e Remover não ficam colados na linha.** Nas tabelas do painel (Livros, Autores e gêneros) a linha fica só com **Editar**. Em Livros, "Remover" vai para o rodapé da gaveta de edição, separado das ações de salvar, com o peso destrutivo: **"Remover este livro do acervo"**. Em Autores e gêneros, que têm um campo só, a edição acontece na própria linha, e **"Remover este autor"** (ou formato, gênero, subgênero) fica numa linha própria abaixo de Salvar e Cancelar, com o mesmo peso. Metade dos alvos da tela some, e remover vira uma decisão tomada com o item aberto na frente.
 
 Aceite: nenhum botão azul cheio em diálogo destrutivo; nenhuma linha de tabela com "Remover".
 
