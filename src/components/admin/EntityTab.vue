@@ -450,7 +450,8 @@ onMounted(() => crud.fetchAll())
     flex-wrap: wrap;
     padding-block: var(--space-2);
 
-    &__name {
+    &__name,
+    &__edit-field {
       flex: 1 1 100%;
     }
 
