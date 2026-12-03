@@ -145,9 +145,9 @@ Aceite:
 
 **Largura das áreas.** O conteúdo de Minha conta e das seções de formulário do painel ganha largura máxima (`--form-max`, 480px, para campos; `--text-column`, 760px, para linhas de escolha como "O que você quer ver" e "Vincular meu nome"). Tabelas de várias colunas continuam na largura toda. "Livro" e "67 no catálogo" não podem ficar a 1000px um do outro.
 
-**Dados salvos.** Cada ação vira uma linha com a sua consequência, e "Limpar" deixa de ter o peso de "Recarregar":
+**Dados salvos.** Cada ação vira uma linha com a sua consequência, e "Limpar" deixa de ter o peso de "Atualizar":
 
-- **Recarregar o catálogo** (secundário) · "Baixa o catálogo de novo. Você continua na conta."
+- **Atualizar o catálogo** (secundário) · "Baixa o catálogo de novo. Você continua na conta."
 - **Limpar os dados deste aparelho** (destrutivo, com confirmação) · "Sai da conta e baixa o catálogo de novo. Sua escolha de formatos fica."
 
 **"Fechar" das gavetas e folhas.** Hoje é uma pílula `bg-sunken` sem borda, o mesmo visual de botão desabilitado. Passa a usar o tom `neutral` do `BasePill` (branco, borda `border-strong`, texto `ink`), igual ao secundário.
