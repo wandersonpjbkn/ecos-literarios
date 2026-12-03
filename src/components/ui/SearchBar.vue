@@ -171,6 +171,7 @@ onClickOutside(wrapRef, () => close())
   }
 
   &-input {
+    min-width: 0;
     height: var(--touch-min);
     background: none;
     border: none;
