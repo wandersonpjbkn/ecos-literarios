@@ -33,7 +33,12 @@
 
     <!-- Autocomplete dropdown -->
     <Transition name="dropdown">
-      <ul v-if="showSuggestions" class="suggestions" role="listbox" aria-label="Sugestões de busca">
+      <ul
+        v-if="showSuggestions"
+        class="suggestions panel-box float-panel option-list"
+        role="listbox"
+        aria-label="Sugestões de busca"
+      >
         <li
           v-for="(s, i) in suggestions"
           :key="s.id"
@@ -231,12 +236,6 @@ onClickOutside(wrapRef, () => close())
   left: 0;
   right: 0;
   z-index: var(--layer-popover);
-
-  background: var(--color-surface-default);
-  border: 1px solid var(--color-border-default);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-lg);
-  list-style: none;
 
   overflow: hidden;
 }

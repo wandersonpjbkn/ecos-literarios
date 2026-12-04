@@ -19,7 +19,14 @@
       <BaseIcon name="chevron" class="action-menu__chevron" :class="{ 'is-open': isOpen }" aria-hidden="true" />
     </BasePill>
 
-    <ul v-if="isOpen" :id="menuId" ref="list" role="menu" class="action-menu__list" @keydown="onListKeydown">
+    <ul
+      v-if="isOpen"
+      :id="menuId"
+      ref="list"
+      role="menu"
+      class="action-menu__list panel-box float-panel option-list"
+      @keydown="onListKeydown"
+    >
       <li
         v-for="item in items"
         :key="item.key"
@@ -32,7 +39,7 @@
           :to="item.to"
           role="menuitem"
           tabindex="-1"
-          class="action-menu__item"
+          class="action-menu__item option-row"
           @click="close(false)"
           >{{ item.label }}</RouterLink
         >
@@ -42,13 +49,13 @@
           :role="item.checked === undefined ? 'menuitem' : 'menuitemradio'"
           :aria-checked="item.checked === undefined ? undefined : item.checked"
           tabindex="-1"
-          class="action-menu__item"
+          class="action-menu__item option-row"
           @click="choose(item.key)"
         >
           <BaseIcon
             v-if="item.checked !== undefined"
             name="check"
-            class="action-menu__check"
+            class="option-check"
             :class="{ 'is-on': item.checked }"
             aria-hidden="true"
           />
@@ -178,13 +185,6 @@ onClickOutside(root, () => close(false))
     z-index: var(--layer-float);
 
     min-width: 100%;
-    padding: var(--space-1);
-    list-style: none;
-
-    background: var(--color-surface-default);
-    border: 1px solid var(--color-border-default);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-lg);
   }
 
   &__entry.is-separated {
@@ -194,16 +194,8 @@ onClickOutside(root, () => close(false))
   }
 
   &__item {
-    display: flex;
     width: 100%;
-    min-height: var(--touch-min);
-    padding: 0 var(--space-3);
-
-    align-items: center;
-    gap: var(--space-3);
-
     font-family: inherit;
-    font-size: var(--font-size-ui);
     color: var(--color-text-default);
     text-align: left;
     text-decoration: none;
@@ -211,8 +203,6 @@ onClickOutside(root, () => close(false))
 
     background: none;
     border: 0;
-    border-radius: var(--radius-md);
-    cursor: pointer;
 
     &:hover,
     &:focus-visible {
@@ -227,18 +217,6 @@ onClickOutside(root, () => close(false))
     &[aria-checked='true'] {
       font-weight: var(--font-weight-semibold);
       color: var(--color-action-default-hover);
-    }
-  }
-
-  &__check {
-    width: var(--icon-sm);
-    height: var(--icon-sm);
-    flex-shrink: 0;
-    color: var(--color-action-default);
-    visibility: hidden;
-
-    &.is-on {
-      visibility: visible;
     }
   }
 }
