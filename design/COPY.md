@@ -87,10 +87,10 @@ A frase monta a combinação aplicada a partir de "Nenhum livro": gênero ou sub
 > `[Enviar outro link para fulano@…]` `[Usar outro e-mail]` quando o e-mail foi pedido neste aparelho na última hora; senão `[Pedir outro link]`
 > Depois do reenvio: `Enviamos outro link` / `Foi para fulano@…. Abra seu e-mail e toque no link para entrar.`
 
-**Sem internet / servidor fora** — mostra a lista salva com a data ("a lista de ontem") e desliga só a escrita, em todo lugar onde dá para adicionar (topo, trilho e barra de baixo juntos). Nunca tela em branco.
+**Sem internet / servidor fora** — mostra a lista salva com a data ("a lista de ontem") e desliga só a escrita, em todo lugar onde dá para adicionar ou alterar (topo, trilho e barra de baixo juntos; na página do livro, também Editar, Quero ler ou lido e o comentário). Nunca tela em branco.
 
-> Sem internet: `Você está sem internet. Os livros continuam visíveis, mas não é possível adicionar.`
-> Servidor fora: `A plataforma está fora do ar agora. Você está vendo a lista de ontem: os livros continuam visíveis, mas não é possível adicionar.` `[Tentar de novo]`
+> Sem internet: `Você está sem internet. Os livros continuam visíveis, mas não é possível adicionar nem alterar.`
+> Servidor fora: `A plataforma está fora do ar agora. Você está vendo a lista de ontem: os livros continuam visíveis, mas não é possível adicionar nem alterar.` `[Tentar de novo]`
 > Sem lista salva e servidor fora: `A plataforma está fora do ar agora. Tente daqui a pouco.` `[Tentar de novo]` `[Falar com o suporte]`
 
 **Volta do link mágico com a plataforma fora** — o link funcionou; quem não respondeu foi a plataforma. Nunca "Pedir outro link" nesse caso, e nunca o erro do navegador ("Failed to fetch").
@@ -98,7 +98,7 @@ A frase monta a combinação aplicada a partir de "Nenhum livro": gênero ou sub
 
 Link recusado ou sem sessão: `Não foi possível entrar com esse link. Ele pode ter vencido.` `[Pedir outro link]`.
 
-O banner diz por que "Adicionar" está desligado; sem isso o botão cinza não se explica. "Servidor" não aparece: é palavra de quem fez o sistema. O nome é **plataforma**: "o Ecos" se confunde com o clube, e "site" lembra site institucional. O banner usa as tintas `alert-*` (âmbar): atenção, não erro, porque dá para continuar olhando.
+O aviso diz por que os botões de escrita estão desligados; sem isso o botão cinza não se explica. Ele fica na pilha de avisos, embaixo e no centro, em toda tela, enquanto o estado durar; não fica no topo do conteúdo. A pilha anuncia o texto uma vez, pela região dela. "Servidor" não aparece: é palavra de quem fez o sistema. O nome é **plataforma**: "o Ecos" se confunde com o clube, e "site" lembra site institucional. O aviso usa as tintas `alert-*` (âmbar): atenção, não erro, porque dá para continuar olhando.
 
 ## Entrar
 
