@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createApp, nextTick } from 'vue'
+import { createApp, nextTick, reactive } from 'vue'
 
 import { SLOW_AFTER_MS, trackWait } from '@/composables/apiWait'
 import { useToast } from '@/composables/useToast'
@@ -7,6 +7,14 @@ import { useUpdateNotice } from '@/composables/useUpdateNotice'
 
 import NoticeStack from '@/layouts/NoticeStack.vue'
 
+const catalog = vi.hoisted(() => ({
+  books: null as unknown as { error: string | null; savedAt: number },
+  fetchBooks: () => undefined,
+}))
+vi.mock('@/stores', () => ({ useBooksStore: () => catalog.books }))
+vi.mock('@/composables/useApi', () => ({ useApi: () => ({ fetchBooks: () => catalog.fetchBooks() }) }))
+
+const OFFLINE_TEXT = 'Você está sem internet. Os livros continuam visíveis, mas não é possível adicionar nem alterar.'
 const WAIT_TEXT = 'Ainda carregando. Pode levar até um minuto.'
 const UPDATE_TEXT = 'Tem uma versão nova da plataforma'
 const FRAMES_MS = 100
@@ -31,7 +39,15 @@ const spoken = async () => {
   return host.querySelector('[aria-live="polite"]')?.textContent?.trim() ?? ''
 }
 
+const setOnline = (online: boolean) => {
+  Object.defineProperty(window.navigator, 'onLine', { configurable: true, get: () => online })
+  window.dispatchEvent(new Event(online ? 'online' : 'offline'))
+}
+
 beforeEach(() => {
+  catalog.books = reactive({ error: null, savedAt: 0 })
+  catalog.fetchBooks = vi.fn()
+  setOnline(true)
   vi.useFakeTimers()
   host = document.createElement('div')
   document.body.append(host)
@@ -119,5 +135,32 @@ describe('NoticeStack', () => {
     expect(await spoken()).toBe('Nome salvo.')
     watcher.disconnect()
     expect(changes.length).toBeGreaterThan(0)
+  })
+
+  it('explains on any screen why writing is off without internet, and leaves when it comes back', async () => {
+    setOnline(false)
+    expect(await items()).toEqual([OFFLINE_TEXT])
+    expect(await spoken()).toBe(OFFLINE_TEXT)
+    expect(host.querySelector('.notice-stack__item button')).toBeNull()
+    setOnline(true)
+    expect(await items()).toEqual([])
+  })
+
+  it('offers to try again when the platform is down', async () => {
+    catalog.books.error = 'down'
+    const [text] = await items()
+    expect(text).toContain('A plataforma está fora do ar agora.')
+    expect(text).toContain('não é possível adicionar nem alterar')
+    const retry = host.querySelector<HTMLButtonElement>('.notice-stack__item button')
+    expect(retry?.textContent?.trim()).toBe('Tentar de novo')
+    retry?.click()
+    expect(catalog.fetchBooks).toHaveBeenCalledTimes(1)
+  })
+
+  it('does not speak the catalog notice twice', async () => {
+    setOnline(false)
+    await items()
+    expect(host.querySelectorAll('.notice-stack__item [role]')).toHaveLength(0)
+    expect(host.querySelector('.notice-stack__item[role]')).toBeNull()
   })
 })

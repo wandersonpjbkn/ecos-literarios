@@ -4,6 +4,14 @@
     <TransitionGroup name="notice-stack" tag="div" class="notice-stack__list">
       <template v-for="item in items" :key="item.key">
         <UpdateNotification v-if="item.kind === 'update'" class="notice-stack__item" />
+        <AppNotice
+          v-else-if="item.kind === 'catalog'"
+          class="notice-stack__item notice-stack__catalog"
+          live="off"
+          :text="item.text"
+          :retry="canRetry"
+          @retry="useApi().fetchBooks()"
+        />
         <p v-else class="notice-stack__item notice-stack__box">{{ item.text }}</p>
       </template>
     </TransitionGroup>
@@ -11,15 +19,19 @@
 </template>
 
 <script lang="ts" setup>
-import { useResizeObserver } from '@vueuse/core'
+import { useOnline, useResizeObserver } from '@vueuse/core'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
-import { useApiWait, useToast } from '@/composables'
+import { useBooksStore } from '@/stores'
+
+import { useApi, useApiWait, useCatalogNotice, useToast } from '@/composables'
 import { UPDATE_TEXT, useUpdateNotice } from '@/composables/useUpdateNotice'
 
 import UpdateNotification from '@/layouts/UpdateNotification.vue'
 
-type Item = { key: string; kind: 'toast' | 'wait' | 'update'; text: string; since: number; id?: number }
+import AppNotice from '@/components/ui/AppNotice.vue'
+
+type Item = { key: string; kind: 'toast' | 'wait' | 'update' | 'catalog'; text: string; since: number; id?: number }
 
 const MAX_VISIBLE = 3
 const WAIT_TEXT = 'Ainda carregando. Pode levar até um minuto.'
@@ -28,9 +40,14 @@ const HEIGHT_VAR = '--notice-stack-h'
 const toast = useToast()
 const { isSlow } = useApiWait()
 const update = useUpdateNotice()
+const catalogNotice = useCatalogNotice()
+const booksStore = useBooksStore()
+const online = useOnline()
+const canRetry = computed(() => online.value && !!booksStore.error)
 
 const stack = ref<HTMLElement | null>(null)
 const slowSince = ref(0)
+const catalogSince = ref(0)
 
 let stopListening: () => void = () => undefined
 
@@ -43,6 +60,16 @@ const all = computed<Item[]>(() => [
     id: t.id,
   })),
   ...(isSlow.value ? [{ key: 'wait', kind: 'wait' as const, text: WAIT_TEXT, since: slowSince.value }] : []),
+  ...(catalogNotice.value
+    ? [
+        {
+          key: `catalog-${online.value ? 'down' : 'offline'}`,
+          kind: 'catalog' as const,
+          text: catalogNotice.value,
+          since: catalogSince.value,
+        },
+      ]
+    : []),
   ...(update.isVisible.value
     ? [{ key: 'update', kind: 'update' as const, text: UPDATE_TEXT, since: update.since.value }]
     : []),
@@ -60,6 +87,13 @@ watch(
   isSlow,
   (slow) => {
     if (slow) slowSince.value = Date.now()
+  },
+  { immediate: true },
+)
+watch(
+  catalogNotice,
+  (text, before) => {
+    if (text && !before) catalogSince.value = Date.now()
   },
   { immediate: true },
 )
@@ -114,6 +148,13 @@ onBeforeUnmount(() => {
     flex-direction: column;
     align-items: center;
     gap: var(--space-2);
+  }
+
+  &__catalog {
+    max-width: var(--measure);
+    margin: 0;
+    box-shadow: var(--shadow-lg);
+    pointer-events: auto;
   }
 
   &__box {

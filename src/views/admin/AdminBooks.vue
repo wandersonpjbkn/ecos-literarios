@@ -30,7 +30,6 @@
     </EmptyState>
 
     <template v-else>
-      <AppNotice v-if="banner" live="status" :text="banner" :retry="!!booksStore.error" @retry="retry" />
       <AppNotice
         v-if="bookForm.error.value"
         take-focus
@@ -137,7 +136,7 @@ import type { Book, Suggestion, SegmentFilter } from '@/types'
 
 import { useBooksStore, usePermissionsStore } from '@/stores'
 
-import { useApi, useBookForm, useCanWrite, useCatalogNotice } from '@/composables'
+import { useApi, useBookForm, useCanWrite } from '@/composables'
 import { useLoadMore } from '@/composables/useLoadMore'
 import { useSegments, type SegmentOption } from '@/composables/useSegments'
 
@@ -153,7 +152,6 @@ import SectionHeader from '@/components/ui/SectionHeader.vue'
 const booksStore = useBooksStore()
 const permissions = usePermissionsStore()
 const bookForm = useBookForm()
-const banner = useCatalogNotice()
 const canWrite = useCanWrite()
 
 const table = ref<HTMLElement | null>(null)

@@ -8,15 +8,6 @@
         :on-retry="retry"
       />
       <template v-else>
-        <AppNotice
-          v-if="banner"
-          class="catalog-banner"
-          live="status"
-          :text="banner"
-          :retry="!!booksStore.error"
-          @retry="retry"
-        />
-
         <div class="catalog-bar">
           <header class="catalog-bar__head">
             <h1 class="catalog-bar__title">Catálogo</h1>
@@ -131,7 +122,6 @@ import {
   useApi,
   useBreakpoints,
   useCanWrite,
-  useCatalogNotice,
   useEcoOfTheWeek,
   useFilters,
   useBookSort,
@@ -143,7 +133,6 @@ import CatalogShelves from '@/components/catalog/CatalogShelves.vue'
 import CatalogSkeleton from '@/components/catalog/CatalogSkeleton.vue'
 import FilterDrawer from '@/components/catalog/FilterDrawer.vue'
 import AppButton from '@/components/ui/AppButton.vue'
-import AppNotice from '@/components/ui/AppNotice.vue'
 import AppSelect from '@/components/ui/AppSelect.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import FilterChip from '@/components/ui/FilterChip.vue'
@@ -199,8 +188,6 @@ const canWrite = useCanWrite()
 const isPhone = useMediaQuery(useBreakpoints.isPhone)
 
 const drawerOpen = ref(false)
-
-const banner = useCatalogNotice()
 
 const isDefaultView = computed(() => !hasFilters.value && !search.value.trim())
 
@@ -291,18 +278,6 @@ watch(() => route.fullPath, rememberCatalog, { immediate: true })
   margin: 0 auto;
   max-width: var(--page-max);
   padding: var(--space-5) var(--space-4) var(--space-10);
-}
-
-.catalog-banner {
-  margin: var(--space-4) 0 0;
-}
-
-.catalog-banner + .catalog-bar {
-  margin-top: var(--space-4);
-
-  @media (min-width: $bp-tablet-min) {
-    margin-top: var(--space-6);
-  }
 }
 
 .catalog-bar {

@@ -24,14 +24,6 @@
     />
 
     <template v-else>
-      <AppNotice
-        v-if="banner"
-        live="status"
-        :text="banner"
-        :retry="!!booksStore.error"
-        @retry="useApi().fetchBooks()"
-      />
-
       <ListTabs :tabs="shelfTabs" :active="shelf" label="Prateleiras" @select="selectShelf">
         <p v-if="shelf === 'estante' && hasClaim === false && canClaim" class="my-books__hint">
           Faltou algum livro seu? Os livros da conversa do grupo aparecem aqui quando você vincula o seu nome.
@@ -129,7 +121,6 @@ import {
   useBookForm,
   useBookSort,
   useCanWrite,
-  useCatalogNotice,
   usePageMeta,
 } from '@/composables'
 import { getMyClaimStatus } from '@/composables/useApi'
@@ -191,7 +182,6 @@ const router = useRouter()
 
 const authStore = useAuthStore()
 const booksStore = useBooksStore()
-const banner = useCatalogNotice()
 const canWrite = useCanWrite()
 const readingStore = useReadingStore()
 const favoritesStore = useFavoritesStore()

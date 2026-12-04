@@ -17,9 +17,10 @@ export function useCatalogNotice() {
   })
 
   return computed(() => {
-    if (!online.value) return 'Você está sem internet. Os livros continuam visíveis, mas não é possível adicionar.'
+    if (!online.value)
+      return 'Você está sem internet. Os livros continuam visíveis, mas não é possível adicionar nem alterar.'
     if (booksStore.error)
-      return `A plataforma está fora do ar agora. Você está vendo ${savedWhen.value}: os livros continuam visíveis, mas não é possível adicionar.`
+      return `A plataforma está fora do ar agora. Você está vendo ${savedWhen.value}: os livros continuam visíveis, mas não é possível adicionar nem alterar.`
     return ''
   })
 }

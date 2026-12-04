@@ -1,5 +1,5 @@
 <template>
-  <div ref="root" class="app-notice" :role="live" :tabindex="takeFocus ? -1 : undefined">
+  <div ref="root" class="app-notice" :role="live === 'off' ? undefined : live" :tabindex="takeFocus ? -1 : undefined">
     <p class="app-notice__text">{{ text }}</p>
     <AppButton v-if="retry" size="md" @click="$emit('retry')">Tentar de novo</AppButton>
     <slot />
@@ -15,7 +15,7 @@ const props = withDefaults(
   defineProps<{
     text: string
     retry?: boolean
-    live?: 'alert' | 'status'
+    live?: 'alert' | 'status' | 'off'
     takeFocus?: boolean
   }>(),
   { live: 'alert', takeFocus: false },
