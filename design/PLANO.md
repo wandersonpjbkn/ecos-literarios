@@ -139,7 +139,7 @@ Aceite:
 
 **Permissões.** Cada linha diz o que controla, em frase: "Membros: Ver" vira **"Ver a lista de membros"**. O que não é configurável aparece como linha fixa, para ninguém ler a matriz como completa: **"Mudar o nível de alguém: só Administrador (não muda aqui)"**.
 
-**Meus livros.** "mencionado por {nome}" sai dos cartões: é a lista da própria pessoa, a linha repetia o mesmo nome em todos. O cartão fica com título e autor. Em Meus livros, o "19 livros" ao lado do título sai: o chip "Todos 19" já diz.
+**Meus livros.** "mencionado por {nome}" sai dos cartões da Estante: é a lista da própria pessoa, a linha repetia o mesmo nome em todos, e o cartão fica com título e autor. Em Quero ler e Lidos a linha fica, porque o nome muda de um cartão para outro e diz quem mencionou o livro. Em Meus livros, o "19 livros" ao lado do título sai: o chip "Todos 19" já diz.
 
 ### 8e · Molduras e formas
 
@@ -152,7 +152,7 @@ Aceite:
 
 **"Fechar" das gavetas e folhas.** Hoje é uma pílula `bg-sunken` sem borda, o mesmo visual de botão desabilitado. Passa a usar o tom `neutral` do `BasePill` (branco, borda `border-strong`, texto `ink`), igual ao secundário.
 
-**Livro aberto no celular.** As pílulas do topo (formato e gênero) somem no celular: repetem os links da ficha logo abaixo e empurram o conteúdo. No desktop elas ficam, como atalho para o catálogo filtrado. A capa continua em largura cheia; o comentário abaixo da dobra é aceito. Capa e dados lado a lado não se sustentam sem saber a largura da tela.
+**Livro aberto no celular.** As pílulas do topo (formato e gênero) aparecem no celular e no desktop, como atalho para o catálogo filtrado; gênero e formato saíram da ficha e ficaram nelas (aprovação da v3 da página pelo dono, 2026-11-30, que substituiu a regra de escondê-las no celular). No celular, a capa mede no máximo 180 px ou metade da largura, centralizada; o comentário abaixo da dobra é aceito. A partir de 900 px, capa e dados ficam lado a lado, com a capa numa coluna própria.
 
 ### 8f · Capas e sinopses pela matriz de Permissões
 
@@ -203,7 +203,7 @@ Recurso novo, pedido na lista de melhorias ("livros em destaque/estrela"). Visua
 **Decidido (dono, 2026-10-01).** O nome é **Destaque do clube**, não "Favorito". Nas palavras dele: "favorito dá a impressão de ser o wishlist ou favoritos que vemos em websites por aqui: você, o usuário do sistema, pode marcar um livro como 'favorito'; e não é isso!" e "é para quem cadastrou o livro poder dizer para o resto do clube - ou para quem acessar o catalog - 'olha, esse livro foi uma sensação de leitura!'".
 
 1. **Quem marca:** Administrador e Editor. Matriz de Permissões, recurso `featured`, ação `update`, padrão **Administrador e Editor**. Linha em frase: **"Marcar um livro como destaque do clube"**.
-2. **Filtro:** entra, como caixa de marcar na gaveta (**"Só destaques do clube"**), não como chip rápido.
+2. **Filtro:** entra, como caixa de marcar na gaveta (**"Destaque do clube"**), não como chip rápido. Divide o grupo com "Leitura do encontro", e marcar as duas soma as listas; por isso o rótulo não leva "Só". O mesmo nome está na pílula da página do livro, que leva a esse filtro.
 
 Hoje três livros já carregam essa distinção e são os primeiros a marcar: **A hora da estrela** (leitura difícil que a mídia trata como culta e ninguém do clube captou; o choque virou piada interna), **Nunca minta** (virou favorito da galera) e **O pequeno príncipe** (a discussão sobre a morte, ou não, do pequeno príncipe no fim).
 
