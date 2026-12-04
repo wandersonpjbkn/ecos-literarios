@@ -1,8 +1,4 @@
 <template>
-  <!-- dynamic page class -->
-  <Head>
-    <bodyAttrs :class="[useRoute().meta.pageClass, `page-${useRoute().name as string}`]" />
-  </Head>
   <div class="app-root">
     <RouterView v-if="route.meta.frame === 'area'" v-slot="{ Component }">
       <Transition name="fade" mode="out-in">
@@ -29,8 +25,7 @@
 
 <script lang="ts" setup>
 import { useHead } from '@unhead/vue'
-import { Head } from '@unhead/vue/components'
-import { onMounted, onUnmounted, watch } from 'vue'
+import { computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { useAuthStore, usePermissionsStore } from '@/stores'
@@ -85,6 +80,7 @@ watch(
 
 useHead({
   htmlAttrs: { lang: 'pt-BR' },
+  bodyAttrs: { class: computed(() => [route.meta.pageClass, `page-${String(route.name)}`]) },
   meta: [{ name: 'robots', content: 'noindex, nofollow' }],
 })
 
