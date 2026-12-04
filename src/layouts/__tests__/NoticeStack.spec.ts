@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createApp, nextTick, reactive } from 'vue'
 
+import { setupGlobalComponents } from '@/plugins/globalComponents'
+
 import { SLOW_AFTER_MS, trackWait } from '@/composables/apiWait'
 import { useToast } from '@/composables/useToast'
 import { useUpdateNotice } from '@/composables/useUpdateNotice'
-
-import { setupGlobalComponents } from '@/plugins/globalComponents'
 
 import NoticeStack from '@/layouts/NoticeStack.vue'
 

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { pingServer } from '@/composables/useApi'
 import { ACTIVE_WITHIN_MS, PING_EVERY_MS, startServerKeepAlive } from '@/composables/serverKeepAlive'
+import { pingServer } from '@/composables/useApi'
 
 vi.mock('@/composables/useApi', () => ({ pingServer: vi.fn(() => Promise.resolve()) }))
 

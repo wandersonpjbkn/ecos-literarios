@@ -6,7 +6,7 @@ import UserAvatar from '@/components/ui/UserAvatar.vue'
 const mounted: Array<() => void> = []
 const afterMount = () => new Promise((settle) => setTimeout(settle, 2))
 
-const mountAvatar = async (props: Record<string, unknown>) => {
+const mountAvatar = async (props: InstanceType<typeof UserAvatar>['$props']) => {
   const host = document.createElement('div')
   document.body.append(host)
   const app = createApp({ render: () => h(UserAvatar, props) })

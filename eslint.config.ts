@@ -223,7 +223,14 @@ export default defineConfigWithVueTs(
     },
   },
 
-  globalIgnores(['**/dist/**', '**/dist-ssr/**', '**/dev-dist/**', '**/coverage/**', '**/src/**/_**/*']),
+  globalIgnores([
+    '**/dist/**',
+    '**/dist-ssr/**',
+    '**/dev-dist/**',
+    '**/coverage/**',
+    '**/src/**/_**/*',
+    '!**/src/**/__tests__/**',
+  ]),
 
   skipFormatting,
 )

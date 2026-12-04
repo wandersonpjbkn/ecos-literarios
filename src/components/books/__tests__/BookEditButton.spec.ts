@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createApp, h, nextTick } from 'vue'
 
+import { setupGlobalComponents } from '@/plugins/globalComponents'
+
 import { getBookForEdit } from '@/composables/useApi'
 import { useBookForm } from '@/composables/useBookForm'
-
-import { setupGlobalComponents } from '@/plugins/globalComponents'
 
 import BookEditButton from '@/components/books/BookEditButton.vue'
 
@@ -14,7 +14,7 @@ vi.mock('@/composables/useErrorReporter', () => ({ useErrorReporter: () => ({ ca
 const mounted: Array<() => void> = []
 const afterMount = () => new Promise((settle) => setTimeout(settle, 2))
 
-const mountButtons = async (list: Array<Record<string, unknown>>) => {
+const mountButtons = async (list: Array<InstanceType<typeof BookEditButton>['$props']>) => {
   const host = document.createElement('div')
   document.body.append(host)
   const app = createApp({ render: () => list.map((props) => h(BookEditButton, props)) })
@@ -35,7 +35,7 @@ afterEach(() => {
 
 describe('BookEditButton', () => {
   it('shows the wait only on the button that was clicked', async () => {
-    let answer: (value: never) => void = () => undefined
+    let answer: (value: never) => void = vi.fn()
     vi.mocked(getBookForEdit).mockReturnValueOnce(new Promise((ok) => (answer = ok)))
     const [top, other, comment] = await mountButtons([
       { bookId: 'book-1', title: 'Dom Casmurro' },
