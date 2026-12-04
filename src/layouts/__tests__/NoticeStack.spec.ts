@@ -41,6 +41,9 @@ const spoken = async () => {
   return host.querySelector('[aria-live="polite"]')?.textContent?.trim() ?? ''
 }
 
+const buttonTexts = () =>
+  [...host.querySelectorAll('.notice-stack__item button')].map((button) => button.textContent?.trim() ?? '')
+
 const setOnline = (online: boolean) => {
   Object.defineProperty(window.navigator, 'onLine', { configurable: true, get: () => online })
   window.dispatchEvent(new Event(online ? 'online' : 'offline'))
@@ -144,7 +147,7 @@ describe('NoticeStack', () => {
     setOnline(false)
     expect(await items()).toEqual([OFFLINE_TEXT])
     expect(await spoken()).toBe(OFFLINE_TEXT)
-    expect(host.querySelector('.notice-stack__item button')).toBeNull()
+    expect(buttonTexts()).not.toContain('Tentar de novo')
     setOnline(true)
     expect(await items()).toEqual([])
   })
@@ -154,10 +157,42 @@ describe('NoticeStack', () => {
     const [text] = await items()
     expect(text).toContain('A plataforma está fora do ar agora.')
     expect(text).toContain('não é possível adicionar nem alterar')
-    const retry = host.querySelector<HTMLButtonElement>('.notice-stack__item button')
-    expect(retry?.textContent?.trim()).toBe('Tentar de novo')
+    const retry = [...host.querySelectorAll<HTMLButtonElement>('.notice-stack__item button')].find(
+      (button) => button.textContent?.trim() === 'Tentar de novo',
+    )
+    expect(retry).toBeDefined()
     retry?.click()
     expect(catalog.fetchBooks).toHaveBeenCalledTimes(1)
+  })
+
+  it('lets the person close the catalog notice and brings it back when the state changes', async () => {
+    setOnline(false)
+    expect(await items()).toEqual([OFFLINE_TEXT])
+    host.querySelector<HTMLButtonElement>('button[aria-label="Fechar o aviso"]')?.click()
+    expect(await items()).toEqual([])
+    setOnline(true)
+    catalog.books.error = 'down'
+    const [text] = await items()
+    expect(text).toContain('A plataforma está fora do ar agora.')
+    host.querySelector<HTMLButtonElement>('button[aria-label="Fechar o aviso"]')?.click()
+    expect(await items()).toEqual([])
+    catalog.books.error = null
+    setOnline(false)
+    expect(await items()).toEqual([OFFLINE_TEXT])
+    host.querySelector<HTMLButtonElement>('button[aria-label="Fechar o aviso"]')?.click()
+    setOnline(true)
+    expect(await items()).toEqual([])
+    setOnline(false)
+    expect(await items()).toEqual([OFFLINE_TEXT])
+  })
+
+  it('keeps the newest toast when three fixed notices are up', async () => {
+    setOnline(false)
+    useUpdateNotice().show()
+    finish = trackWait()
+    await vi.advanceTimersByTimeAsync(SLOW_AFTER_MS + 10)
+    useToast().show('Link copiado.', 60000)
+    expect(await items()).toContain('Link copiado.')
   })
 
   it('does not speak the catalog notice twice', async () => {

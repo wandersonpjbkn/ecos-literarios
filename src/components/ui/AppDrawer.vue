@@ -256,7 +256,7 @@ onBeforeUnmount(() => lockScroll(false))
 
   &__footer {
     padding: var(--space-4) var(--space-6);
-    padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
+    padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom) + var(--notice-stack-clear));
     border-top: 1px solid var(--color-border-default);
   }
 }

@@ -53,4 +53,14 @@ describe('AppNotice', () => {
     const notice = mountNotice({}, () => h('button', 'Ver o livro'))
     expect(notice.querySelector('button')?.textContent).toBe('Ver o livro')
   })
+
+  it('offers to close only when the notice can be closed', () => {
+    const plain = mountNotice({})
+    expect(plain.querySelector('button[aria-label="Fechar o aviso"]')).toBeNull()
+
+    const onDismiss = vi.fn()
+    const closable = mountNotice({ dismissible: true, onDismiss })
+    closable.querySelector<HTMLButtonElement>('button[aria-label="Fechar o aviso"]')?.click()
+    expect(onDismiss).toHaveBeenCalledTimes(1)
+  })
 })

@@ -1,8 +1,23 @@
 <template>
-  <div ref="root" class="app-notice" :role="live === 'off' ? undefined : live" :tabindex="takeFocus ? -1 : undefined">
+  <div
+    ref="root"
+    class="app-notice"
+    :class="{ 'app-notice--dismissible': dismissible }"
+    :role="live === 'off' ? undefined : live"
+    :tabindex="takeFocus ? -1 : undefined"
+  >
     <p class="app-notice__text">{{ text }}</p>
     <AppButton v-if="retry" size="md" @click="$emit('retry')">Tentar de novo</AppButton>
     <slot />
+    <button
+      v-if="dismissible"
+      class="app-notice__dismiss"
+      type="button"
+      aria-label="Fechar o aviso"
+      @click="$emit('dismiss')"
+    >
+      <BaseIcon name="times" aria-hidden="true" />
+    </button>
   </div>
 </template>
 
@@ -15,11 +30,12 @@ const props = withDefaults(
     retry?: boolean
     live?: 'alert' | 'status' | 'off'
     takeFocus?: boolean
+    dismissible?: boolean
   }>(),
-  { live: 'alert', takeFocus: false },
+  { live: 'alert', takeFocus: false, dismissible: false },
 )
 
-defineEmits<{ retry: [] }>()
+defineEmits<{ retry: []; dismiss: [] }>()
 
 const root = ref<HTMLElement | null>(null)
 
@@ -49,9 +65,46 @@ onMounted(() => {
     outline-offset: var(--focus-offset);
   }
 
+  &--dismissible {
+    position: relative;
+    padding-right: calc(var(--touch-min) + var(--space-1));
+  }
+
   &__text {
     margin: 0;
     font-size: var(--font-size-ui);
+  }
+
+  &__dismiss {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--touch-min);
+    min-height: var(--touch-min);
+    padding: 0;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--alert-ink);
+    cursor: pointer;
+    transition: background var(--motion-transition-default);
+
+    :deep(.base-icon) {
+      width: var(--icon-sm);
+      height: var(--icon-sm);
+    }
+
+    &:hover {
+      background: var(--alert-line);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-border-focus);
+      outline-offset: var(--focus-offset);
+    }
   }
 }
 </style>
