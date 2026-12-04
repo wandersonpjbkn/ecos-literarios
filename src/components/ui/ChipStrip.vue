@@ -23,12 +23,20 @@ const revealSelected = () => {
 
 onMounted(revealSelected)
 
+const justSelected = (record: MutationRecord) =>
+  record.type === 'attributes' &&
+  record.target instanceof HTMLElement &&
+  record.target.classList.contains('is-selected') &&
+  !(record.oldValue ?? '').split(/\s+/).includes('is-selected')
+
 useMutationObserver(
   strip,
   (records) => {
-    if (records.some((record) => record.target !== strip.value)) revealSelected()
+    measure()
+    const chip = records.find(justSelected)?.target
+    if (chip instanceof HTMLElement) reveal(chip)
   },
-  { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] },
+  { childList: true, subtree: true, attributes: true, attributeFilter: ['class'], attributeOldValue: true },
 )
 </script>
 

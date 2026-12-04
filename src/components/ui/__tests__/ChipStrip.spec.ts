@@ -78,6 +78,33 @@ describe('ChipStrip', () => {
     expect(strip.scrollLeft).toBe(96)
   })
 
+  it('scrolls to the chip just selected when another one stays selected', async () => {
+    layout((chip) => (chip.dataset.key === 'no-synopsis' ? { left: 290, right: 400 } : { left: 16, right: 100 }))
+    const chosen = ref(['all'])
+    const host = document.createElement('div')
+    document.body.append(host)
+    const app = createApp({
+      render: () =>
+        h(ChipStrip, null, () =>
+          ['all', 'no-cover', 'no-synopsis'].map((key) =>
+            h('a', { key, 'data-key': key, class: { 'is-selected': chosen.value.includes(key) } }, key),
+          ),
+        ),
+    })
+    app.mount(host)
+    mounted.push(() => {
+      app.unmount()
+      host.remove()
+    })
+    await settle()
+    const strip = host.querySelector('.chip-strip') as HTMLElement
+    expect(strip.scrollLeft).toBe(0)
+
+    chosen.value = ['all', 'no-synopsis']
+    await settle()
+    expect(strip.scrollLeft).toBe(96)
+  })
+
   it('keeps the group role and name it receives', async () => {
     layout(() => ({ left: 16, right: 100 }))
     const strip = await mountStrip(ref('all'))
