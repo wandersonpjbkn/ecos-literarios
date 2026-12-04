@@ -61,6 +61,8 @@ Cada componente mora na pasta de quem o usa, como em `views/`:
 
 Quando um componente passa a servir outra área, ele sobe para `books/` ou `ui/`.
 
+Cinco peças de `ui/` são globais e não se importam: `AppButton`, `AppNotice`, `BaseIcon`, `BaseSpinner` e `EmptyState`, as que aparecem em quase toda área. A lista mora em `src/plugins/globalComponents.ts`, que registra e tipa as cinco juntas; o lint barra `app.component` fora dela. Para o tipo no script, use `GlobalComponents['EmptyState']`, que vem de `vue`. O teste que monta componente chama `setupGlobalComponents(app)` antes do `mount`, e o teste reprova quando o Vue não resolve um componente.
+
 ## Molduras (`src/layouts/`)
 
 Cada pasta do `src` guarda uma coleção só. Os esqueletos de tela e as peças que só eles usam
