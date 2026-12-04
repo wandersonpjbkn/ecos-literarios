@@ -98,7 +98,7 @@ A frase monta a combinação aplicada a partir de "Nenhum livro": gênero ou sub
 
 Link recusado ou sem sessão: `Não foi possível entrar com esse link. Ele pode ter vencido.` `[Pedir outro link]`.
 
-O aviso diz por que os botões de escrita estão desligados; sem isso o botão cinza não se explica. Ele fica na pilha de avisos, embaixo e no centro, em toda tela, enquanto o estado durar; não fica no topo do conteúdo. A pilha anuncia o texto uma vez, pela região dela. "Servidor" não aparece: é palavra de quem fez o sistema. O nome é **plataforma**: "o Ecos" se confunde com o clube, e "site" lembra site institucional. O aviso usa as tintas `alert-*` (âmbar): atenção, não erro, porque dá para continuar olhando.
+O aviso diz por que os botões de escrita estão desligados; sem isso o botão cinza não se explica. Ele fica na pilha de avisos, embaixo e no centro, em toda tela, enquanto o estado durar, ou até a pessoa fechar pelo X; volta se o estado mudar. Não fica no topo do conteúdo. A pilha anuncia o texto uma vez, pela região dela. "Servidor" não aparece: é palavra de quem fez o sistema. O nome é **plataforma**: "o Ecos" se confunde com o clube, e "site" lembra site institucional. O aviso usa as tintas `alert-*` (âmbar): atenção, não erro, porque dá para continuar olhando.
 
 ## Entrar
 
