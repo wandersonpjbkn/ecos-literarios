@@ -23,7 +23,7 @@
       ref="list"
       role="listbox"
       tabindex="-1"
-      class="app-select__list"
+      class="app-select__list panel-box float-panel option-list"
       :class="{ 'is-up': opensUp, 'is-left': alignsLeft }"
       :aria-labelledby="`${id}-label`"
       :aria-activedescendant="`${id}-option-${activeIndex}`"
@@ -34,18 +34,13 @@
         :id="`${id}-option-${index}`"
         :key="option.value"
         role="option"
-        class="app-select__option"
+        class="app-select__option option-row"
         :class="{ 'is-active': index === activeIndex }"
         :aria-selected="option.value === model"
         @click="choose(option.value)"
         @mouseenter="activeIndex = index"
       >
-        <BaseIcon
-          name="check"
-          class="app-select__check"
-          :class="{ 'is-on': option.value === model }"
-          aria-hidden="true"
-        />
+        <BaseIcon name="check" class="option-check" :class="{ 'is-on': option.value === model }" aria-hidden="true" />
         {{ option.label }}
       </li>
     </ul>
@@ -169,13 +164,6 @@ const onFocusOut = (event: FocusEvent) => {
     z-index: var(--layer-float);
 
     min-width: 100%;
-    padding: var(--space-1);
-    list-style: none;
-
-    background: var(--color-surface-default);
-    border: 1px solid var(--color-border-default);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-lg);
     outline: none;
 
     &:focus-visible {
@@ -195,17 +183,7 @@ const onFocusOut = (event: FocusEvent) => {
   }
 
   &__option {
-    display: flex;
-    min-height: var(--touch-min);
-    padding: 0 var(--space-3);
-
-    align-items: center;
-    gap: var(--space-3);
-
-    font-size: var(--font-size-ui);
     white-space: nowrap;
-    border-radius: var(--radius-md);
-    cursor: pointer;
 
     &.is-active {
       background: var(--color-background-subtle);
@@ -214,18 +192,6 @@ const onFocusOut = (event: FocusEvent) => {
     &[aria-selected='true'] {
       font-weight: var(--font-weight-semibold);
       color: var(--color-action-default-hover);
-    }
-  }
-
-  &__check {
-    width: var(--icon-sm);
-    height: var(--icon-sm);
-    flex-shrink: 0;
-    color: var(--color-action-default);
-    visibility: hidden;
-
-    &.is-on {
-      visibility: visible;
     }
   }
 }

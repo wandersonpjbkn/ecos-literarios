@@ -93,7 +93,7 @@ Aceite: logado como Visitante, nenhum "Adicionar" na tela; deslogado, o Adiciona
 
 O texto da confirmação diz o que vai junto: **"O livro sai do catálogo e das listas de quem guardou. Não é possível desfazer."**
 
-**Editar e Remover não ficam colados na linha.** Nas tabelas do painel (Livros, Autores e gêneros) a linha fica só com **Editar**. "Remover" vai para o rodapé da gaveta de edição, separado das ações de salvar, com o peso destrutivo: **"Remover este livro do acervo"**. Metade dos alvos da tela some, e remover vira uma decisão tomada com o livro aberto na frente.
+**Editar e Remover não ficam colados na linha.** Nas tabelas do painel (Livros, Autores e gêneros) a linha fica só com **Editar**. Em Livros, "Remover" vai para o rodapé da gaveta de edição, separado das ações de salvar, com o peso destrutivo: **"Remover este livro do acervo"**. Em Autores e gêneros, que têm um campo só, a edição acontece na própria linha, e **"Remover este autor"** (ou formato, gênero, subgênero) fica numa linha própria abaixo de Salvar e Cancelar, com o mesmo peso. Metade dos alvos da tela some, e remover vira uma decisão tomada com o item aberto na frente.
 
 Aceite: nenhum botão azul cheio em diálogo destrutivo; nenhuma linha de tabela com "Remover".
 
@@ -139,20 +139,20 @@ Aceite:
 
 **Permissões.** Cada linha diz o que controla, em frase: "Membros: Ver" vira **"Ver a lista de membros"**. O que não é configurável aparece como linha fixa, para ninguém ler a matriz como completa: **"Mudar o nível de alguém: só Administrador (não muda aqui)"**.
 
-**Meus livros.** "mencionado por {nome}" sai dos cartões: é a lista da própria pessoa, a linha repetia o mesmo nome em todos. O cartão fica com título e autor. Em Meus livros, o "19 livros" ao lado do título sai: o chip "Todos 19" já diz.
+**Meus livros.** "mencionado por {nome}" sai dos cartões da Estante: é a lista da própria pessoa, a linha repetia o mesmo nome em todos, e o cartão fica com título e autor. Em Quero ler e Lidos a linha fica, porque o nome muda de um cartão para outro e diz quem mencionou o livro. Em Meus livros, o "19 livros" ao lado do título sai: o chip "Todos 19" já diz.
 
 ### 8e · Molduras e formas
 
 **Largura das áreas.** O conteúdo de Minha conta e das seções de formulário do painel ganha largura máxima (`--form-max`, 480px, para campos; `--text-column`, 760px, para linhas de escolha como "O que você quer ver" e "Vincular meu nome"). Tabelas de várias colunas continuam na largura toda. "Livro" e "67 no catálogo" não podem ficar a 1000px um do outro.
 
-**Dados salvos.** Cada ação vira uma linha com a sua consequência, e "Limpar" deixa de ter o peso de "Recarregar":
+**Dados salvos.** Cada ação vira uma linha com a sua consequência, e "Limpar" deixa de ter o peso de "Atualizar":
 
-- **Recarregar o catálogo** (secundário) · "Baixa o catálogo de novo. Você continua na conta."
+- **Atualizar o catálogo** (secundário) · "Baixa o catálogo de novo. Você continua na conta."
 - **Limpar os dados deste aparelho** (destrutivo, com confirmação) · "Sai da conta e baixa o catálogo de novo. Sua escolha de formatos fica."
 
 **"Fechar" das gavetas e folhas.** Hoje é uma pílula `bg-sunken` sem borda, o mesmo visual de botão desabilitado. Passa a usar o tom `neutral` do `BasePill` (branco, borda `border-strong`, texto `ink`), igual ao secundário.
 
-**Livro aberto no celular.** As pílulas do topo (formato e gênero) somem no celular: repetem os links da ficha logo abaixo e empurram o conteúdo. No desktop elas ficam, como atalho para o catálogo filtrado. A capa continua em largura cheia; o comentário abaixo da dobra é aceito. Capa e dados lado a lado não se sustentam sem saber a largura da tela.
+**Livro aberto no celular.** As pílulas do topo (formato e gênero) aparecem no celular e no desktop, como atalho para o catálogo filtrado; gênero e formato saíram da ficha e ficaram nelas (aprovação da v3 da página pelo dono, 2026-11-30, que substituiu a regra de escondê-las no celular). No celular, a capa mede no máximo 180 px ou metade da largura, centralizada; o comentário abaixo da dobra é aceito. A partir de 900 px, capa e dados ficam lado a lado, com a capa numa coluna própria.
 
 ### 8f · Capas e sinopses pela matriz de Permissões
 
@@ -171,17 +171,17 @@ Aceite: Editor abre Capas e sinopses e roda a busca; Visitante não vê a seçã
 
 **O pedido (dono, 2026-09-30, palavras dele).** "sistema ainda podia melhorar a palheta de cores, hoje, ela só tem o azul; mas algumas telas que não tem capa e coisas assim, fica bem 'plain' (sem graça) só com azul e cinza [...] a identidade da marca carrega duas cores, não teria mesmo como espandir a palheta?"
 
-**A proposta (estudo do Claude Design, 2026-10-01; trazida para esta pasta a pedido do dono; ainda não implementada).** O sistema ganha uma segunda cor, um rosa do outro lado do logo, que **nunca clica** e marca o que é do clube, não da interface. Capa, moldura e blocos ficam como estão. Estudo e medição no canvas, linha "Cor · um acento que não clica".
+**A proposta (estudo do Claude Design, 2026-10-01; trazida para esta pasta a pedido do dono; implementada na auditoria do plano de design, com os desvios abaixo).** O sistema ganha uma segunda cor, um rosa do outro lado do logo, que **nunca clica** e marca o que é do clube, não da interface. Capa, moldura e blocos ficam como estão. Estudo e medição no canvas, linha "Cor · um acento que não clica".
 
 Argumento do estudo, não do dono: a cor nova não entra na página sem capa, porque ali o que falta é a capa, e enfeitar o vazio esconderia isso.
 
-**Tokens.** `--voice-soft`, `--voice-line`, `--voice-mark` e `--voice-ink` entram no tema (`src/assets/scss/themes/_ecos.scss`), no bloco de `:root[data-theme='ecos']` ao lado dos `--alert-*`. Valores e contrastes em `tokens/tokens.json` e em `COMPONENTES.md`.
+**Tokens.** `--voice-soft`, `--voice-line`, `--voice-mark` e `--voice-ink` entram no tema (`src/assets/scss/themes/_ecos.scss`), no bloco de `:root[data-theme='ecos']`, junto de `--voice-reading`. Valores e contrastes em `tokens/tokens.json` e em `COMPONENTES.md`.
 
 **Onde entra, e só aí.**
 
-1. **`UserAvatar` ganha `kind`** (`pessoa` | `conta`, padrão `pessoa`). Pessoa: fundo `voice-soft`, borda `voice-line`, inicial em `voice-ink`, peso 700. Conta: o neutro de hoje. `UserMenu` passa `kind="conta"`; `EcoCard` e `ClaimNameSection` ficam no padrão. É papel, não cor: nada de `color` por prop.
-2. **Página do livro:** o monograma de pessoa (26px) entra antes de "mencionado por", na mesma linha. O nome continua `RouterLink` azul.
-3. **`EcoCard`:** o rótulo "O eco da semana" passa a `voice-ink` com o ícone de conversa (14px, traço 2) em `voice-mark` antes dele. Moldura e fundo do cartão não mudam.
+1. **`UserAvatar` ganha `kind`** (`person` | `account`, obrigatório, sem padrão: quem esquece a prop é acusado pelo `vue-tsc` em vez de ganhar rosa). Pessoa: fundo `voice-soft`, borda `voice-line`, inicial em `voice-ink`, peso 700. Conta: o neutro de hoje. `UserMenu` passa `account`; `EcoCard`, `ClaimNameSection` e a página do livro passam `person`. É papel, não cor: nada de `color` por prop. O tamanho também é prop (`size`: `sm` 24px com a inicial em `micro`, `md` 32px, `lg` 40px, padrão `lg`), pelos tokens `--avatar-*`, sem medida repetida no consumidor.
+2. **Página do livro:** o monograma de pessoa (`sm`, 24px, o mesmo do eco; não há token de 26px) entra antes de "mencionado por", na mesma linha, fora do link. O nome continua `RouterLink` azul.
+3. **`EcoCard`:** o rótulo "O eco da semana" passa a `voice-ink`, sem ícone. O ícone de conversa previsto antes do rótulo saiu: com ele o rótulo quebrava em duas linhas nos cartões de 1280 e 1440, e a cor já marca a voz. Moldura e fundo do cartão não mudam.
 
 A estrela do Destaque do clube usa os mesmos tokens, mas depende de dado novo: está na 8h.
 
@@ -190,7 +190,7 @@ A estrela do Destaque do clube usa os mesmos tokens, mas depende de dado novo: e
 Aceite:
 
 - Monograma rosa no eco da semana, em "Vincular meu nome" e ao lado de "mencionado por" na página do livro; neutro no menu da conta.
-- Rótulo do eco em `voice-ink` com o ícone; cartão do eco igual ao de hoje no resto.
+- Rótulo do eco em `voice-ink`, em uma linha; cartão do eco igual ao de antes no resto.
 - `yarn lint` passa sem valor cru: tudo pelos tokens novos.
 - Nenhum outro elemento em rosa (busca por `--voice-` mostra só `UserAvatar`, `EcoCard` e, depois da 8h, `CoverBlock`).
 
@@ -203,7 +203,7 @@ Recurso novo, pedido na lista de melhorias ("livros em destaque/estrela"). Visua
 **Decidido (dono, 2026-10-01).** O nome é **Destaque do clube**, não "Favorito". Nas palavras dele: "favorito dá a impressão de ser o wishlist ou favoritos que vemos em websites por aqui: você, o usuário do sistema, pode marcar um livro como 'favorito'; e não é isso!" e "é para quem cadastrou o livro poder dizer para o resto do clube - ou para quem acessar o catalog - 'olha, esse livro foi uma sensação de leitura!'".
 
 1. **Quem marca:** Administrador e Editor. Matriz de Permissões, recurso `featured`, ação `update`, padrão **Administrador e Editor**. Linha em frase: **"Marcar um livro como destaque do clube"**.
-2. **Filtro:** entra, como caixa de marcar na gaveta (**"Só destaques do clube"**), não como chip rápido.
+2. **Filtro:** entra, como caixa de marcar na gaveta (**"Destaque do clube"**), não como chip rápido. Divide o grupo com "Leitura do encontro", e marcar as duas soma as listas; por isso o rótulo não leva "Só". O mesmo nome está na pílula da página do livro, que leva a esse filtro.
 
 Hoje três livros já carregam essa distinção e são os primeiros a marcar: **A hora da estrela** (leitura difícil que a mídia trata como culta e ninguém do clube captou; o choque virou piada interna), **Nunca minta** (virou favorito da galera) e **O pequeno príncipe** (a discussão sobre a morte, ou não, do pequeno príncipe no fim).
 

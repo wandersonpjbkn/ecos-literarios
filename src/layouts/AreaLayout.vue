@@ -67,7 +67,6 @@ import AreaSections, { type AreaGroup } from '@/layouts/AreaSections.vue'
 import BrandLogo from '@/layouts/BrandLogo.vue'
 import { FRAME_HAS_RAIL } from '@/layouts/frame'
 
-import AppButton from '@/components/ui/AppButton.vue'
 import AppDrawer from '@/components/ui/AppDrawer.vue'
 
 const props = defineProps<{

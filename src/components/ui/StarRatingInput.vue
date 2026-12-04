@@ -44,9 +44,6 @@ import { computed, nextTick, ref, useId } from 'vue'
 
 import { RATING_MAX, ratingWritten, starClip } from '@/data/rating'
 
-import AppButton from '@/components/ui/AppButton.vue'
-import BaseIcon from '@/components/ui/BaseIcon.vue'
-
 const props = defineProps<{
   modelValue: number | null
   label: string

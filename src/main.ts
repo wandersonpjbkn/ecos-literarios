@@ -4,11 +4,9 @@ import { createPinia } from 'pinia'
 import persisteStorage from 'pinia-plugin-persistedstate'
 import { createApp } from 'vue'
 
+import { setupGlobalComponents } from '@/plugins/globalComponents'
 import { setupSentry } from '@/plugins/sentry'
 import router from '@/router'
-
-import BaseIcon from '@/components/ui/BaseIcon.vue'
-import BaseSpinner from '@/components/ui/BaseSpinner.vue'
 
 import App from '@/App.vue'
 import '@/assets/scss/main.scss'
@@ -39,7 +37,6 @@ setupSentry({
   release: __APP_VERSION__,
 })
 
-// global components
-app.component('BaseIcon', BaseIcon).component('BaseSpinner', BaseSpinner)
+setupGlobalComponents(app)
 
 app.mount('#app')

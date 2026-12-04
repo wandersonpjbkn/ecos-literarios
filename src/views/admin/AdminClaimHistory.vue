@@ -73,9 +73,6 @@ import { errorText } from '@/composables/apiError'
 import { getClaimHistory } from '@/composables/useApi'
 import { useLoadMore } from '@/composables/useLoadMore'
 
-import AppButton from '@/components/ui/AppButton.vue'
-import AppNotice from '@/components/ui/AppNotice.vue'
-import EmptyState from '@/components/ui/EmptyState.vue'
 import ListFooter from '@/components/ui/ListFooter.vue'
 import SectionHeader from '@/components/ui/SectionHeader.vue'
 

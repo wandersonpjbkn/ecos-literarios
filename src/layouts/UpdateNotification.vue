@@ -14,9 +14,6 @@
 <script lang="ts" setup>
 import { UPDATE_TEXT, useUpdateNotice } from '@/composables/useUpdateNotice'
 
-import AppButton from '@/components/ui/AppButton.vue'
-import BaseIcon from '@/components/ui/BaseIcon.vue'
-
 const { reload, dismiss } = useUpdateNotice()
 </script>
 

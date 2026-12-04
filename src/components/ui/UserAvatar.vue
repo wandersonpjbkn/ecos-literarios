@@ -1,13 +1,20 @@
 <template>
-  <div class="avatar" :title="alt" aria-hidden="true">{{ initial }}</div>
+  <div class="avatar" :class="[`avatar--${kind}`, `avatar--${size}`]" :title="alt" aria-hidden="true">
+    {{ initial }}
+  </div>
 </template>
 
 <script lang="ts" setup>
 import { computed } from 'vue'
 
-const props = defineProps<{
-  alt: string
-}>()
+const props = withDefaults(
+  defineProps<{
+    alt: string
+    kind: 'person' | 'account'
+    size?: 'sm' | 'md' | 'lg'
+  }>(),
+  { size: 'lg' },
+)
 
 const initial = computed(() => props.alt?.trim().charAt(0).toUpperCase() || '?')
 </script>
@@ -30,5 +37,23 @@ const initial = computed(() => props.alt?.trim().charAt(0).toUpperCase() || '?')
   background: var(--color-background-subtle);
   border: 1px solid var(--color-border-default);
   border-radius: var(--radius-pill);
+
+  &--sm {
+    width: var(--avatar-sm);
+    height: var(--avatar-sm);
+    font-size: var(--font-size-micro);
+  }
+
+  &--md {
+    width: var(--avatar-md);
+    height: var(--avatar-md);
+  }
+
+  &--person {
+    font-weight: var(--font-weight-bold);
+    color: var(--voice-ink);
+    background: var(--voice-soft);
+    border-color: var(--voice-line);
+  }
 }
 </style>

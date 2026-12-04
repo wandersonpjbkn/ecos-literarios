@@ -14,8 +14,6 @@
 import { useOnline } from '@vueuse/core'
 import { computed } from 'vue'
 
-import AppButton from '@/components/ui/AppButton.vue'
-import EmptyState from '@/components/ui/EmptyState.vue'
 import SupportLink from '@/components/ui/SupportLink.vue'
 
 const props = withDefaults(

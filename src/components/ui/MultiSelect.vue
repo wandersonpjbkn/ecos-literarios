@@ -40,7 +40,7 @@
     </button>
 
     <Transition name="ms-dropdown">
-      <div v-if="isOpen" class="ms-dropdown" @keydown.escape.stop="closeToControl">
+      <div v-if="isOpen" class="ms-dropdown panel-box float-panel" @keydown.escape.stop="closeToControl">
         <div v-if="searchable" class="ms-search-wrap">
           <BaseIcon name="search" class="ms-search-icon" />
           <input
@@ -77,7 +77,7 @@
             v-for="(opt, i) in normalizedOptions"
             :id="`${id}-opt-${i}`"
             :key="opt.value"
-            class="ms-option"
+            class="ms-option option-row"
             :class="{
               'is-selected': isSelected(opt.value),
               'is-active': i === activeIdx,
@@ -87,7 +87,12 @@
             @mousedown.prevent="handleSelect(opt.value)"
             @mousemove="activeIdx = i"
           >
-            <BaseIcon name="check" class="ms-check" :class="{ 'is-on': isSelected(opt.value) }" aria-hidden="true" />
+            <BaseIcon
+              name="check"
+              class="option-check"
+              :class="{ 'is-on': isSelected(opt.value) }"
+              aria-hidden="true"
+            />
 
             <span class="ms-opt-label">{{ opt.label }}</span>
           </li>
@@ -366,10 +371,6 @@ onClickOutside(wrapRef, close)
 
   display: flex;
   min-width: min(var(--popover-min), 100vw - var(--space-8));
-  background: var(--color-surface-default);
-  border: 1px solid var(--color-border-default);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-lg);
 
   overflow: hidden;
   flex-direction: column;
@@ -442,13 +443,6 @@ onClickOutside(wrapRef, close)
 }
 
 .ms-option {
-  display: flex;
-  min-height: var(--touch-min);
-  padding: var(--space-3);
-
-  align-items: center;
-  gap: var(--space-3);
-  cursor: pointer;
   transition: background var(--motion-transition-default);
 
   &:hover,
@@ -462,20 +456,7 @@ onClickOutside(wrapRef, close)
   }
 }
 
-.ms-check {
-  width: var(--icon-sm);
-  height: var(--icon-sm);
-  flex-shrink: 0;
-  color: var(--color-action-default);
-  visibility: hidden;
-
-  &.is-on {
-    visibility: visible;
-  }
-}
-
 .ms-opt-label {
-  font-size: var(--font-size-body);
   color: var(--color-text-default);
   line-height: var(--line-height-ui);
   transition: color var(--motion-transition-default);

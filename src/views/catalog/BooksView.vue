@@ -8,15 +8,6 @@
         :on-retry="retry"
       />
       <template v-else>
-        <AppNotice
-          v-if="banner"
-          class="catalog-banner"
-          live="status"
-          :text="banner"
-          :retry="!!booksStore.error"
-          @retry="retry"
-        />
-
         <div class="catalog-bar">
           <header class="catalog-bar__head">
             <h1 class="catalog-bar__title">Catálogo</h1>
@@ -40,7 +31,7 @@
               Filtrar
             </AppButton>
 
-            <div v-if="showApplied" class="catalog-bar__chips chip-strip">
+            <ChipStrip v-if="showApplied" class="catalog-bar__chips">
               <FilterChip
                 v-for="chip in appliedChips"
                 :key="`${chip.key}-${chip.value}`"
@@ -59,8 +50,8 @@
               <AppButton class="catalog-bar__clear" variant="ghost" size="md" @click="clearAll"
                 >Limpar os filtros</AppButton
               >
-            </div>
-            <div v-else-if="quickGenres.length" class="catalog-bar__chips chip-strip" role="group" aria-label="Gêneros">
+            </ChipStrip>
+            <ChipStrip v-else-if="quickGenres.length" class="catalog-bar__chips" role="group" aria-label="Gêneros">
               <FilterChip
                 v-for="genre in quickGenres"
                 :key="genre"
@@ -70,7 +61,7 @@
                 :selected="selected.categoria.includes(genre)"
                 :removable="selected.categoria.includes(genre)"
               />
-            </div>
+            </ChipStrip>
 
             <AppSelect v-model="sortOrder" class="catalog-bar__sort" label="Ordenar" :options="sortOptions" />
           </template>
@@ -131,7 +122,6 @@ import {
   useApi,
   useBreakpoints,
   useCanWrite,
-  useCatalogNotice,
   useEcoOfTheWeek,
   useFilters,
   useBookSort,
@@ -142,10 +132,8 @@ import BooksGrid from '@/components/catalog/BooksGrid.vue'
 import CatalogShelves from '@/components/catalog/CatalogShelves.vue'
 import CatalogSkeleton from '@/components/catalog/CatalogSkeleton.vue'
 import FilterDrawer from '@/components/catalog/FilterDrawer.vue'
-import AppButton from '@/components/ui/AppButton.vue'
-import AppNotice from '@/components/ui/AppNotice.vue'
 import AppSelect from '@/components/ui/AppSelect.vue'
-import EmptyState from '@/components/ui/EmptyState.vue'
+import ChipStrip from '@/components/ui/ChipStrip.vue'
 import FilterChip from '@/components/ui/FilterChip.vue'
 import LiveStatus from '@/components/ui/LiveStatus.vue'
 import PageStatus from '@/components/ui/PageStatus.vue'
@@ -199,8 +187,6 @@ const canWrite = useCanWrite()
 const isPhone = useMediaQuery(useBreakpoints.isPhone)
 
 const drawerOpen = ref(false)
-
-const banner = useCatalogNotice()
 
 const isDefaultView = computed(() => !hasFilters.value && !search.value.trim())
 
@@ -291,18 +277,6 @@ watch(() => route.fullPath, rememberCatalog, { immediate: true })
   margin: 0 auto;
   max-width: var(--page-max);
   padding: var(--space-5) var(--space-4) var(--space-10);
-}
-
-.catalog-banner {
-  margin: var(--space-4) 0 0;
-}
-
-.catalog-banner + .catalog-bar {
-  margin-top: var(--space-4);
-
-  @media (min-width: $bp-tablet-min) {
-    margin-top: var(--space-6);
-  }
 }
 
 .catalog-bar {

@@ -54,8 +54,6 @@ import type { ReadingStatus } from '@/types'
 import { useFavorite, useReading } from '@/composables'
 
 import ActionMenu, { type ActionMenuItem } from '@/components/ui/ActionMenu.vue'
-import AppNotice from '@/components/ui/AppNotice.vue'
-import BaseIcon from '@/components/ui/BaseIcon.vue'
 import BasePill from '@/components/ui/BasePill.vue'
 
 const STATUS_LABEL: Record<ReadingStatus, string> = { quero_ler: 'Quero ler', lido: 'Lido' }

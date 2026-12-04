@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createApp, h } from 'vue'
 
+import { setupGlobalComponents } from '@/plugins/globalComponents'
+
 import AppNotice from '@/components/ui/AppNotice.vue'
 
 const mounted: Array<() => void> = []
@@ -16,6 +18,7 @@ const mountNotice = (props: Record<string, unknown>, action?: () => ReturnType<t
         action ? { default: action } : undefined,
       ),
   })
+  setupGlobalComponents(app)
   app.mount(host)
   mounted.push(() => {
     app.unmount()
@@ -49,5 +52,15 @@ describe('AppNotice', () => {
   it('shows the action given in place of the retry', () => {
     const notice = mountNotice({}, () => h('button', 'Ver o livro'))
     expect(notice.querySelector('button')?.textContent).toBe('Ver o livro')
+  })
+
+  it('offers to close only when the notice can be closed', () => {
+    const plain = mountNotice({})
+    expect(plain.querySelector('button[aria-label="Fechar o aviso"]')).toBeNull()
+
+    const onDismiss = vi.fn()
+    const closable = mountNotice({ dismissible: true, onDismiss })
+    closable.querySelector<HTMLButtonElement>('button[aria-label="Fechar o aviso"]')?.click()
+    expect(onDismiss).toHaveBeenCalledTimes(1)
   })
 })

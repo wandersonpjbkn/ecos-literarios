@@ -11,8 +11,6 @@
 import { useScroll } from '@vueuse/core'
 import { computed } from 'vue'
 
-import AppButton from '@/components/ui/AppButton.vue'
-
 const THRESHOLD = 300
 
 const props = defineProps<{

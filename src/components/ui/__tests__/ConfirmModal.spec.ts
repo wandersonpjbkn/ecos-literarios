@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createApp, h, nextTick, reactive } from 'vue'
 
+import { setupGlobalComponents } from '@/plugins/globalComponents'
+
 import ConfirmModal from '@/components/ui/ConfirmModal.vue'
 
 const mounted: Array<() => void> = []
@@ -12,6 +14,7 @@ const mountModal = async () => {
   const app = createApp({
     render: () => h(ConfirmModal, { modelValue: true, title: 'Mudar o nível?', ...state }),
   })
+  setupGlobalComponents(app)
   app.mount(host)
   mounted.push(() => {
     app.unmount()

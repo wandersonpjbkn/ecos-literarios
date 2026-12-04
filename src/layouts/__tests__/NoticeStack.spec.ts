@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createApp, nextTick } from 'vue'
+import { createApp, nextTick, reactive } from 'vue'
+
+import { setupGlobalComponents } from '@/plugins/globalComponents'
 
 import { SLOW_AFTER_MS, trackWait } from '@/composables/apiWait'
 import { useToast } from '@/composables/useToast'
@@ -7,6 +9,14 @@ import { useUpdateNotice } from '@/composables/useUpdateNotice'
 
 import NoticeStack from '@/layouts/NoticeStack.vue'
 
+const catalog = vi.hoisted(() => ({
+  books: null as unknown as { error: string | null; savedAt: number },
+  fetchBooks: () => undefined,
+}))
+vi.mock('@/stores', () => ({ useBooksStore: () => catalog.books }))
+vi.mock('@/composables/useApi', () => ({ useApi: () => ({ fetchBooks: () => catalog.fetchBooks() }) }))
+
+const OFFLINE_TEXT = 'Você está sem internet. Os livros continuam visíveis, mas não é possível adicionar nem alterar.'
 const WAIT_TEXT = 'Ainda carregando. Pode levar até um minuto.'
 const UPDATE_TEXT = 'Tem uma versão nova da plataforma'
 const FRAMES_MS = 100
@@ -31,11 +41,23 @@ const spoken = async () => {
   return host.querySelector('[aria-live="polite"]')?.textContent?.trim() ?? ''
 }
 
+const buttonTexts = () =>
+  [...host.querySelectorAll('.notice-stack__item button')].map((button) => button.textContent?.trim() ?? '')
+
+const setOnline = (online: boolean) => {
+  Object.defineProperty(window.navigator, 'onLine', { configurable: true, get: () => online })
+  window.dispatchEvent(new Event(online ? 'online' : 'offline'))
+}
+
 beforeEach(() => {
+  catalog.books = reactive({ error: null, savedAt: 0 })
+  catalog.fetchBooks = vi.fn()
+  setOnline(true)
   vi.useFakeTimers()
   host = document.createElement('div')
   document.body.append(host)
   const app = createApp(NoticeStack)
+  setupGlobalComponents(app)
   app.mount(host)
   unmount = () => app.unmount()
 })
@@ -119,5 +141,64 @@ describe('NoticeStack', () => {
     expect(await spoken()).toBe('Nome salvo.')
     watcher.disconnect()
     expect(changes.length).toBeGreaterThan(0)
+  })
+
+  it('explains on any screen why writing is off without internet, and leaves when it comes back', async () => {
+    setOnline(false)
+    expect(await items()).toEqual([OFFLINE_TEXT])
+    expect(await spoken()).toBe(OFFLINE_TEXT)
+    expect(buttonTexts()).not.toContain('Tentar de novo')
+    setOnline(true)
+    expect(await items()).toEqual([])
+  })
+
+  it('offers to try again when the platform is down', async () => {
+    catalog.books.error = 'down'
+    const [text] = await items()
+    expect(text).toContain('A plataforma está fora do ar agora.')
+    expect(text).toContain('não é possível adicionar nem alterar')
+    const retry = [...host.querySelectorAll<HTMLButtonElement>('.notice-stack__item button')].find(
+      (button) => button.textContent?.trim() === 'Tentar de novo',
+    )
+    expect(retry).toBeDefined()
+    retry?.click()
+    expect(catalog.fetchBooks).toHaveBeenCalledTimes(1)
+  })
+
+  it('lets the person close the catalog notice and brings it back when the state changes', async () => {
+    setOnline(false)
+    expect(await items()).toEqual([OFFLINE_TEXT])
+    host.querySelector<HTMLButtonElement>('button[aria-label="Fechar o aviso"]')?.click()
+    expect(await items()).toEqual([])
+    setOnline(true)
+    catalog.books.error = 'down'
+    const [text] = await items()
+    expect(text).toContain('A plataforma está fora do ar agora.')
+    host.querySelector<HTMLButtonElement>('button[aria-label="Fechar o aviso"]')?.click()
+    expect(await items()).toEqual([])
+    catalog.books.error = null
+    setOnline(false)
+    expect(await items()).toEqual([OFFLINE_TEXT])
+    host.querySelector<HTMLButtonElement>('button[aria-label="Fechar o aviso"]')?.click()
+    setOnline(true)
+    expect(await items()).toEqual([])
+    setOnline(false)
+    expect(await items()).toEqual([OFFLINE_TEXT])
+  })
+
+  it('keeps the newest toast when three fixed notices are up', async () => {
+    setOnline(false)
+    useUpdateNotice().show()
+    finish = trackWait()
+    await vi.advanceTimersByTimeAsync(SLOW_AFTER_MS + 10)
+    useToast().show('Link copiado.', 60000)
+    expect(await items()).toContain('Link copiado.')
+  })
+
+  it('does not speak the catalog notice twice', async () => {
+    setOnline(false)
+    await items()
+    expect(host.querySelectorAll('.notice-stack__item [role]')).toHaveLength(0)
+    expect(host.querySelector('.notice-stack__item[role]')).toBeNull()
   })
 })

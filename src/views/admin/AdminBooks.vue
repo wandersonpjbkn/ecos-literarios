@@ -30,7 +30,6 @@
     </EmptyState>
 
     <template v-else>
-      <AppNotice v-if="banner" live="status" :text="banner" :retry="!!booksStore.error" @retry="retry" />
       <AppNotice
         v-if="bookForm.error.value"
         take-focus
@@ -40,7 +39,7 @@
       />
 
       <div class="books-toolbar">
-        <div class="books-segments chip-strip" role="group" aria-label="Mostrar">
+        <ChipStrip class="books-segments" role="group" aria-label="Mostrar">
           <FilterChip
             v-for="option in SEGMENTS"
             :key="option.value"
@@ -49,7 +48,7 @@
             :selected="segment.value === option.value"
             :to="segmentLink(option.value)"
           />
-        </div>
+        </ChipStrip>
 
         <SearchBar
           v-model="searchQuery"
@@ -137,14 +136,12 @@ import type { Book, Suggestion, SegmentFilter } from '@/types'
 
 import { useBooksStore, usePermissionsStore } from '@/stores'
 
-import { useApi, useBookForm, useCanWrite, useCatalogNotice } from '@/composables'
+import { useApi, useBookForm, useCanWrite } from '@/composables'
 import { useLoadMore } from '@/composables/useLoadMore'
 import { useSegments, type SegmentOption } from '@/composables/useSegments'
 
 import BookEditButton from '@/components/books/BookEditButton.vue'
-import AppButton from '@/components/ui/AppButton.vue'
-import AppNotice from '@/components/ui/AppNotice.vue'
-import EmptyState from '@/components/ui/EmptyState.vue'
+import ChipStrip from '@/components/ui/ChipStrip.vue'
 import FilterChip from '@/components/ui/FilterChip.vue'
 import ListFooter from '@/components/ui/ListFooter.vue'
 import SearchBar from '@/components/ui/SearchBar.vue'
@@ -153,7 +150,6 @@ import SectionHeader from '@/components/ui/SectionHeader.vue'
 const booksStore = useBooksStore()
 const permissions = usePermissionsStore()
 const bookForm = useBookForm()
-const banner = useCatalogNotice()
 const canWrite = useCanWrite()
 
 const table = ref<HTMLElement | null>(null)

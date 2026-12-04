@@ -24,14 +24,6 @@
     />
 
     <template v-else>
-      <AppNotice
-        v-if="banner"
-        live="status"
-        :text="banner"
-        :retry="!!booksStore.error"
-        @retry="useApi().fetchBooks()"
-      />
-
       <ListTabs :tabs="shelfTabs" :active="shelf" label="Prateleiras" @select="selectShelf">
         <p v-if="shelf === 'estante' && hasClaim === false && canClaim" class="my-books__hint">
           Faltou algum livro seu? Os livros da conversa do grupo aparecem aqui quando você vincula o seu nome.
@@ -39,7 +31,7 @@
         </p>
 
         <div class="my-books__toolbar">
-          <div v-if="shelf === 'estante'" class="my-books__segments chip-strip" role="group" aria-label="Mostrar">
+          <ChipStrip v-if="shelf === 'estante'" class="my-books__segments" role="group" aria-label="Mostrar">
             <FilterChip
               v-for="option in SEGMENTS"
               :key="option.value"
@@ -48,7 +40,7 @@
               :selected="segment.value === option.value"
               :to="segmentLink(option.value)"
             />
-          </div>
+          </ChipStrip>
           <div class="my-books__controls">
             <AppSelect v-model="sortOrder" label="Ordenar" :options="shelfSortOptions" />
           </div>
@@ -129,7 +121,6 @@ import {
   useBookForm,
   useBookSort,
   useCanWrite,
-  useCatalogNotice,
   usePageMeta,
 } from '@/composables'
 import { getMyClaimStatus } from '@/composables/useApi'
@@ -138,10 +129,8 @@ import { useSegments, type SegmentOption } from '@/composables/useSegments'
 
 import BookCard from '@/components/books/BookCard.vue'
 import BookEditButton from '@/components/books/BookEditButton.vue'
-import AppButton from '@/components/ui/AppButton.vue'
-import AppNotice from '@/components/ui/AppNotice.vue'
 import AppSelect from '@/components/ui/AppSelect.vue'
-import EmptyState from '@/components/ui/EmptyState.vue'
+import ChipStrip from '@/components/ui/ChipStrip.vue'
 import FilterChip from '@/components/ui/FilterChip.vue'
 import ListFooter from '@/components/ui/ListFooter.vue'
 import ListTabs from '@/components/ui/ListTabs.vue'
@@ -191,7 +180,6 @@ const router = useRouter()
 
 const authStore = useAuthStore()
 const booksStore = useBooksStore()
-const banner = useCatalogNotice()
 const canWrite = useCanWrite()
 const readingStore = useReadingStore()
 const favoritesStore = useFavoritesStore()

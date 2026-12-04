@@ -167,11 +167,8 @@ import { errorText } from '@/composables/apiError'
 import { getSubgenreUsage } from '@/composables/useApi'
 import { useLoadMore } from '@/composables/useLoadMore'
 
-import AppButton from '@/components/ui/AppButton.vue'
 import AppField from '@/components/ui/AppField.vue'
-import AppNotice from '@/components/ui/AppNotice.vue'
 import ConfirmModal from '@/components/ui/ConfirmModal.vue'
-import EmptyState from '@/components/ui/EmptyState.vue'
 import ListFooter from '@/components/ui/ListFooter.vue'
 import SearchBar from '@/components/ui/SearchBar.vue'
 
@@ -450,7 +447,8 @@ onMounted(() => crud.fetchAll())
     flex-wrap: wrap;
     padding-block: var(--space-2);
 
-    &__name {
+    &__name,
+    &__edit-field {
       flex: 1 1 100%;
     }
 

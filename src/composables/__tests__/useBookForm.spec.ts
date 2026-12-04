@@ -29,7 +29,7 @@ describe('useBookForm', () => {
   })
 
   it('tells which book and field are opening while the API answers', async () => {
-    let answer: (value: never) => void = () => undefined
+    let answer: (value: never) => void = vi.fn()
     vi.mocked(getBookForEdit).mockReturnValueOnce(new Promise((ok) => (answer = ok)))
     const opening = form.openEdit('book-2', { field: 'porque' })
 
@@ -70,7 +70,7 @@ describe('useBookForm', () => {
   })
 
   it('cancels the opening when the person leaves the screen', async () => {
-    let answer: (value: never) => void = () => undefined
+    let answer: (value: never) => void = vi.fn()
     vi.mocked(getBookForEdit).mockReturnValueOnce(new Promise((ok) => (answer = ok)))
     const opening = form.openEdit('book-1')
 

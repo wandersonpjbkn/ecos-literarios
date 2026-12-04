@@ -44,13 +44,13 @@
         :id="`${id}-option-${index}`"
         :key="value"
         role="option"
-        class="combo__option"
+        class="combo__option option-row"
         :class="{ 'is-active': index === activeIndex }"
         :aria-selected="model.includes(value)"
         @mousedown.prevent="toggle(value)"
         @mouseenter="activeIndex = index"
       >
-        <BaseIcon name="check" class="combo__check" :class="{ 'is-on': model.includes(value) }" aria-hidden="true" />
+        <BaseIcon name="check" class="option-check" :class="{ 'is-on': model.includes(value) }" aria-hidden="true" />
         <span class="combo__label">{{ value }}</span>
         <span class="combo__count">{{ counts[value] }}</span>
       </li>
@@ -219,29 +219,8 @@ const onFocusOut = (event: FocusEvent) => {
   }
 
   &__option {
-    display: flex;
-    min-height: var(--touch-min);
-    padding: 0 var(--space-3);
-
-    align-items: center;
-    gap: var(--space-3);
-
-    cursor: pointer;
-
     &.is-active {
       background: var(--color-background-subtle);
-    }
-  }
-
-  &__check {
-    width: var(--icon-sm);
-    height: var(--icon-sm);
-    flex-shrink: 0;
-    color: var(--color-action-default);
-    visibility: hidden;
-
-    &.is-on {
-      visibility: visible;
     }
   }
 

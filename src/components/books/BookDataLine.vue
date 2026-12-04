@@ -35,8 +35,6 @@
 <script lang="ts" setup>
 import { computed, ref, useId } from 'vue'
 
-import AppButton from '@/components/ui/AppButton.vue'
-
 const props = defineProps<{
   canSearch: boolean
   editing: boolean

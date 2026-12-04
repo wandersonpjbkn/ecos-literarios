@@ -50,7 +50,6 @@ import { useErrorReporter, useToast } from '@/composables'
 import { errorText } from '@/composables/apiError'
 import { saveMyName } from '@/composables/useApi'
 
-import AppButton from '@/components/ui/AppButton.vue'
 import AppField from '@/components/ui/AppField.vue'
 import SectionHeader from '@/components/ui/SectionHeader.vue'
 

@@ -4,6 +4,16 @@
     <TransitionGroup name="notice-stack" tag="div" class="notice-stack__list">
       <template v-for="item in items" :key="item.key">
         <UpdateNotification v-if="item.kind === 'update'" class="notice-stack__item" />
+        <AppNotice
+          v-else-if="item.kind === 'catalog'"
+          class="notice-stack__item notice-stack__catalog"
+          live="off"
+          :text="item.text"
+          :retry="canRetry"
+          dismissible
+          @retry="useApi().fetchBooks()"
+          @dismiss="dismissedCatalog = item.key"
+        />
         <p v-else class="notice-stack__item notice-stack__box">{{ item.text }}</p>
       </template>
     </TransitionGroup>
@@ -11,26 +21,36 @@
 </template>
 
 <script lang="ts" setup>
-import { useResizeObserver } from '@vueuse/core'
+import { useEventListener, useOnline, useResizeObserver } from '@vueuse/core'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
-import { useApiWait, useToast } from '@/composables'
+import { useBooksStore } from '@/stores'
+
+import { useApi, useApiWait, useCatalogNotice, useToast } from '@/composables'
 import { UPDATE_TEXT, useUpdateNotice } from '@/composables/useUpdateNotice'
 
 import UpdateNotification from '@/layouts/UpdateNotification.vue'
 
-type Item = { key: string; kind: 'toast' | 'wait' | 'update'; text: string; since: number; id?: number }
+type Item = { key: string; kind: 'toast' | 'wait' | 'update' | 'catalog'; text: string; since: number; id?: number }
 
 const MAX_VISIBLE = 3
 const WAIT_TEXT = 'Ainda carregando. Pode levar até um minuto.'
 const HEIGHT_VAR = '--notice-stack-h'
+const CLEAR_VAR = '--notice-stack-clear'
 
 const toast = useToast()
 const { isSlow } = useApiWait()
 const update = useUpdateNotice()
+const catalogNotice = useCatalogNotice()
+const booksStore = useBooksStore()
+const online = useOnline()
+const canRetry = computed(() => online.value && !!booksStore.error)
 
 const stack = ref<HTMLElement | null>(null)
 const slowSince = ref(0)
+const catalogSince = ref(0)
+const dismissedCatalog = ref('')
+const catalogKey = computed(() => `catalog-${online.value ? 'down' : 'offline'}`)
 
 let stopListening: () => void = () => undefined
 
@@ -43,6 +63,16 @@ const all = computed<Item[]>(() => [
     id: t.id,
   })),
   ...(isSlow.value ? [{ key: 'wait', kind: 'wait' as const, text: WAIT_TEXT, since: slowSince.value }] : []),
+  ...(catalogNotice.value && dismissedCatalog.value !== catalogKey.value
+    ? [
+        {
+          key: catalogKey.value,
+          kind: 'catalog' as const,
+          text: catalogNotice.value,
+          since: catalogSince.value,
+        },
+      ]
+    : []),
   ...(update.isVisible.value
     ? [{ key: 'update', kind: 'update' as const, text: UPDATE_TEXT, since: update.since.value }]
     : []),
@@ -51,9 +81,12 @@ const items = computed(() => [...all.value].sort((a, b) => b.since - a.since))
 const spoken = ref('')
 let heard = new Set<string>()
 
-const publishHeight = (height: number) => {
-  const value = height > 0 ? `calc(${Math.round(height)}px + var(--space-2))` : '0px'
-  document.documentElement.style.setProperty(HEIGHT_VAR, value)
+const publishHeight = () => {
+  const box = stack.value?.getBoundingClientRect()
+  const height = box?.height ?? 0
+  const root = document.documentElement.style
+  root.setProperty(HEIGHT_VAR, height > 0 ? `calc(${Math.round(height)}px + var(--space-2))` : '0px')
+  root.setProperty(CLEAR_VAR, box && height > 0 ? `${Math.round(window.innerHeight - box.top)}px` : '0px')
 }
 
 watch(
@@ -63,14 +96,18 @@ watch(
   },
   { immediate: true },
 )
+watch(
+  catalogNotice,
+  (text, before) => {
+    if (text && !before) catalogSince.value = Date.now()
+    if (!text) dismissedCatalog.value = ''
+  },
+  { immediate: true },
+)
 watch(all, (list) => {
-  const extra = list.length - MAX_VISIBLE
-  if (extra <= 0) return
-  list
-    .filter((item) => item.kind === 'toast')
-    .sort((a, b) => a.since - b.since)
-    .slice(0, extra)
-    .forEach((item) => item.id !== undefined && toast.dismiss(item.id))
+  const toasts = list.filter((item) => item.kind === 'toast').sort((a, b) => b.since - a.since)
+  const room = Math.max(1, MAX_VISIBLE - (list.length - toasts.length))
+  toasts.slice(room).forEach((item) => item.id !== undefined && toast.dismiss(item.id))
 })
 watch(
   items,
@@ -84,13 +121,15 @@ watch(
   },
   { immediate: true },
 )
-useResizeObserver(stack, ([entry]) => publishHeight(entry?.contentRect.height ?? 0))
+useResizeObserver(stack, publishHeight)
+useEventListener(window, 'resize', publishHeight)
 onMounted(() => {
   stopListening = update.listen()
 })
 onBeforeUnmount(() => {
   stopListening()
   document.documentElement.style.removeProperty(HEIGHT_VAR)
+  document.documentElement.style.removeProperty(CLEAR_VAR)
 })
 </script>
 
@@ -114,6 +153,13 @@ onBeforeUnmount(() => {
     flex-direction: column;
     align-items: center;
     gap: var(--space-2);
+  }
+
+  &__catalog {
+    max-width: var(--measure);
+    margin: 0;
+    box-shadow: var(--shadow-lg);
+    pointer-events: auto;
   }
 
   &__box {

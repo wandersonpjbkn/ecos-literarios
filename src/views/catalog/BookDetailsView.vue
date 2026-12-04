@@ -41,6 +41,7 @@
             </template>
           </p>
           <p v-if="book.person" class="book-page__mention">
+            <UserAvatar :alt="book.person" kind="person" size="sm" />
             mencionado por
             <RouterLink :to="catalogLink('person', book.person)" class="book-page__person">{{
               book.person
@@ -197,13 +198,11 @@ import QuoteBlock from '@/components/catalog/QuoteBlock.vue'
 import ReadingActions from '@/components/catalog/ReadingActions.vue'
 import ShareButton from '@/components/catalog/ShareButton.vue'
 import WhereToFind from '@/components/catalog/WhereToFind.vue'
-import AppButton from '@/components/ui/AppButton.vue'
-import AppNotice from '@/components/ui/AppNotice.vue'
-import EmptyState from '@/components/ui/EmptyState.vue'
 import FilterChip from '@/components/ui/FilterChip.vue'
 import PageStatus from '@/components/ui/PageStatus.vue'
 import PoweredByGoogle from '@/components/ui/PoweredByGoogle.vue'
 import StarRating from '@/components/ui/StarRating.vue'
+import UserAvatar from '@/components/ui/UserAvatar.vue'
 
 const RELATED_COUNT = 6
 const SYNOPSIS_COLLAPSE_CHARS = 420

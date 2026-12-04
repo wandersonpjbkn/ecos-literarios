@@ -61,7 +61,7 @@
 </template>
 
 <script lang="ts" setup>
-import { nextTick, ref, onMounted } from 'vue'
+import { nextTick, ref, onMounted, type GlobalComponents } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { useErrorReporter } from '@/composables'
@@ -71,9 +71,6 @@ import { forgetEmail, recallEmail } from '@/composables/useLastEmail'
 import { usePageMeta } from '@/composables/usePageMeta'
 import { takeReturn } from '@/composables/useReturnPath'
 
-import AppButton from '@/components/ui/AppButton.vue'
-import AppNotice from '@/components/ui/AppNotice.vue'
-import EmptyState from '@/components/ui/EmptyState.vue'
 import SupportLink from '@/components/ui/SupportLink.vue'
 
 const TITLES = {
@@ -93,7 +90,7 @@ const status = ref<'loading' | 'link' | 'platform' | 'resent' | 'suspended'>('lo
 
 const lastEmail = ref(recallEmail())
 const resentTo = ref('')
-const message = ref<InstanceType<typeof EmptyState> | null>(null)
+const message = ref<InstanceType<GlobalComponents['EmptyState']> | null>(null)
 const sending = ref(false)
 const resendError = ref('')
 

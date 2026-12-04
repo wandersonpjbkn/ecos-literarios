@@ -12,8 +12,6 @@ import { computed } from 'vue'
 
 import type { Book } from '@/types'
 
-import AppButton from '@/components/ui/AppButton.vue'
-
 const props = defineProps<{
   book: Book
   askLink: (message: string) => string

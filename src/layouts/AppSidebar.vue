@@ -67,18 +67,18 @@ const fromMine = computed(() => lastList.value.path.startsWith('/perfil/livros')
 const items = computed(() => [
   {
     label: 'Catálogo',
-    icon: 'home',
+    icon: 'home' as const,
     to: { name: 'catalog-books' },
     active: route.name === 'catalog-books' || (onBook.value && !fromMine.value),
   },
   {
     label: 'Meus livros',
-    icon: 'book',
+    icon: 'book' as const,
     to: { name: 'profile-books' },
     active: route.name === 'profile-books' || (onBook.value && fromMine.value),
   },
   ...(addTarget.value
-    ? [{ label: 'Adicionar', icon: 'plus', to: addTarget.value, disabled: !canWrite.value, active: false }]
+    ? [{ label: 'Adicionar', icon: 'plus' as const, to: addTarget.value, disabled: !canWrite.value, active: false }]
     : []),
 ])
 </script>

@@ -91,10 +91,7 @@ import type { BookSearchStatus } from '@/composables/useBookSearch'
 import { useBreakpoints } from '@/composables/useBreakpoints'
 
 import BookCandidateSummary from '@/components/books/BookCandidateSummary.vue'
-import AppButton from '@/components/ui/AppButton.vue'
 import AppField from '@/components/ui/AppField.vue'
-import AppNotice from '@/components/ui/AppNotice.vue'
-import BaseSpinner from '@/components/ui/BaseSpinner.vue'
 import PoweredByGoogle from '@/components/ui/PoweredByGoogle.vue'
 
 const props = defineProps<{

@@ -16,7 +16,7 @@
     <template v-else-if="status?.has_claim">
       <AppNotice v-if="status.warning" live="status" :text="status.warning" />
       <div class="claim-card width-column">
-        <UserAvatar :alt="status.claim_name ?? ''" />
+        <UserAvatar :alt="status.claim_name ?? ''" kind="person" />
         <div class="claim-card__who">
           <p class="claim-card__name">Você é "{{ status.claim_name }}" no catálogo</p>
           <p class="claim-card__count">{{ claimedText }}</p>
@@ -91,9 +91,7 @@ import { reloadAccount } from '@/composables/accountSync'
 import { errorText } from '@/composables/apiError'
 import { claimRegister, getMyClaimStatus, unclaimRegister } from '@/composables/useApi'
 
-import AppButton from '@/components/ui/AppButton.vue'
 import AppField from '@/components/ui/AppField.vue'
-import AppNotice from '@/components/ui/AppNotice.vue'
 import ConfirmModal from '@/components/ui/ConfirmModal.vue'
 import MultiSelect from '@/components/ui/MultiSelect.vue'
 import SectionHeader from '@/components/ui/SectionHeader.vue'
