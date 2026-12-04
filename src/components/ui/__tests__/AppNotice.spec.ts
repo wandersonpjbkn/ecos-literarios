@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createApp, h } from 'vue'
 
+import { setupGlobalComponents } from '@/plugins/globalComponents'
+
 import AppNotice from '@/components/ui/AppNotice.vue'
 
 const mounted: Array<() => void> = []
@@ -16,6 +18,7 @@ const mountNotice = (props: Record<string, unknown>, action?: () => ReturnType<t
         action ? { default: action } : undefined,
       ),
   })
+  setupGlobalComponents(app)
   app.mount(host)
   mounted.push(() => {
     app.unmount()

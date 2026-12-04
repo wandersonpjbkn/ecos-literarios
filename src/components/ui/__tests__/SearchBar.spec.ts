@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { createApp, h } from 'vue'
 
+import { setupGlobalComponents } from '@/plugins/globalComponents'
+
 import SearchBar from '@/components/ui/SearchBar.vue'
 
 const mounted: Array<() => void> = []
@@ -10,6 +12,7 @@ const mountSearch = async (props: Record<string, unknown>) => {
   const host = document.createElement('div')
   document.body.append(host)
   const app = createApp({ render: () => h(SearchBar, { suggestions: [], total: 12, ...props }) })
+  setupGlobalComponents(app)
   app.mount(host)
   mounted.push(() => {
     app.unmount()

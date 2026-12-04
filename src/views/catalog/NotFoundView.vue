@@ -11,9 +11,6 @@
 <script lang="ts" setup>
 import { useLastCatalog, usePageMeta } from '@/composables'
 
-import AppButton from '@/components/ui/AppButton.vue'
-import EmptyState from '@/components/ui/EmptyState.vue'
-
 const lastCatalog = useLastCatalog()
 
 usePageMeta({ title: 'Página não encontrada', description: 'Este endereço não existe no Ecos Literários.' })

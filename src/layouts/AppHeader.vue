@@ -37,7 +37,6 @@ import { useAddTarget, useBreakpoints, useCanWrite, useCatalogSearch } from '@/c
 import BrandLogo from '@/layouts/BrandLogo.vue'
 import UserMenu from '@/layouts/UserMenu.vue'
 
-import AppButton from '@/components/ui/AppButton.vue'
 import SearchBar from '@/components/ui/SearchBar.vue'
 
 const route = useRoute()

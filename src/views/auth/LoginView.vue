@@ -51,7 +51,7 @@
 </template>
 
 <script lang="ts" setup>
-import { nextTick, ref, onBeforeUnmount, onMounted } from 'vue'
+import { nextTick, ref, onBeforeUnmount, onMounted, type GlobalComponents } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { useAuthStore } from '@/stores'
@@ -62,10 +62,7 @@ import { rememberEmail } from '@/composables/useLastEmail'
 import { usePageMeta } from '@/composables/usePageMeta'
 import { rememberReturn, takeReturn } from '@/composables/useReturnPath'
 
-import AppButton from '@/components/ui/AppButton.vue'
 import AppField from '@/components/ui/AppField.vue'
-import AppNotice from '@/components/ui/AppNotice.vue'
-import EmptyState from '@/components/ui/EmptyState.vue'
 import SupportLink from '@/components/ui/SupportLink.vue'
 
 const router = useRouter()
@@ -83,7 +80,7 @@ const email = ref('')
 const loading = ref(false)
 const errorMsg = ref('')
 const step = ref<'form' | 'sent'>('form')
-const sentMessage = ref<InstanceType<typeof EmptyState> | null>(null)
+const sentMessage = ref<InstanceType<GlobalComponents['EmptyState']> | null>(null)
 
 const resendCooldown = ref(0)
 

@@ -90,7 +90,6 @@ import { useAuthStore, usePreferencesStore } from '@/stores'
 
 import { useBreakpoints, useFilters } from '@/composables'
 
-import AppButton from '@/components/ui/AppButton.vue'
 import AppDrawer from '@/components/ui/AppDrawer.vue'
 import CheckRow from '@/components/ui/CheckRow.vue'
 import ComboSelect from '@/components/ui/ComboSelect.vue'

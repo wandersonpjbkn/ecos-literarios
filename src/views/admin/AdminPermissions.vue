@@ -102,11 +102,8 @@ import { useErrorReporter, useToast } from '@/composables'
 import { errorText } from '@/composables/apiError'
 import { getPermissions, savePermission } from '@/composables/useApi'
 
-import AppButton from '@/components/ui/AppButton.vue'
-import AppNotice from '@/components/ui/AppNotice.vue'
 import CheckRow from '@/components/ui/CheckRow.vue'
 import ConfirmModal from '@/components/ui/ConfirmModal.vue'
-import EmptyState from '@/components/ui/EmptyState.vue'
 import SectionHeader from '@/components/ui/SectionHeader.vue'
 
 const ROLES: Role[] = ['admin', 'editor', 'viewer']

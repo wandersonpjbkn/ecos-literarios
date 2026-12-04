@@ -11,9 +11,6 @@ import { computed, ref } from 'vue'
 
 import { useBookForm } from '@/composables/useBookForm'
 
-import AppButton from '@/components/ui/AppButton.vue'
-import BaseIcon from '@/components/ui/BaseIcon.vue'
-
 const props = withDefaults(
   defineProps<{
     bookId: string

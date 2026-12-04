@@ -17,8 +17,6 @@ import { useAuthStore } from '@/stores'
 
 import { helpLink } from '@/composables/useSupport'
 
-import AppButton from '@/components/ui/AppButton.vue'
-
 const props = withDefaults(
   defineProps<{
     email?: string | null

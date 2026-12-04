@@ -71,7 +71,6 @@ import { onClickOutside } from '@vueuse/core'
 import { nextTick, ref, useId } from 'vue'
 import type { RouteLocationRaw } from 'vue-router'
 
-import BaseIcon from '@/components/ui/BaseIcon.vue'
 import BasePill, { type PillTone } from '@/components/ui/BasePill.vue'
 
 export interface ActionMenuItem {

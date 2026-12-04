@@ -21,8 +21,6 @@ import { computed } from 'vue'
 
 import { RATING_MAX, ratingNumber, ratingWord, ratingWritten, starClip } from '@/data/rating'
 
-import BaseIcon from '@/components/ui/BaseIcon.vue'
-
 const props = defineProps<{
   value: number | null
   label: string

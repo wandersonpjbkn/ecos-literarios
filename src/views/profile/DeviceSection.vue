@@ -43,8 +43,6 @@ import { PREFERENCES_STORE_ID } from '@/stores'
 
 import { useApi, useAuth, useCatalogRefresh, useUtils } from '@/composables'
 
-import AppButton from '@/components/ui/AppButton.vue'
-import AppNotice from '@/components/ui/AppNotice.vue'
 import ConfirmModal from '@/components/ui/ConfirmModal.vue'
 import SectionHeader from '@/components/ui/SectionHeader.vue'
 

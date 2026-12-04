@@ -2,6 +2,8 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { createApp, h, nextTick } from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
+import { setupGlobalComponents } from '@/plugins/globalComponents'
+
 import ActionMenu from '@/components/ui/ActionMenu.vue'
 
 const ITEMS = [
@@ -21,6 +23,7 @@ const mountMenu = async (props: Record<string, unknown>) => {
   })
   const app = createApp({ render: () => h(ActionMenu, { items: ITEMS, ...props }, () => 'Lido') })
   app.use(router)
+  setupGlobalComponents(app)
   app.mount(host)
   mounted.push(() => {
     app.unmount()

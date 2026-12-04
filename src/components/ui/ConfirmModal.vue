@@ -46,9 +46,6 @@ import { nextTick, ref, useId, watch } from 'vue'
 
 import { useDialogFocus } from '@/composables/useDialogFocus'
 
-import AppButton from '@/components/ui/AppButton.vue'
-import AppNotice from '@/components/ui/AppNotice.vue'
-
 const props = withDefaults(
   defineProps<{
     modelValue: boolean

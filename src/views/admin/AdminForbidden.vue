@@ -17,9 +17,6 @@ import { useAuthStore } from '@/stores'
 
 import { accessRequestLink, useLastCatalog, usePageMeta } from '@/composables'
 
-import AppButton from '@/components/ui/AppButton.vue'
-import EmptyState from '@/components/ui/EmptyState.vue'
-
 const route = useRoute()
 
 const auth = useAuthStore()

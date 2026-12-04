@@ -9,8 +9,6 @@
 <script lang="ts" setup>
 import { onMounted, ref } from 'vue'
 
-import AppButton from '@/components/ui/AppButton.vue'
-
 const props = withDefaults(
   defineProps<{
     text: string

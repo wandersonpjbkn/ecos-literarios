@@ -43,10 +43,7 @@ import { useBooksStore, usePreferencesStore } from '@/stores'
 
 import { useApi, useLastCatalog } from '@/composables'
 
-import AppButton from '@/components/ui/AppButton.vue'
-import AppNotice from '@/components/ui/AppNotice.vue'
 import CheckRow from '@/components/ui/CheckRow.vue'
-import EmptyState from '@/components/ui/EmptyState.vue'
 import SectionHeader from '@/components/ui/SectionHeader.vue'
 
 const preferences = usePreferencesStore()

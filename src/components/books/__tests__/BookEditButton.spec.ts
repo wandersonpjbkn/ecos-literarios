@@ -4,6 +4,8 @@ import { createApp, h, nextTick } from 'vue'
 import { getBookForEdit } from '@/composables/useApi'
 import { useBookForm } from '@/composables/useBookForm'
 
+import { setupGlobalComponents } from '@/plugins/globalComponents'
+
 import BookEditButton from '@/components/books/BookEditButton.vue'
 
 vi.mock('@/composables/useApi', () => ({ getBookForEdit: vi.fn() }))
@@ -16,6 +18,7 @@ const mountButtons = async (list: Array<Record<string, unknown>>) => {
   const host = document.createElement('div')
   document.body.append(host)
   const app = createApp({ render: () => list.map((props) => h(BookEditButton, props)) })
+  setupGlobalComponents(app)
   app.mount(host)
   mounted.push(() => {
     app.unmount()

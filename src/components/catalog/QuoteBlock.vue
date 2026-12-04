@@ -39,7 +39,6 @@
 import { computed, ref, useId } from 'vue'
 
 import BookEditButton from '@/components/books/BookEditButton.vue'
-import AppButton from '@/components/ui/AppButton.vue'
 
 const COLLAPSE_CHARS = 240
 

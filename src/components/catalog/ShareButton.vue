@@ -14,9 +14,6 @@ import { ref } from 'vue'
 
 import { useBreakpoints, useToast } from '@/composables'
 
-import AppButton from '@/components/ui/AppButton.vue'
-import AppNotice from '@/components/ui/AppNotice.vue'
-
 const props = defineProps<{
   title: string
   path: string

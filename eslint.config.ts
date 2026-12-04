@@ -193,6 +193,21 @@ export default defineConfigWithVueTs(
   },
 
   {
+    name: 'app/global-components',
+    files: ['src/**/*.ts'],
+    ignores: ['src/plugins/globalComponents.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "CallExpression[callee.property.name='component'][arguments.length=2]",
+          message: 'Componente global entra na lista de src/plugins/globalComponents.ts, que registra e tipa.',
+        },
+      ],
+    },
+  },
+
+  {
     name: 'app/sonarjs-debt',
     files: [
       'src/composables/useAskGroup.ts',

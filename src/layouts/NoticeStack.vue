@@ -29,8 +29,6 @@ import { UPDATE_TEXT, useUpdateNotice } from '@/composables/useUpdateNotice'
 
 import UpdateNotification from '@/layouts/UpdateNotification.vue'
 
-import AppNotice from '@/components/ui/AppNotice.vue'
-
 type Item = { key: string; kind: 'toast' | 'wait' | 'update' | 'catalog'; text: string; since: number; id?: number }
 
 const MAX_VISIBLE = 3

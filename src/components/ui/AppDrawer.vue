@@ -63,8 +63,6 @@ import { useSheetDrag } from '@/composables/useSheetDrag'
 
 import { FRAME_HAS_RAIL } from '@/layouts/frame'
 
-import AppButton from '@/components/ui/AppButton.vue'
-
 defineOptions({ inheritAttrs: false })
 
 const props = defineProps<{

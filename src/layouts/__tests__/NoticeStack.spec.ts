@@ -5,6 +5,8 @@ import { SLOW_AFTER_MS, trackWait } from '@/composables/apiWait'
 import { useToast } from '@/composables/useToast'
 import { useUpdateNotice } from '@/composables/useUpdateNotice'
 
+import { setupGlobalComponents } from '@/plugins/globalComponents'
+
 import NoticeStack from '@/layouts/NoticeStack.vue'
 
 const catalog = vi.hoisted(() => ({
@@ -52,6 +54,7 @@ beforeEach(() => {
   host = document.createElement('div')
   document.body.append(host)
   const app = createApp(NoticeStack)
+  setupGlobalComponents(app)
   app.mount(host)
   unmount = () => app.unmount()
 })

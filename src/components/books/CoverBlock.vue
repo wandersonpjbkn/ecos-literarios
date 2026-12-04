@@ -22,8 +22,6 @@ import { computed, ref, watch } from 'vue'
 
 import { useCategoryColors } from '@/composables'
 
-import BaseIcon from '@/components/ui/BaseIcon.vue'
-
 const BADGED_FORMATS = ['Mangá', 'HQ']
 
 const props = defineProps<{
