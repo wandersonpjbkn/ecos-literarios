@@ -39,7 +39,7 @@
       />
 
       <div class="books-toolbar">
-        <div class="books-segments chip-strip" role="group" aria-label="Mostrar">
+        <ChipStrip class="books-segments" role="group" aria-label="Mostrar">
           <FilterChip
             v-for="option in SEGMENTS"
             :key="option.value"
@@ -48,7 +48,7 @@
             :selected="segment.value === option.value"
             :to="segmentLink(option.value)"
           />
-        </div>
+        </ChipStrip>
 
         <SearchBar
           v-model="searchQuery"
@@ -143,6 +143,7 @@ import { useSegments, type SegmentOption } from '@/composables/useSegments'
 import BookEditButton from '@/components/books/BookEditButton.vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppNotice from '@/components/ui/AppNotice.vue'
+import ChipStrip from '@/components/ui/ChipStrip.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import FilterChip from '@/components/ui/FilterChip.vue'
 import ListFooter from '@/components/ui/ListFooter.vue'

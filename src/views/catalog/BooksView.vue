@@ -31,7 +31,7 @@
               Filtrar
             </AppButton>
 
-            <div v-if="showApplied" class="catalog-bar__chips chip-strip">
+            <ChipStrip v-if="showApplied" class="catalog-bar__chips">
               <FilterChip
                 v-for="chip in appliedChips"
                 :key="`${chip.key}-${chip.value}`"
@@ -50,8 +50,8 @@
               <AppButton class="catalog-bar__clear" variant="ghost" size="md" @click="clearAll"
                 >Limpar os filtros</AppButton
               >
-            </div>
-            <div v-else-if="quickGenres.length" class="catalog-bar__chips chip-strip" role="group" aria-label="Gêneros">
+            </ChipStrip>
+            <ChipStrip v-else-if="quickGenres.length" class="catalog-bar__chips" role="group" aria-label="Gêneros">
               <FilterChip
                 v-for="genre in quickGenres"
                 :key="genre"
@@ -61,7 +61,7 @@
                 :selected="selected.categoria.includes(genre)"
                 :removable="selected.categoria.includes(genre)"
               />
-            </div>
+            </ChipStrip>
 
             <AppSelect v-model="sortOrder" class="catalog-bar__sort" label="Ordenar" :options="sortOptions" />
           </template>
@@ -134,6 +134,7 @@ import CatalogSkeleton from '@/components/catalog/CatalogSkeleton.vue'
 import FilterDrawer from '@/components/catalog/FilterDrawer.vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppSelect from '@/components/ui/AppSelect.vue'
+import ChipStrip from '@/components/ui/ChipStrip.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import FilterChip from '@/components/ui/FilterChip.vue'
 import LiveStatus from '@/components/ui/LiveStatus.vue'

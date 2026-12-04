@@ -2,7 +2,7 @@
   <div class="list-tabs">
     <div
       ref="bar"
-      class="list-tabs__bar"
+      class="list-tabs__bar edge-fade"
       :class="{ 'has-more-start': edges.start, 'has-more-end': edges.end }"
       role="tablist"
       :aria-label="label"
@@ -34,8 +34,9 @@
 </template>
 
 <script lang="ts" setup>
-import { useEventListener, useResizeObserver } from '@vueuse/core'
 import { nextTick, onMounted, ref, useId, watch } from 'vue'
+
+import { useScrollEdges } from '@/composables/useScrollEdges'
 
 export type ListTab = { key: string; label: string; count?: number }
 
@@ -53,29 +54,9 @@ const tabId = (key: string) => `${id}-tab-${key}`
 
 const bar = ref<HTMLElement | null>(null)
 const tabButtons = ref<HTMLElement[]>([])
-const edges = ref({ start: false, end: false })
+const { edges, reveal } = useScrollEdges(bar, () => tabButtons.value)
 
-const measureEdges = () => {
-  const el = bar.value
-  if (!el) return
-  edges.value = {
-    start: el.scrollLeft > 1,
-    end: el.scrollLeft + el.clientWidth < el.scrollWidth - 1,
-  }
-}
-
-useEventListener(bar, 'scroll', measureEdges, { passive: true })
-useResizeObserver(() => [bar.value, ...tabButtons.value], measureEdges)
-
-const revealActive = () => {
-  const tab = document.getElementById(tabId(props.active))
-  if (!bar.value || !tab) return
-  const edge = bar.value.getBoundingClientRect()
-  const box = tab.getBoundingClientRect()
-  if (box.left < edge.left) bar.value.scrollLeft -= edge.left - box.left
-  else if (box.right > edge.right) bar.value.scrollLeft += box.right - edge.right
-  measureEdges()
-}
+const revealActive = () => reveal(document.getElementById(tabId(props.active)))
 
 onMounted(revealActive)
 watch(() => props.active, revealActive, { flush: 'post' })
@@ -117,20 +98,6 @@ const onKeydown = (event: KeyboardEvent) => {
 
     &::-webkit-scrollbar {
       display: none;
-    }
-
-    --fade: var(--space-8);
-
-    &.has-more-end {
-      mask-image: linear-gradient(to right, #000 calc(100% - var(--fade)), transparent);
-    }
-
-    &.has-more-start {
-      mask-image: linear-gradient(to left, #000 calc(100% - var(--fade)), transparent);
-    }
-
-    &.has-more-start.has-more-end {
-      mask-image: linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
     }
   }
 }

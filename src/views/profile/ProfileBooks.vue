@@ -31,7 +31,7 @@
         </p>
 
         <div class="my-books__toolbar">
-          <div v-if="shelf === 'estante'" class="my-books__segments chip-strip" role="group" aria-label="Mostrar">
+          <ChipStrip v-if="shelf === 'estante'" class="my-books__segments" role="group" aria-label="Mostrar">
             <FilterChip
               v-for="option in SEGMENTS"
               :key="option.value"
@@ -40,7 +40,7 @@
               :selected="segment.value === option.value"
               :to="segmentLink(option.value)"
             />
-          </div>
+          </ChipStrip>
           <div class="my-books__controls">
             <AppSelect v-model="sortOrder" label="Ordenar" :options="shelfSortOptions" />
           </div>
@@ -132,6 +132,7 @@ import BookEditButton from '@/components/books/BookEditButton.vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppNotice from '@/components/ui/AppNotice.vue'
 import AppSelect from '@/components/ui/AppSelect.vue'
+import ChipStrip from '@/components/ui/ChipStrip.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import FilterChip from '@/components/ui/FilterChip.vue'
 import ListFooter from '@/components/ui/ListFooter.vue'
