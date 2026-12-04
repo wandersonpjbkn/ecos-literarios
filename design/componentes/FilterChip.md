@@ -12,6 +12,8 @@ Altura `touch-min`. Pílula (`radius-pill`) — é o que separa filtro de botão
 
 No máximo cinco ou seis chips visíveis, e o resto atrás do botão de filtrar. O catálogo chegou a ter um chip por pessoa, mais um por gênero e dois controles em cima da grade: dezenas de alvos antes do primeiro livro.
 
+As pílulas vão sempre em `ChipStrip`. No celular, a fileira rola de lado com degradê na borda que ainda tem pílula, igual às abas, e a pílula marcada abre à vista.
+
 Rótulo na afirmativa. "Sem mangá" é um estado do resultado; "Esconder mangá" num controle cuja marcação significa mostrar é a contradição que confundiu o painel inteiro.
 
 ## O que o consumidor fornece
