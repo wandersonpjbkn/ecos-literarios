@@ -65,6 +65,7 @@ GET    /books/:id/reading         → { quero_ler: N, lido: M }            (púb
 - Quem não entrou vê os botões; o clique leva ao login e o link mágico volta para o livro (só caminhos internos).
 - Sem internet ou com a plataforma fora, os botões desligam junto com "Adicionar" (escrita).
 - Apagar um livro apaga as marcações dele.
+- Cada troca de estado grava um `ReadingEvent` (`user_id`, `book_id`, `from`, `to`, `at`) pelo `PUT` e pelo `DELETE`; é a data das conquistas de leitura. Sai com o livro e com a pessoa.
 - A tela Meus livros mostrando essas listas fica para depois (tela sem fatia).
 
 ## 3. O que **não** precisa de migração
@@ -121,7 +122,7 @@ DELETE /users/:id                                                → { removed, 
 ```
 
 - **Suspender** vale na hora: toda requisição da conta recebe 403 com `code: "account_suspended"`, e o Supabase recusa entrar e renovar o token (`ban_duration`). Reativar desfaz os dois. A conta, os livros e a lista de leitura continuam.
-- **Remover** apaga a conta no Supabase e no `ecos-api`. Os livros ficam: os creditados à conta ganham o nome dela como marcador (`quem_nome`), e os de um nome vinculado voltam para esse nome. A lista de leitura e o histórico de vínculo continuam. A pessoa pode voltar pelo mesmo e-mail, como Visitante nova.
+- **Remover** apaga a conta no Supabase e no `ecos-api`. Os livros ficam: os creditados à conta ganham o nome dela como marcador (`quem_nome`), e os de um nome vinculado voltam para esse nome. Saem junto a lista de leitura, os favoritos, o histórico de leitura, as conquistas e os dias de acesso; o histórico de vínculo continua. A pessoa pode voltar pelo mesmo e-mail, como Visitante nova.
 - **Conta nova só com conta real no Supabase:** no primeiro acesso, a API confirma que a conta existe antes de criá-la. O token de uma conta removida ainda vale por até 1 hora e não pode trazê-la de volta.
 - **Token:** a API exige `aud = authenticated`, o `iss` do projeto e um e-mail.
 - **No front:** a conta suspensa sai da sessão com "Esta conta está suspensa." e vai para o catálogo se estiver numa página com login. O Supabase envia o link mágico mesmo para a conta suspensa e só o recusa quando ele é usado (`user_banned`): o callback mostra a mesma frase, sem oferecer outro link. Em Membros, "Gerenciar acesso" abre a linha com suspender ou reativar e remover, cada um com confirmação, e a conta suspensa leva a etiqueta âmbar "suspensa".
@@ -200,3 +201,28 @@ A página do livro mostra a atribuição quando o endereço da capa é do Google
 ## 14. Livro repetido
 
 `POST /books`, `PUT` e `PATCH /books/:id` e `PATCH /users/me/books/:id` recusam o livro que já está no catálogo (nas edições, só quando o título ou os autores mudam, comparando com os outros livros): mesmo título e mesmos autores, em qualquer ordem, com o título comparado pelo `titleKey` de `utils/global.ts` (sem diferença de maiúsculas, acentos, espaços e pontuação, e preservando letras de qualquer alfabeto; título sem letras nem números nunca é dado como repetido). O formato não conta. A resposta é `409` com `{ error: 'O livro "{título}" já está no catálogo.', book: { _id, titulo } }`, só esses dois campos do livro. No front, `toApiError` transforma essa resposta em `DuplicateBookError`, e a gaveta do livro mostra o aviso com "Ver o livro", que pede a confirmação de sair quando há algo preenchido e leva à página do livro que já existe. A trava protege também o "Tentar de novo" depois do limite de espera, quando o primeiro pedido pode ter criado o livro sem a resposta chegar.
+
+## 15. Conquistas
+
+Estudo e decisões: `rca/ecos/2026-11-27-ecos-literarios-conquistas` (fora do repo). Cada pessoa vê só as próprias conquistas.
+
+**Dados.**
+
+- `UserAchievement`: uma linha por pessoa e medalha (`user_id`, `key`, `unlocked_at`, `count`, `progress`, `seen_at`), única por `(user_id, key)`. A chave é `<conquista>_<cor>` (`copper`, `silver`, `gold`). Medalha ganha nunca sai.
+- `UserVisit`: um dia de acesso por pessoa (`day` em Brasília, `night`, `dawn`, `days_since_previous`), gravado pelo `authenticate`.
+- Definições em código (`src/constants/achievements.ts` da API): 90 conquistas, 112 medalhas; nome, família e descrição em português vêm da API.
+
+**Rotas.**
+
+```
+GET   /users/me/achievements        → { earned, locked, hidden }
+POST  /users/me/achievements/:key   ← { ref? }                → { earned }
+PATCH /users/me/achievements/seen   ← { keys: string[] }       → { seen: N }
+```
+
+- `GET` avalia e grava antes de responder. `earned`: `{ key, achievement, name, family, difficulty, description, unlocked_at, count, seen }`. `locked`: as visíveis ainda não ganhas, com `value` e `threshold`. `hidden`: só a quantidade de medalhas ocultas não ganhas; nome e critério delas não saem.
+- `POST` só para as 18 conquistas de tela (`:key` é a chave da conquista, sem a cor); outra chave dá 404. Onde encontrar, Mensageiro do clube e Sua vez de ecoar mandam o livro em `ref` (id de livro do catálogo; sem ele, 400; fora do catálogo, 404). Garimpo conta o dia pelo relógio do servidor. Toque no logo e Indeciso contam a sequência na tela e chamam a rota uma vez. A resposta traz as medalhas ganhas agora, inclusive as que a de tela liberou em seguida.
+- `PATCH /seen` marca como vistas só as chaves que a tela mostrou.
+- Limites por minuto: 120 pedidos de conta nas três rotas (`authRateLimit`); `POST` e `PATCH` também no de escrita, 30 (`writeRateLimit`).
+
+**No front.** Chamar o `GET` ao abrir o app e depois de salvar livro, marcar leitura, favoritar e vincular nome; o alerta mostra as de `earned` com `seen: false` e, depois de mostrar, manda as chaves ao `PATCH /seen`.
