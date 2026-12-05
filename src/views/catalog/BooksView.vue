@@ -134,11 +134,13 @@ import {
   usePageMeta,
 } from '@/composables'
 import {
+  openEco,
   openFromSearch,
   unlockListEnd,
   watchCatalogFilters,
   watchCatalogOrder,
   watchCatalogSearch,
+  watchEcoOfTheWeek,
 } from '@/composables/screenAchievements'
 
 import BooksGrid from '@/components/catalog/BooksGrid.vue'
@@ -278,7 +280,8 @@ const retry = () => useApi().fetchBooks()
 const reachEnd = () => unlockListEnd()
 
 const onOpenBook = (_book: Book, isEco: boolean) => {
-  if (!isEco) openFromSearch(searchTerm.value)
+  if (isEco) openEco()
+  else openFromSearch(searchTerm.value)
 }
 
 onMounted(() => useApi().fetchBooks())
@@ -297,6 +300,7 @@ watchCatalogSearch({
 })
 watchCatalogOrder(sortOrder)
 watchCatalogFilters(hasFilters)
+watchEcoOfTheWeek(eco)
 </script>
 
 <style lang="scss" scoped>

@@ -2,13 +2,14 @@ import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick, ref } from 'vue'
 
-import type { AuthUser } from '@/types'
+import type { AuthUser, Book } from '@/types'
 
 import { useAuthStore } from '@/stores'
 
 import { unlockScreenAchievement } from '@/composables/achievementSync'
 import {
   isFoundingDate,
+  openEco,
   openFromSearch,
   startFrameAchievements,
   streak,
@@ -16,6 +17,7 @@ import {
   watchCatalogFilters,
   watchCatalogOrder,
   watchCatalogSearch,
+  watchEcoOfTheWeek,
 } from '@/composables/screenAchievements'
 
 vi.mock('@/composables/achievementSync', () => ({ unlockScreenAchievement: vi.fn(() => Promise.resolve()) }))
@@ -280,5 +282,59 @@ describe('watchCatalogFilters', () => {
     await nextTick()
 
     expect(unlockScreenAchievement).toHaveBeenCalledWith('digger')
+  })
+})
+
+describe('openEco', () => {
+  it('unlocks Ouvido atento when the eco of the week opens', () => {
+    openEco(new Date(2026, 11, 8))
+
+    expect(unlockScreenAchievement).toHaveBeenCalledWith('echo_ear')
+    expect(unlockScreenAchievement).not.toHaveBeenCalledWith('monday_echo')
+  })
+
+  it('unlocks Eco de segunda when it opens on Monday, the first day of the eco week', () => {
+    openEco(new Date(2026, 11, 7, 0, 5))
+
+    expect(unlockScreenAchievement).toHaveBeenCalledWith('echo_ear')
+    expect(unlockScreenAchievement).toHaveBeenCalledWith('monday_echo')
+  })
+})
+
+describe('watchEcoOfTheWeek', () => {
+  const book = (id: string, owner?: string) => ({ id, quem_user_id: owner }) as Book
+
+  it('unlocks Sua vez de ecoar with the book when the eco is a book the person mentioned', async () => {
+    useAuthStore().user = person('ana')
+    const eco = ref<Book | null>(book('b1', 'bia'))
+    stop = watchEcoOfTheWeek(eco)
+    expect(unlockScreenAchievement).not.toHaveBeenCalled()
+
+    eco.value = book('b2', 'ana')
+    await nextTick()
+
+    expect(unlockScreenAchievement).toHaveBeenCalledWith('your_echo', 'b2')
+  })
+
+  it('checks right away, when the catalog opens with the eco', () => {
+    useAuthStore().user = person('ana')
+    stop = watchEcoOfTheWeek(ref<Book | null>(book('b3', 'ana')))
+
+    expect(unlockScreenAchievement).toHaveBeenCalledWith('your_echo', 'b3')
+  })
+
+  it('does not unlock without a person or a mention, and checks again when the person changes', async () => {
+    const eco = ref<Book | null>(book('b4'))
+    stop = watchEcoOfTheWeek(eco)
+    useAuthStore().user = person('ana')
+    await nextTick()
+    eco.value = book('b5', 'bia')
+    await nextTick()
+    expect(unlockScreenAchievement).not.toHaveBeenCalled()
+
+    useAuthStore().user = person('bia')
+    await nextTick()
+
+    expect(unlockScreenAchievement).toHaveBeenCalledWith('your_echo', 'b5')
   })
 })
