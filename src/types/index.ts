@@ -67,6 +67,34 @@ export interface ReadingCounts {
   lido: number
 }
 
+export type MedalDifficulty = 'copper' | 'silver' | 'gold'
+
+interface MedalDescription {
+  key: string
+  achievement: string
+  name: string
+  family: string
+  difficulty: MedalDifficulty
+  description: string
+}
+
+export interface EarnedMedal extends MedalDescription {
+  unlocked_at: string | null
+  count: number
+  seen: boolean
+}
+
+export interface LockedMedal extends MedalDescription {
+  value?: number
+  threshold?: number
+}
+
+export interface AchievementsView {
+  earned: EarnedMedal[]
+  locked: LockedMedal[]
+  hidden: number
+}
+
 export type FilterKey = 'midia' | 'categoria' | 'subgenres' | 'person' | 'authors' | 'size' | 'special'
 
 export type Options = Record<FilterKey, string[]>

@@ -88,6 +88,7 @@ import { useAuthStore, usePermissionsStore } from '@/stores'
 
 import { useAccessRequest, useApi, useErrorReporter, useToast } from '@/composables'
 import { reloadAccount } from '@/composables/accountSync'
+import { reloadAchievements } from '@/composables/achievementSync'
 import { errorText } from '@/composables/apiError'
 import { claimRegister, getMyClaimStatus, unclaimRegister } from '@/composables/useApi'
 
@@ -151,6 +152,7 @@ const submitClaim = async () => {
     )
     chosenName.value = ''
     await Promise.all([load(), reloadAccount()])
+    reloadAchievements()
     useApi().fetchBooks()
   } catch (err) {
     actionError.value = errorText(err, 'Não foi possível vincular o nome. Tente de novo.')

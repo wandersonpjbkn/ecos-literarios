@@ -1,0 +1,218 @@
+import { createPinia, setActivePinia } from 'pinia'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { nextTick } from 'vue'
+
+import type { AchievementsView, AuthUser, EarnedMedal } from '@/types'
+
+import { useAchievementsStore, useAuthStore } from '@/stores'
+
+import {
+  reloadAchievements,
+  seeAchievements,
+  startAchievementSync,
+  unlockScreenAchievement,
+} from '@/composables/achievementSync'
+import { getMyAchievements, markAchievementsSeen, unlockAchievement } from '@/composables/useApi'
+import { useErrorReporter } from '@/composables/useErrorReporter'
+
+vi.mock('@/composables/useApi', () => ({
+  getMyAchievements: vi.fn(),
+  unlockAchievement: vi.fn(),
+  markAchievementsSeen: vi.fn(),
+}))
+const captureException = vi.fn()
+vi.mock('@/composables/useErrorReporter', () => ({ useErrorReporter: () => ({ captureException }) }))
+
+const person = (id: string): AuthUser => ({ _id: id, email: `${id}@ecos.test`, name: id, role: 'viewer' })
+
+const medal = (key: string, seen = false): EarnedMedal => ({
+  key,
+  achievement: key.replace(/_(copper|silver|gold)$/, ''),
+  name: key,
+  family: 'Chegada e volta',
+  difficulty: 'copper',
+  description: key,
+  unlocked_at: '2026-12-05T12:00:00.000Z',
+  count: 1,
+  seen,
+})
+
+const view = (earned: EarnedMedal[] = [], hidden = 10): AchievementsView => ({ earned, locked: [], hidden })
+
+const deferred = () => {
+  let resolve: (value: AchievementsView) => void = () => undefined
+  const promise = new Promise<AchievementsView>((ok) => (resolve = ok))
+  return { promise, resolve }
+}
+
+const settle = async () => {
+  for (let step = 0; step < 5; step++) await Promise.resolve()
+  await nextTick()
+}
+
+let stop: () => void = () => undefined
+
+beforeEach(() => {
+  setActivePinia(createPinia())
+  vi.mocked(getMyAchievements).mockReset().mockResolvedValue(view())
+  vi.mocked(unlockAchievement).mockReset().mockResolvedValue({ earned: [] })
+  vi.mocked(markAchievementsSeen).mockReset().mockResolvedValue({ seen: 0 })
+  captureException.mockReset()
+})
+
+afterEach(() => {
+  stop()
+})
+
+describe('startAchievementSync', () => {
+  it('reads the achievements when someone signs in and forgets them on sign out', async () => {
+    const auth = useAuthStore()
+    const store = useAchievementsStore()
+    vi.mocked(getMyAchievements).mockResolvedValueOnce(view([medal('first_visit_copper')], 9))
+
+    auth.user = person('ana')
+    stop = startAchievementSync()
+    await settle()
+
+    expect(store.loadedFor).toBe('ana')
+    expect(store.earned.map(({ key }) => key)).toEqual(['first_visit_copper'])
+    expect(store.hidden).toBe(9)
+
+    auth.user = null
+    await settle()
+
+    expect(store.loadedFor).toBeNull()
+    expect(store.earned).toEqual([])
+  })
+
+  it('drops an answer that arrives after the person changed', async () => {
+    const auth = useAuthStore()
+    const store = useAchievementsStore()
+    const slow = deferred()
+    const next = deferred()
+    vi.mocked(getMyAchievements).mockReturnValueOnce(slow.promise).mockReturnValueOnce(next.promise)
+
+    auth.user = person('ana')
+    stop = startAchievementSync()
+    await settle()
+    auth.user = person('bia')
+    await settle()
+    slow.resolve(view([medal('first_visit_copper')]))
+    await settle()
+
+    expect(store.loadedFor).toBeNull()
+    expect(store.earned).toEqual([])
+
+    next.resolve(view([medal('regular_copper')]))
+    await settle()
+
+    expect(store.loadedFor).toBe('bia')
+    expect(store.earned.map(({ key }) => key)).toEqual(['regular_copper'])
+  })
+
+  it('reads once more after the current read when an action asks during it', async () => {
+    const auth = useAuthStore()
+    const store = useAchievementsStore()
+    const first = deferred()
+    vi.mocked(getMyAchievements)
+      .mockReturnValueOnce(first.promise)
+      .mockResolvedValueOnce(view([medal('first_echo_copper')]))
+
+    auth.user = person('ana')
+    stop = startAchievementSync()
+    await settle()
+    const reload = reloadAchievements()
+    reloadAchievements()
+
+    expect(getMyAchievements).toHaveBeenCalledTimes(1)
+    first.resolve(view())
+    await reload
+
+    expect(getMyAchievements).toHaveBeenCalledTimes(2)
+    expect(store.earned.map(({ key }) => key)).toEqual(['first_echo_copper'])
+  })
+
+  it('marks the read as failed and reports it, without throwing to the action', async () => {
+    const auth = useAuthStore()
+    const store = useAchievementsStore()
+    vi.mocked(getMyAchievements).mockRejectedValue(new Error('down'))
+
+    auth.user = person('ana')
+    stop = startAchievementSync()
+    await settle()
+    await expect(reloadAchievements()).resolves.toBeUndefined()
+
+    expect(store.failed).toBe(true)
+    expect(captureException).toHaveBeenCalledWith(expect.any(Error), { context: 'achievementSync.load' })
+  })
+
+  it('does nothing when no sync is running', async () => {
+    await expect(reloadAchievements()).resolves.toBeUndefined()
+    expect(getMyAchievements).not.toHaveBeenCalled()
+  })
+})
+
+describe('unlockScreenAchievement', () => {
+  it('reads the achievements again only when the screen use earned a medal', async () => {
+    const auth = useAuthStore()
+    auth.user = person('ana')
+    stop = startAchievementSync()
+    await settle()
+
+    await unlockScreenAchievement('where_to_find', 'book-1')
+    expect(unlockAchievement).toHaveBeenLastCalledWith('where_to_find', 'book-1')
+    expect(getMyAchievements).toHaveBeenCalledTimes(1)
+
+    vi.mocked(unlockAchievement).mockResolvedValueOnce({ earned: [medal('lost_page_silver')] })
+    await unlockScreenAchievement('lost_page')
+    expect(getMyAchievements).toHaveBeenCalledTimes(2)
+  })
+
+  it('stays quiet for someone signed out and reports a failure without throwing', async () => {
+    await unlockScreenAchievement('lost_page')
+    expect(unlockAchievement).not.toHaveBeenCalled()
+
+    useAuthStore().user = person('ana')
+    vi.mocked(unlockAchievement).mockRejectedValueOnce(new Error('down'))
+    await expect(unlockScreenAchievement('lost_page')).resolves.toBeUndefined()
+    expect(captureException).toHaveBeenCalledWith(expect.any(Error), { context: 'achievementSync.unlock' })
+  })
+})
+
+describe('seeAchievements', () => {
+  it('marks as seen the keys shown, on the server and here', async () => {
+    const auth = useAuthStore()
+    const store = useAchievementsStore()
+    vi.mocked(getMyAchievements).mockResolvedValueOnce(view([medal('regular_copper'), medal('night_owl_copper')]))
+    auth.user = person('ana')
+    stop = startAchievementSync()
+    await settle()
+
+    await seeAchievements(['regular_copper'])
+
+    expect(markAchievementsSeen).toHaveBeenCalledWith(['regular_copper'])
+    expect(store.earned.map(({ key, seen }) => [key, seen])).toEqual([
+      ['regular_copper', true],
+      ['night_owl_copper', false],
+    ])
+  })
+
+  it('skips the call with nothing to mark and keeps them unseen when it fails', async () => {
+    const auth = useAuthStore()
+    const store = useAchievementsStore()
+    vi.mocked(getMyAchievements).mockResolvedValueOnce(view([medal('regular_copper')]))
+    auth.user = person('ana')
+    stop = startAchievementSync()
+    await settle()
+
+    await seeAchievements([])
+    expect(markAchievementsSeen).not.toHaveBeenCalled()
+
+    vi.mocked(markAchievementsSeen).mockRejectedValueOnce(new Error('down'))
+    await expect(seeAchievements(['regular_copper'])).resolves.toBeUndefined()
+    expect(store.earned[0]?.seen).toBe(false)
+    expect(useErrorReporter().captureException).toHaveBeenCalledWith(expect.any(Error), {
+      context: 'achievementSync.seen',
+    })
+  })
+})

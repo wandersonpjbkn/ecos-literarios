@@ -4,6 +4,7 @@ import { API_BASE } from '@/data/config'
 import { personName } from '@/data/person'
 import type {
   AccountStatus,
+  AchievementsView,
   Action,
   AdminClaimHistoryEntry,
   ApiUser,
@@ -14,6 +15,7 @@ import type {
   BookForEdit,
   BookPayload,
   ClubReading,
+  EarnedMedal,
   SupportEntity,
   Book,
   ApiBook,
@@ -285,6 +287,28 @@ export const removeFavorite = (bookId: string) =>
     `/users/me/favorites/${bookId}`,
     { method: 'DELETE' },
     'Não foi possível tirar dos favoritos. Tente de novo.',
+  )
+
+// ── Achievements ──
+export const getMyAchievements = () =>
+  authedRequest<AchievementsView>(
+    '/users/me/achievements',
+    { method: 'GET' },
+    'Não foi possível abrir suas conquistas. Tente de novo.',
+  )
+
+export const unlockAchievement = (key: string, bookId?: string) =>
+  authedRequest<{ earned: EarnedMedal[] }>(
+    `/users/me/achievements/${key}`,
+    { method: 'POST', body: JSON.stringify(bookId ? { ref: bookId } : {}) },
+    'Não foi possível salvar. Tente de novo.',
+  )
+
+export const markAchievementsSeen = (keys: string[]) =>
+  authedRequest<{ seen: number }>(
+    '/users/me/achievements/seen',
+    { method: 'PATCH', body: JSON.stringify({ keys }) },
+    'Não foi possível salvar. Tente de novo.',
   )
 
 // ── Account ──

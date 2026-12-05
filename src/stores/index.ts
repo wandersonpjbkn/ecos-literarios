@@ -1,3 +1,4 @@
+import { useAchievementsStore } from '@/stores/modules/achievements'
 import { useAuthStore } from '@/stores/modules/auth'
 import { useBooksStore } from '@/stores/modules/books'
 import { useFavoritesStore } from '@/stores/modules/favorites'
@@ -13,4 +14,5 @@ export {
   useReadingStore,
   usePermissionsStore,
   useFavoritesStore,
+  useAchievementsStore,
 }

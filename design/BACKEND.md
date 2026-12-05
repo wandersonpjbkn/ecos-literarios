@@ -220,9 +220,9 @@ POST  /users/me/achievements/:key   ← { ref? }                → { earned }
 PATCH /users/me/achievements/seen   ← { keys: string[] }       → { seen: N }
 ```
 
-- `GET` avalia e grava antes de responder. `earned`: `{ key, achievement, name, family, difficulty, description, unlocked_at, count, seen }`. `locked`: as visíveis ainda não ganhas, com `value` e `threshold`. `hidden`: só a quantidade de medalhas ocultas não ganhas; nome e critério delas não saem.
+- `GET` avalia e grava antes de responder. `earned`: `{ key, achievement, name, family, difficulty, description, unlocked_at, count, seen }`. `locked`: as visíveis ainda não ganhas, com `value` e `threshold`, menos De volta e Colecionador, que saem sem progresso. A família Legado (Jurássico, Pioneira e Primeira do clube) só aparece em `earned`, nunca em `locked` nem em `hidden`. `hidden`: só a quantidade de medalhas ocultas não ganhas; nome e critério delas não saem.
 - `POST` só para as 18 conquistas de tela (`:key` é a chave da conquista, sem a cor); outra chave dá 404. Onde encontrar, Mensageiro do clube e Sua vez de ecoar mandam o livro em `ref` (id de livro do catálogo; sem ele, 400; fora do catálogo, 404). Garimpo conta o dia pelo relógio do servidor. Toque no logo e Indeciso contam a sequência na tela e chamam a rota uma vez. A resposta traz as medalhas ganhas agora, inclusive as que a de tela liberou em seguida.
 - `PATCH /seen` marca como vistas só as chaves que a tela mostrou.
 - Limites por minuto: 120 pedidos de conta nas três rotas (`authRateLimit`); `POST` e `PATCH` também no de escrita, 30 (`writeRateLimit`).
 
-**No front.** Chamar o `GET` ao abrir o app e depois de salvar livro, marcar leitura, favoritar e vincular nome; o alerta mostra as de `earned` com `seen: false` e, depois de mostrar, manda as chaves ao `PATCH /seen`.
+**No front** (`src/composables/achievementSync.ts`). Chamar o `GET` ao abrir o app e depois de salvar livro, marcar leitura, favoritar e vincular nome; o alerta mostra as de `earned` com `seen: false` e, depois de mostrar, manda as chaves ao `PATCH /seen`.

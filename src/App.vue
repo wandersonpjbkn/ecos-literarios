@@ -32,6 +32,7 @@ import { useAuthStore, usePermissionsStore } from '@/stores'
 
 import { useApi, useAuth, useBookForm, useToast } from '@/composables'
 import { startAccountSync } from '@/composables/accountSync'
+import { startAchievementSync } from '@/composables/achievementSync'
 import { startCatalogSync } from '@/composables/catalogSync'
 import { startFormatsSync } from '@/composables/formatsSync'
 import { startServerKeepAlive } from '@/composables/serverKeepAlive'
@@ -103,8 +104,10 @@ onMounted(async () => {
   await restoreSession()
   const formats = startFormatsSync()
   const stopAccountSync = startAccountSync(formats)
+  const stopAchievementSync = startAchievementSync()
   stopAccount = () => {
     stopAccountSync()
+    stopAchievementSync()
     formats.stop()
   }
 })
