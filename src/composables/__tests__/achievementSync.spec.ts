@@ -2,7 +2,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 
-import type { AchievementsView, AuthUser, EarnedMedal } from '@/types'
+import type { AchievementsView, AuthUser, EarnedMedal, LockedMedal } from '@/types'
 
 import { useAchievementsStore, useAuthStore } from '@/stores'
 
@@ -186,6 +186,116 @@ describe('unlockScreenAchievement', () => {
     vi.mocked(unlockAchievement).mockRejectedValueOnce(new Error('down'))
     await expect(unlockScreenAchievement('lost_page')).resolves.toBeUndefined()
     expect(captureException).toHaveBeenCalledWith(expect.any(Error), { context: 'achievementSync.unlock' })
+  })
+})
+
+describe('unlockScreenAchievement guard', () => {
+  const locked = (key: string): LockedMedal => ({ ...medal(key), threshold: 10, value: 1 })
+
+  const signIn = async (id: string, earned: EarnedMedal[] = [], stillLocked: LockedMedal[] = []) => {
+    vi.mocked(getMyAchievements).mockResolvedValue({ earned, locked: stillLocked, hidden: 0 })
+    useAuthStore().user = person(id)
+    stop = startAchievementSync()
+    await settle()
+  }
+
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.restoreAllMocks()
+  })
+
+  it('skips a use without a book once every medal of its achievement is earned', async () => {
+    await signIn('ana', [medal('lost_page_copper')])
+
+    await unlockScreenAchievement('lost_page')
+
+    expect(unlockAchievement).not.toHaveBeenCalled()
+  })
+
+  it('still sends a use without a book while a medal of it is locked', async () => {
+    await signIn('ana', [medal('patience_copper')], [locked('patience_silver')])
+
+    await unlockScreenAchievement('patience')
+
+    expect(unlockAchievement).toHaveBeenCalledWith('patience', undefined)
+  })
+
+  it('sends a use with a book even when the achievement is earned, since it may repeat', async () => {
+    await signIn('ana', [medal('your_echo_copper')])
+
+    await unlockScreenAchievement('your_echo', 'book-9')
+
+    expect(unlockAchievement).toHaveBeenCalledWith('your_echo', 'book-9')
+  })
+
+  it('sends each book once in the session', async () => {
+    await signIn('ana')
+
+    await unlockScreenAchievement('where_to_find', 'book-1')
+    await unlockScreenAchievement('where_to_find', 'book-1')
+    await unlockScreenAchievement('where_to_find', 'book-2')
+
+    expect(vi.mocked(unlockAchievement).mock.calls).toEqual([
+      ['where_to_find', 'book-1'],
+      ['where_to_find', 'book-2'],
+    ])
+  })
+
+  it('sends a use without a book once a day', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(2026, 11, 7, 10))
+    await signIn('ana')
+
+    await unlockScreenAchievement('digger')
+    await unlockScreenAchievement('digger')
+    vi.setSystemTime(new Date(2026, 11, 8, 10))
+    await unlockScreenAchievement('digger')
+
+    expect(unlockAchievement).toHaveBeenCalledTimes(2)
+  })
+
+  it('tries again on a later use when the call failed', async () => {
+    await signIn('ana')
+    vi.mocked(unlockAchievement).mockRejectedValueOnce(new Error('down'))
+
+    await unlockScreenAchievement('lost_page')
+    await unlockScreenAchievement('lost_page')
+
+    expect(unlockAchievement).toHaveBeenCalledTimes(2)
+  })
+
+  it('holds a use made offline and sends it once the internet is back', async () => {
+    await signIn('ana')
+    const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+
+    await unlockScreenAchievement('offline')
+    await unlockScreenAchievement('offline')
+    expect(unlockAchievement).not.toHaveBeenCalled()
+
+    online.mockReturnValue(true)
+    window.dispatchEvent(new Event('online'))
+    await settle()
+
+    expect(vi.mocked(unlockAchievement).mock.calls).toEqual([['offline', undefined]])
+  })
+
+  it('forgets what was sent and held when the person changes', async () => {
+    await signIn('ana')
+    await unlockScreenAchievement('lost_page')
+    const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+    await unlockScreenAchievement('offline')
+
+    useAuthStore().user = person('bia')
+    await settle()
+    online.mockReturnValue(true)
+    window.dispatchEvent(new Event('online'))
+    await unlockScreenAchievement('lost_page')
+    await settle()
+
+    expect(vi.mocked(unlockAchievement).mock.calls).toEqual([
+      ['lost_page', undefined],
+      ['lost_page', undefined],
+    ])
   })
 })
 

@@ -15,21 +15,57 @@ import {
 import { useErrorReporter } from '@/composables/useErrorReporter'
 
 let reloadNow: (() => Promise<void>) | null = null
+let sent = new Set<string>()
+let held = new Map<string, { key: string; bookId?: string }>()
 
 const report = (err: unknown, context: string) => {
   if (navigator.onLine) useErrorReporter().captureException(err, { context })
 }
 
+const today = () => {
+  const now = new Date()
+  return `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`
+}
+
+const isDone = (userId: string, key: string) => {
+  const store = useAchievementsStore()
+  if (store.loadedFor !== userId) return false
+  return (
+    store.earned.some((medal) => medal.achievement === key) && !store.locked.some((medal) => medal.achievement === key)
+  )
+}
+
+const forgetScreenUses = () => {
+  sent = new Set()
+  held = new Map()
+}
+
 export const reloadAchievements = () => reloadNow?.() ?? Promise.resolve()
 
 export const unlockScreenAchievement = async (key: string, bookId?: string): Promise<void> => {
-  if (!useAuthStore().user) return
+  const userId = useAuthStore().user?._id
+  if (!userId) return
+  if (!bookId && isDone(userId, key)) return
+  const use = `${key}:${bookId ?? today()}`
+  if (sent.has(use)) return
+  if (!navigator.onLine) {
+    held.set(use, { key, bookId })
+    return
+  }
+  sent.add(use)
   try {
     const { earned } = await unlockAchievement(key, bookId)
     if (earned.length > 0) await reloadAchievements()
   } catch (err) {
+    sent.delete(use)
     report(err, 'achievementSync.unlock')
   }
+}
+
+const sendHeld = () => {
+  const uses = [...held.values()]
+  held = new Map()
+  uses.forEach(({ key, bookId }) => void unlockScreenAchievement(key, bookId))
 }
 
 export const seeAchievements = async (keys: string[]): Promise<void> => {
@@ -106,15 +142,19 @@ export function startAchievementSync(): () => void {
       store.clear()
       notices.clear()
       announcedHere = new Set()
+      forgetScreenUses()
       if (userId) load()
     },
     { immediate: true },
   )
 
   reloadNow = load
+  window.addEventListener('online', sendHeld)
 
   return () => {
     reloadNow = null
+    window.removeEventListener('online', sendHeld)
+    forgetScreenUses()
     stopUser()
   }
 }
