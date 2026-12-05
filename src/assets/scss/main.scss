@@ -43,7 +43,8 @@ h4 {
 }
 
 /* ── Utilities ───────────────────────────────── */
-:is(h1, h2)[tabindex='-1']:focus {
+:is(h1, h2)[tabindex='-1']:focus,
+[data-focus-hold]:focus {
   outline: none;
 }
 
