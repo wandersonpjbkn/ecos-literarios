@@ -6,6 +6,7 @@
         class="app-sidebar__logo"
         :aria-current="undefined"
         aria-label="Ecos Literários, catálogo"
+        @click="tapLogo"
       >
         <img src="/icons/icon-192x192.png" alt="" width="38" height="38" />
       </RouterLink>
@@ -50,6 +51,7 @@ import { useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores'
 
 import { useAddTarget, useCanWrite, useLastList } from '@/composables'
+import { tapLogo } from '@/composables/screenAchievements'
 
 import UserMenu from '@/layouts/UserMenu.vue'
 

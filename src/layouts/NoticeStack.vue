@@ -37,6 +37,7 @@ import { useBooksStore } from '@/stores'
 import { useApi, useApiWait, useCatalogNotice, useToast } from '@/composables'
 import { useAchievementNotices } from '@/composables/achievementNotices'
 import { playAchievementSound } from '@/composables/achievementSound'
+import { unlockScreenAchievement } from '@/composables/achievementSync'
 import { UPDATE_TEXT, useUpdateNotice } from '@/composables/useUpdateNotice'
 
 import UpdateNotification from '@/layouts/UpdateNotification.vue'
@@ -120,7 +121,9 @@ const publishHeight = () => {
 watch(
   isSlow,
   (slow) => {
-    if (slow) slowSince.value = Date.now()
+    if (!slow) return
+    slowSince.value = Date.now()
+    void unlockScreenAchievement('patience')
   },
   { immediate: true },
 )

@@ -8,6 +8,7 @@ import type { EarnedMedal } from '@/types'
 
 import { useAchievementNotices } from '@/composables/achievementNotices'
 import { playAchievementSound } from '@/composables/achievementSound'
+import { unlockScreenAchievement } from '@/composables/achievementSync'
 import { SLOW_AFTER_MS, trackWait } from '@/composables/apiWait'
 import { useToast } from '@/composables/useToast'
 import { useUpdateNotice } from '@/composables/useUpdateNotice'
@@ -20,6 +21,7 @@ const catalog = vi.hoisted(() => ({
 }))
 vi.mock('@/stores', () => ({ useBooksStore: () => catalog.books }))
 vi.mock('@/composables/achievementSound', () => ({ playAchievementSound: vi.fn() }))
+vi.mock('@/composables/achievementSync', () => ({ unlockScreenAchievement: vi.fn(() => Promise.resolve()) }))
 
 const won = (achievement: string, difficulty: EarnedMedal['difficulty'], name: string): EarnedMedal => ({
   key: `${achievement}_${difficulty}`,
@@ -79,6 +81,7 @@ beforeEach(() => {
   host = document.createElement('div')
   document.body.append(host)
   vi.mocked(playAchievementSound).mockClear()
+  vi.mocked(unlockScreenAchievement).mockClear()
   const app = createApp(NoticeStack)
   app.use(
     createRouter({
@@ -111,6 +114,16 @@ describe('NoticeStack', () => {
     finish = trackWait()
     await vi.advanceTimersByTimeAsync(SLOW_AFTER_MS)
     expect(await items()).toEqual([WAIT_TEXT, 'Nome salvo.'])
+  })
+
+  it('unlocks Paciência when the wait notice shows, and not before', async () => {
+    finish = trackWait()
+    await vi.advanceTimersByTimeAsync(SLOW_AFTER_MS - 1)
+    expect(unlockScreenAchievement).not.toHaveBeenCalled()
+
+    await vi.advanceTimersByTimeAsync(1)
+
+    expect(unlockScreenAchievement).toHaveBeenCalledWith('patience')
   })
 
   it('keeps both toasts when the texts differ and one when they repeat', async () => {

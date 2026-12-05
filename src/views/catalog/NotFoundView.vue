@@ -10,8 +10,11 @@
 
 <script lang="ts" setup>
 import { useLastCatalog, usePageMeta } from '@/composables'
+import { unlockScreenAchievement } from '@/composables/achievementSync'
 
 const lastCatalog = useLastCatalog()
 
 usePageMeta({ title: 'Página não encontrada', description: 'Este endereço não existe no Ecos Literários.' })
+
+void unlockScreenAchievement('lost_page')
 </script>
