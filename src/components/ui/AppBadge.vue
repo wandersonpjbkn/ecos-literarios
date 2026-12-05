@@ -3,7 +3,7 @@
 </template>
 
 <script lang="ts" setup>
-withDefaults(defineProps<{ tone?: 'tag' | 'alert' }>(), { tone: 'tag' })
+withDefaults(defineProps<{ tone?: 'tag' | 'alert' | 'new' }>(), { tone: 'tag' })
 </script>
 
 <style lang="scss" scoped>
@@ -25,6 +25,11 @@ withDefaults(defineProps<{ tone?: 'tag' | 'alert' }>(), { tone: 'tag' })
   &--alert {
     background: var(--badge-alert-background-color);
     color: var(--badge-alert-text-color);
+  }
+
+  &--new {
+    background: var(--color-action-background-subtle);
+    color: var(--color-action-default-hover);
   }
 }
 </style>

@@ -25,6 +25,7 @@
         @click="sectionsOpen = true"
       >
         <span class="visually-hidden">{{ navLabel }}: </span>{{ currentLabel }}
+        <CountBadge v-if="newCount" :count="newCount" />
         <BaseIcon
           name="chevron"
           class="panel-sections-bar__chevron"
@@ -68,6 +69,7 @@ import BrandLogo from '@/layouts/BrandLogo.vue'
 import { FRAME_HAS_RAIL } from '@/layouts/frame'
 
 import AppDrawer from '@/components/ui/AppDrawer.vue'
+import CountBadge from '@/components/ui/CountBadge.vue'
 
 const props = defineProps<{
   title: string
@@ -89,6 +91,10 @@ const sheet = ref<InstanceType<typeof AppDrawer> | null>(null)
 
 const currentLabel = computed(
   () => props.groups.flatMap((group) => group.links).find((link) => link.name === route.name)?.label ?? props.title,
+)
+
+const newCount = computed(() =>
+  props.groups.flatMap((group) => group.links).reduce((total, link) => total + (link.badge ?? 0), 0),
 )
 
 const leaveSheet = (event: MouseEvent) => {

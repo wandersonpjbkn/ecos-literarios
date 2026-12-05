@@ -145,6 +145,14 @@ $config: (
     --brand-mark: 40px;
     --brand-mark-sm: 32px;
     --spinner: 2.25rem;
+    --medal-sm: 28px;
+    --medal-md: 40px;
+    --medal-lg: 48px;
+    --medal-empty: var(--color-background-subtle);
+    --medal-empty-line: var(--color-border-strong);
+    --medal-empty-ring: 2px;
+    --progress-w: 96px;
+    --progress-h: 6px;
     --feature-icon: 48px;
 
     --row-min: 56px;
@@ -232,5 +240,6 @@ $config: (
     --motion-spin: 0.7s;
     --opacity-pending: 0.6;
     --motion-view: 180ms;
+    --motion-highlight: 1.2s;
     --motion-view-shift: var(--space-6);
 }
