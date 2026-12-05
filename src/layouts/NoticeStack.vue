@@ -214,6 +214,9 @@ onBeforeUnmount(() => {
 .notice-stack-enter-from,
 .notice-stack-leave-to {
   opacity: 0;
-  transform: translateY(var(--space-2));
+
+  @media (prefers-reduced-motion: no-preference) {
+    transform: translateY(var(--space-2));
+  }
 }
 </style>
