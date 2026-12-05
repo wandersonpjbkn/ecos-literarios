@@ -16,7 +16,9 @@
         <p class="device__what">Baixa o catálogo de novo. Você continua na conta.</p>
       </li>
       <li class="device__row panel-row">
-        <AppButton variant="danger" size="md" @click="confirmOpen = true">Limpar os dados deste aparelho</AppButton>
+        <AppButton variant="danger" size="md" class="device__clear" @click="confirmOpen = true">
+          Limpar os dados deste aparelho
+        </AppButton>
         <p class="device__what">Sai da conta e baixa o catálogo de novo. Sua escolha de formatos fica.</p>
       </li>
     </ul>
@@ -84,6 +86,12 @@ const clearDevice = async () => {
     align-items: center;
     gap: var(--space-2) var(--space-4);
     padding-block: var(--space-3);
+  }
+
+  &__clear {
+    max-width: 100%;
+    flex-shrink: 1;
+    white-space: normal;
   }
 
   &__what {
