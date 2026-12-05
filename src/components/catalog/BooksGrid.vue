@@ -7,6 +7,7 @@
         :key="item.key"
         :book="item.book"
         :data-list-item="item.eco ? undefined : ''"
+        @click="emit('open', item.book, item.eco)"
       />
     </TransitionGroup>
 
@@ -36,6 +37,8 @@ import ListFooter from '@/components/ui/ListFooter.vue'
 const ECO_SLOT = 2
 
 const books = defineModel<Book[]>({ required: true })
+
+const emit = defineEmits<{ open: [book: Book, eco: boolean] }>()
 
 const props = withDefaults(
   defineProps<{

@@ -1,13 +1,20 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { nextTick } from 'vue'
+import { nextTick, ref } from 'vue'
 
 import type { AuthUser } from '@/types'
 
 import { useAuthStore } from '@/stores'
 
 import { unlockScreenAchievement } from '@/composables/achievementSync'
-import { startFrameAchievements, streak, tapLogo } from '@/composables/screenAchievements'
+import {
+  isFoundingDate,
+  openFromSearch,
+  startFrameAchievements,
+  streak,
+  tapLogo,
+  watchCatalogSearch,
+} from '@/composables/screenAchievements'
 
 vi.mock('@/composables/achievementSync', () => ({ unlockScreenAchievement: vi.fn(() => Promise.resolve()) }))
 
@@ -138,5 +145,75 @@ describe('startFrameAchievements', () => {
     setOnline(false)
 
     expect(unlockScreenAchievement).not.toHaveBeenCalled()
+  })
+})
+
+describe('isFoundingDate', () => {
+  it('knows the club birthday written as 15/05 or 15 de maio', () => {
+    expect(['15/05', ' 15/05 ', '15 de maio', '15 De  Maio'].map(isFoundingDate)).toEqual([true, true, true, true])
+  })
+
+  it('does not take other dates nor a longer search', () => {
+    expect(['15/06', '5/05', '15/05/2020', 'livro de 15 de maio', '15 maio'].map(isFoundingDate)).toEqual([
+      false,
+      false,
+      false,
+      false,
+      false,
+    ])
+  })
+})
+
+describe('watchCatalogSearch', () => {
+  const mountSearch = (ready = true) => {
+    const term = ref('')
+    const results = ref(3)
+    const loaded = ref(ready)
+    stop = watchCatalogSearch({ term, results, ready: loaded })
+    return { term, results, loaded }
+  }
+
+  it('unlocks Busca no vazio when a search finds nothing', async () => {
+    const { term, results } = mountSearch()
+
+    term.value = 'zzz'
+    results.value = 0
+    await nextTick()
+
+    expect(unlockScreenAchievement).toHaveBeenCalledWith('empty_search')
+  })
+
+  it('does not take an empty catalog or a page without a search as an empty search', async () => {
+    const { term, results, loaded } = mountSearch(false)
+    term.value = 'zzz'
+    results.value = 0
+    await nextTick()
+    expect(unlockScreenAchievement).not.toHaveBeenCalled()
+
+    loaded.value = true
+    term.value = ''
+    await nextTick()
+    expect(unlockScreenAchievement).not.toHaveBeenCalled()
+  })
+
+  it('unlocks Data de fundação for the club birthday, with or without results', async () => {
+    const { term } = mountSearch()
+
+    term.value = '15 de maio'
+    await nextTick()
+
+    expect(unlockScreenAchievement).toHaveBeenCalledWith('founding_date')
+    expect(unlockScreenAchievement).not.toHaveBeenCalledWith('empty_search')
+  })
+})
+
+describe('openFromSearch', () => {
+  it('unlocks Achado when a book opens from a search, and not without one', () => {
+    openFromSearch('')
+    expect(unlockScreenAchievement).not.toHaveBeenCalled()
+
+    openFromSearch('circe')
+
+    expect(unlockScreenAchievement).toHaveBeenCalledWith('found')
   })
 })
