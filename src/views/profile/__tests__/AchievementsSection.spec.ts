@@ -26,6 +26,7 @@ const won = (key: string, family: string, seen: boolean, count = 1): EarnedMedal
   unlocked_at: '2026-12-05T12:00:00.000Z',
   count,
   seen,
+  announced: true,
 })
 
 const VIEW: AchievementsView = {

@@ -1,6 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { getMyAchievements, markAchievementsSeen, unlockAchievement } from '@/composables/useApi'
+import {
+  getMyAchievements,
+  markAchievementsAnnounced,
+  markAchievementsSeen,
+  unlockAchievement,
+} from '@/composables/useApi'
 
 vi.mock('@/data/config', () => ({ API_BASE: 'https://api.test' }))
 vi.mock('@/composables/supabase', () => ({
@@ -51,6 +56,15 @@ describe('achievement calls', () => {
       url: 'https://api.test/users/me/achievements/seen',
       method: 'PATCH',
       body: { keys: ['regular_copper', 'night_owl_copper'] },
+    })
+  })
+
+  it('marks the medals of a notice as announced', async () => {
+    await markAchievementsAnnounced(['regular_copper'])
+    expect(lastCall()).toEqual({
+      url: 'https://api.test/users/me/achievements/announced',
+      method: 'PATCH',
+      body: { keys: ['regular_copper'] },
     })
   })
 })

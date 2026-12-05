@@ -311,6 +311,13 @@ export const markAchievementsSeen = (keys: string[]) =>
     'Não foi possível salvar. Tente de novo.',
   )
 
+export const markAchievementsAnnounced = (keys: string[]) =>
+  authedRequest<{ announced: number }>(
+    '/users/me/achievements/announced',
+    { method: 'PATCH', body: JSON.stringify({ keys }) },
+    'Não foi possível salvar. Tente de novo.',
+  )
+
 // ── Account ──
 export const getMe = () =>
   authedRequest<{

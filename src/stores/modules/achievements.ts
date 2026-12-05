@@ -23,6 +23,11 @@ export const useAchievementsStore = defineStore('achievements', () => {
     earned.value = earned.value.map((medal) => (shown.has(medal.key) ? { ...medal, seen: true } : medal))
   }
 
+  const markAnnounced = (keys: string[]) => {
+    const shown = new Set(keys)
+    earned.value = earned.value.map((medal) => (shown.has(medal.key) ? { ...medal, announced: true } : medal))
+  }
+
   const markFailed = () => {
     failed.value = true
   }
@@ -35,5 +40,5 @@ export const useAchievementsStore = defineStore('achievements', () => {
     failed.value = false
   }
 
-  return { earned, locked, hidden, loadedFor, failed, replaceAll, markSeen, markFailed, clear }
+  return { earned, locked, hidden, loadedFor, failed, replaceAll, markSeen, markAnnounced, markFailed, clear }
 })

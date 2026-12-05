@@ -82,6 +82,7 @@ export interface EarnedMedal extends MedalDescription {
   unlocked_at: string | null
   count: number
   seen: boolean
+  announced: boolean
 }
 
 export interface LockedMedal extends MedalDescription {

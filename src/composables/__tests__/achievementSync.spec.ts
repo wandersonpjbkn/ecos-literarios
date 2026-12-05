@@ -6,26 +6,33 @@ import type { AchievementsView, AuthUser, EarnedMedal } from '@/types'
 
 import { useAchievementsStore, useAuthStore } from '@/stores'
 
+import { useAchievementNotices } from '@/composables/achievementNotices'
 import {
   reloadAchievements,
   seeAchievements,
   startAchievementSync,
   unlockScreenAchievement,
 } from '@/composables/achievementSync'
-import { getMyAchievements, markAchievementsSeen, unlockAchievement } from '@/composables/useApi'
+import {
+  getMyAchievements,
+  markAchievementsAnnounced,
+  markAchievementsSeen,
+  unlockAchievement,
+} from '@/composables/useApi'
 import { useErrorReporter } from '@/composables/useErrorReporter'
 
 vi.mock('@/composables/useApi', () => ({
   getMyAchievements: vi.fn(),
   unlockAchievement: vi.fn(),
   markAchievementsSeen: vi.fn(),
+  markAchievementsAnnounced: vi.fn(),
 }))
 const captureException = vi.fn()
 vi.mock('@/composables/useErrorReporter', () => ({ useErrorReporter: () => ({ captureException }) }))
 
 const person = (id: string): AuthUser => ({ _id: id, email: `${id}@ecos.test`, name: id, role: 'viewer' })
 
-const medal = (key: string, seen = false): EarnedMedal => ({
+const medal = (key: string, seen = false, announced = true, count = 1): EarnedMedal => ({
   key,
   achievement: key.replace(/_(copper|silver|gold)$/, ''),
   name: key,
@@ -33,8 +40,9 @@ const medal = (key: string, seen = false): EarnedMedal => ({
   difficulty: 'copper',
   description: key,
   unlocked_at: '2026-12-05T12:00:00.000Z',
-  count: 1,
+  count,
   seen,
+  announced,
 })
 
 const view = (earned: EarnedMedal[] = [], hidden = 10): AchievementsView => ({ earned, locked: [], hidden })
@@ -57,7 +65,9 @@ beforeEach(() => {
   vi.mocked(getMyAchievements).mockReset().mockResolvedValue(view())
   vi.mocked(unlockAchievement).mockReset().mockResolvedValue({ earned: [] })
   vi.mocked(markAchievementsSeen).mockReset().mockResolvedValue({ seen: 0 })
+  vi.mocked(markAchievementsAnnounced).mockReset().mockResolvedValue({ announced: 0 })
   captureException.mockReset()
+  useAchievementNotices().clear()
 })
 
 afterEach(() => {
@@ -214,5 +224,89 @@ describe('seeAchievements', () => {
     expect(useErrorReporter().captureException).toHaveBeenCalledWith(expect.any(Error), {
       context: 'achievementSync.seen',
     })
+  })
+})
+
+describe('announcing new medals', () => {
+  const queued = () => useAchievementNotices().notices.value.map(({ keys }) => keys)
+
+  it('queues one notice with the medals not seen nor announced and tells the server', async () => {
+    const auth = useAuthStore()
+    const store = useAchievementsStore()
+    vi.mocked(getMyAchievements).mockResolvedValueOnce(
+      view([
+        medal('first_visit_copper', false, false),
+        medal('regular_copper', false, true),
+        medal('claim_copper', true, false),
+      ]),
+    )
+
+    auth.user = person('ana')
+    stop = startAchievementSync()
+    await settle()
+
+    expect(queued()).toEqual([['first_visit_copper']])
+    expect(markAchievementsAnnounced).toHaveBeenCalledWith(['first_visit_copper'])
+    expect(store.earned.find(({ key }) => key === 'first_visit_copper')?.announced).toBe(true)
+  })
+
+  it('does not queue them again when a new read comes before the server answers', async () => {
+    const auth = useAuthStore()
+    vi.mocked(markAchievementsAnnounced).mockReturnValue(new Promise(() => undefined))
+    vi.mocked(getMyAchievements).mockResolvedValue(view([medal('first_visit_copper', false, false)]))
+
+    auth.user = person('ana')
+    stop = startAchievementSync()
+    await settle()
+    await reloadAchievements()
+    await settle()
+
+    expect(queued()).toEqual([['first_visit_copper']])
+    expect(markAchievementsAnnounced).toHaveBeenCalledTimes(1)
+  })
+
+  it('queues a repeatable again when its count grew', async () => {
+    const auth = useAuthStore()
+    vi.mocked(getMyAchievements)
+      .mockResolvedValueOnce(view([medal('welcome_back_silver', false, false, 1)]))
+      .mockResolvedValueOnce(view([medal('welcome_back_silver', false, false, 2)]))
+
+    auth.user = person('ana')
+    stop = startAchievementSync()
+    await settle()
+    await reloadAchievements()
+    await settle()
+
+    expect(queued()).toEqual([['welcome_back_silver'], ['welcome_back_silver']])
+  })
+
+  it('forgets what was announced and the queued notices when the person changes', async () => {
+    const auth = useAuthStore()
+    vi.mocked(markAchievementsAnnounced).mockReturnValue(new Promise(() => undefined))
+    vi.mocked(getMyAchievements).mockResolvedValue(view([medal('first_visit_copper', false, false)]))
+
+    auth.user = person('ana')
+    stop = startAchievementSync()
+    await settle()
+    auth.user = person('bia')
+    await settle()
+
+    expect(queued()).toEqual([['first_visit_copper']])
+    expect(markAchievementsAnnounced).toHaveBeenCalledTimes(2)
+  })
+
+  it('shows the notice once even when the server refuses, and reports it', async () => {
+    const auth = useAuthStore()
+    vi.mocked(markAchievementsAnnounced).mockRejectedValue(new Error('down'))
+    vi.mocked(getMyAchievements).mockResolvedValue(view([medal('first_visit_copper', false, false)]))
+
+    auth.user = person('ana')
+    stop = startAchievementSync()
+    await settle()
+    await reloadAchievements()
+    await settle()
+
+    expect(queued()).toEqual([['first_visit_copper']])
+    expect(captureException).toHaveBeenCalledWith(expect.any(Error), { context: 'achievementSync.announced' })
   })
 })

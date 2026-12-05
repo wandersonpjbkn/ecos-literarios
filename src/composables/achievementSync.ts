@@ -1,8 +1,16 @@
 import { watch } from 'vue'
 
+import type { EarnedMedal } from '@/types'
+
 import { useAchievementsStore, useAuthStore } from '@/stores'
 
-import { getMyAchievements, markAchievementsSeen, unlockAchievement } from '@/composables/useApi'
+import { useAchievementNotices } from '@/composables/achievementNotices'
+import {
+  getMyAchievements,
+  markAchievementsAnnounced,
+  markAchievementsSeen,
+  unlockAchievement,
+} from '@/composables/useApi'
 import { useErrorReporter } from '@/composables/useErrorReporter'
 
 let reloadNow: (() => Promise<void>) | null = null
@@ -37,6 +45,24 @@ export const seeAchievements = async (keys: string[]): Promise<void> => {
 export function startAchievementSync(): () => void {
   const auth = useAuthStore()
   const store = useAchievementsStore()
+  const notices = useAchievementNotices()
+  let announcedHere = new Set<string>()
+
+  const announce = async (userId: string, earned: EarnedMedal[]) => {
+    const fresh = earned.filter(
+      ({ key, count, seen, announced }) => !seen && !announced && !announcedHere.has(`${key}:${count}`),
+    )
+    if (fresh.length === 0) return
+    fresh.forEach(({ key, count }) => announcedHere.add(`${key}:${count}`))
+    const keys = fresh.map(({ key }) => key)
+    notices.show(keys)
+    try {
+      await markAchievementsAnnounced(keys)
+      if (auth.user?._id === userId) store.markAnnounced(keys)
+    } catch (err) {
+      report(err, 'achievementSync.announced')
+    }
+  }
 
   let running: Promise<void> | null = null
   let readAgain = false
@@ -44,7 +70,9 @@ export function startAchievementSync(): () => void {
   const read = async (userId: string) => {
     try {
       const view = await getMyAchievements()
-      if (auth.user?._id === userId) store.replaceAll(userId, view)
+      if (auth.user?._id !== userId) return
+      store.replaceAll(userId, view)
+      void announce(userId, view.earned)
     } catch (err) {
       if (auth.user?._id !== userId) return
       store.markFailed()
@@ -75,6 +103,8 @@ export function startAchievementSync(): () => void {
     () => auth.user?._id,
     (userId) => {
       store.clear()
+      notices.clear()
+      announcedHere = new Set()
       if (userId) load()
     },
     { immediate: true },

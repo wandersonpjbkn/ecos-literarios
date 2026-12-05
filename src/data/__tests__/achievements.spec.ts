@@ -22,6 +22,7 @@ const earned = (
   unlocked_at: '2026-12-05T12:00:00.000Z',
   count: 1,
   seen: true,
+  announced: true,
   ...extra,
 })
 
