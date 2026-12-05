@@ -1,6 +1,7 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createApp, h, nextTick } from 'vue'
+import { createMemoryHistory, createRouter } from 'vue-router'
 
 import { setupGlobalComponents } from '@/plugins/globalComponents'
 import type { AchievementsView, EarnedMedal } from '@/types'
@@ -62,10 +63,16 @@ const VIEW: AchievementsView = {
 const mounted: Array<() => void> = []
 const afterMount = () => new Promise((settle) => setTimeout(settle, 2))
 
-const mountSection = async () => {
+const mountSection = async (path = '/perfil/conta/conquistas') => {
   const host = document.createElement('div')
   document.body.append(host)
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [{ path: '/perfil/conta/conquistas', name: 'account-achievements', component: { render: () => null } }],
+  })
+  await router.push(path)
   const app = createApp({ render: () => h(AchievementsSection) })
+  app.use(router)
   setupGlobalComponents(app)
   app.mount(host)
   mounted.push(() => {
@@ -180,6 +187,14 @@ describe('AchievementsSection', () => {
     const host = await mountSection()
 
     expect(host.querySelector('.ach-new')).toBeNull()
+  })
+
+  it('takes the person to the row the notice pointed at', async () => {
+    useAchievementsStore().replaceAll('ana', VIEW)
+    await mountSection('/perfil/conta/conquistas#achievement-welcome_back')
+    await nextTick()
+
+    expect(document.activeElement?.id).toBe('achievement-welcome_back')
   })
 
   it('turns the sound off on this device', async () => {

@@ -69,6 +69,11 @@ h4 {
   box-shadow: var(--shadow-lg);
 }
 
+.notice-inverse {
+  color: var(--color-on-inverse);
+  background: var(--color-text-default);
+}
+
 .option-list {
   margin: 0;
   padding: var(--space-1);

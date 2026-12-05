@@ -4,6 +4,12 @@
     <TransitionGroup name="notice-stack" tag="div" class="notice-stack__list">
       <template v-for="item in items" :key="item.key">
         <UpdateNotification v-if="item.kind === 'update'" class="notice-stack__item" />
+        <AchievementNotice
+          v-else-if="item.kind === 'achievement'"
+          class="notice-stack__item"
+          :content="item.content"
+          @leave="achievementNotices.dismiss(item.id)"
+        />
         <AppNotice
           v-else-if="item.kind === 'catalog'"
           class="notice-stack__item notice-stack__catalog"
@@ -14,7 +20,7 @@
           @retry="useApi().fetchBooks()"
           @dismiss="dismissedCatalog = item.key"
         />
-        <p v-else class="notice-stack__item notice-stack__box">{{ item.text }}</p>
+        <p v-else class="notice-stack__item notice-stack__box notice-inverse">{{ item.text }}</p>
       </template>
     </TransitionGroup>
   </div>
@@ -24,14 +30,23 @@
 import { useEventListener, useOnline, useResizeObserver } from '@vueuse/core'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
+import type { AchievementNoticeContent } from '@/data/achievements'
+
 import { useBooksStore } from '@/stores'
 
 import { useApi, useApiWait, useCatalogNotice, useToast } from '@/composables'
+import { useAchievementNotices } from '@/composables/achievementNotices'
+import { playAchievementSound } from '@/composables/achievementSound'
 import { UPDATE_TEXT, useUpdateNotice } from '@/composables/useUpdateNotice'
 
 import UpdateNotification from '@/layouts/UpdateNotification.vue'
 
-type Item = { key: string; kind: 'toast' | 'wait' | 'update' | 'catalog'; text: string; since: number; id?: number }
+import AchievementNotice from '@/components/achievements/AchievementNotice.vue'
+
+type BaseItem = { key: string; text: string; since: number; id?: number }
+type Item =
+  | (BaseItem & { kind: 'toast' | 'wait' | 'update' | 'catalog' })
+  | (BaseItem & { kind: 'achievement'; id: number; content: AchievementNoticeContent })
 
 const MAX_VISIBLE = 3
 const WAIT_TEXT = 'Ainda carregando. Pode levar até um minuto.'
@@ -43,6 +58,7 @@ const { isSlow } = useApiWait()
 const update = useUpdateNotice()
 const catalogNotice = useCatalogNotice()
 const booksStore = useBooksStore()
+const achievementNotices = useAchievementNotices()
 const online = useOnline()
 const canRetry = computed(() => online.value && !!booksStore.error)
 
@@ -54,7 +70,19 @@ const catalogKey = computed(() => `catalog-${online.value ? 'down' : 'offline'}`
 
 let stopListening: () => void = () => undefined
 
+const achievementItems = computed<Item[]>(() =>
+  achievementNotices.notices.value.map((notice) => ({
+    key: `achievement-${notice.id}`,
+    kind: 'achievement' as const,
+    text: notice.content.speech,
+    since: notice.since,
+    id: notice.id,
+    content: notice.content,
+  })),
+)
+
 const all = computed<Item[]>(() => [
+  ...achievementItems.value,
   ...toast.toasts.value.map((t) => ({
     key: `toast-${t.id}`,
     kind: 'toast' as const,
@@ -112,12 +140,16 @@ watch(all, (list) => {
 watch(
   items,
   async (list) => {
-    const fresh = list.find((item) => !heard.has(item.key))
+    const fresh = list.filter((item) => !heard.has(item.key))
     heard = new Set(list.map((item) => item.key))
-    if (!fresh) return
+    if (fresh.length === 0) return
+    if (fresh.some((item) => item.kind === 'achievement')) playAchievementSound()
     spoken.value = ''
     await nextTick()
-    spoken.value = fresh.text
+    spoken.value = [...fresh]
+      .sort((a, b) => a.since - b.since || a.key.localeCompare(b.key))
+      .map((item) => item.text)
+      .join(' ')
   },
   { immediate: true },
 )
@@ -167,8 +199,6 @@ onBeforeUnmount(() => {
     padding: var(--space-3) var(--space-5);
 
     font-size: var(--font-size-ui);
-    color: var(--color-on-inverse);
-    background: var(--color-text-default);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-lg);
   }

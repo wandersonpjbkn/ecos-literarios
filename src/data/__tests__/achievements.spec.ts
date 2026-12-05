@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 
-import { achievementFamilies, medalsByDifficulty, newAchievements, unseenAchievements } from '@/data/achievements'
+import {
+  achievementFamilies,
+  medalsByDifficulty,
+  newAchievements,
+  noticeGroups,
+  unseenAchievements,
+} from '@/data/achievements'
 import type { AchievementsView, EarnedMedal, LockedMedal, MedalDifficulty } from '@/types'
 
 const describeMedal = (achievement: string, difficulty: MedalDifficulty, family: string) => ({
@@ -125,5 +131,64 @@ describe('unseenAchievements', () => {
         earned('regular', 'silver', 'Chegada e volta', { seen: false }),
       ]),
     ).toBe(1)
+  })
+})
+
+describe('noticeGroups', () => {
+  const won = [
+    earned('regular', 'copper', 'Chegada e volta'),
+    earned('regular', 'silver', 'Chegada e volta'),
+    earned('claim', 'copper', 'Identidade'),
+    earned('first_visit', 'copper', 'Chegada e volta'),
+    earned('night_owl', 'gold', 'Calendário'),
+    earned('favorite', 'copper', 'Favoritos'),
+  ]
+
+  it('gives one notice per achievement, by its best new color, below three', () => {
+    expect(noticeGroups(won, ['regular_copper', 'regular_silver', 'claim_copper'])).toEqual([
+      {
+        keys: ['regular_copper', 'regular_silver'],
+        target: 'regular',
+        difficulty: 'silver',
+        title: 'Conquista de Prata',
+        name: 'regular',
+        many: false,
+        speech: 'Conquista de Prata: regular.',
+      },
+      {
+        keys: ['claim_copper'],
+        target: 'claim',
+        difficulty: 'copper',
+        title: 'Conquista de Cobre',
+        name: 'claim',
+        many: false,
+        speech: 'Conquista de Cobre: claim.',
+      },
+    ])
+  })
+
+  it('joins three achievements in one notice, with the best color and all names', () => {
+    expect(noticeGroups(won, ['claim_copper', 'night_owl_gold', 'first_visit_copper'])).toEqual([
+      {
+        keys: ['claim_copper', 'night_owl_gold', 'first_visit_copper'],
+        target: 'claim',
+        difficulty: 'gold',
+        title: '3 conquistas novas',
+        name: 'claim, night_owl e first_visit',
+        many: true,
+        speech: '3 conquistas novas: claim, night_owl e first_visit.',
+      },
+    ])
+  })
+
+  it('names two and counts the rest from four on', () => {
+    const [notice] = noticeGroups(won, ['claim_copper', 'regular_copper', 'first_visit_copper', 'favorite_copper'])
+
+    expect(notice?.title).toBe('4 conquistas novas')
+    expect(notice?.name).toBe('claim, regular e mais 2')
+  })
+
+  it('gives nothing for keys it does not know', () => {
+    expect(noticeGroups(won, ['nothing_copper'])).toEqual([])
   })
 })

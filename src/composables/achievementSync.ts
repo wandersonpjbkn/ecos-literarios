@@ -1,5 +1,6 @@
 import { watch } from 'vue'
 
+import { noticeGroups } from '@/data/achievements'
 import type { EarnedMedal } from '@/types'
 
 import { useAchievementsStore, useAuthStore } from '@/stores'
@@ -55,7 +56,7 @@ export function startAchievementSync(): () => void {
     if (fresh.length === 0) return
     fresh.forEach(({ key, count }) => announcedHere.add(`${key}:${count}`))
     const keys = fresh.map(({ key }) => key)
-    notices.show(keys)
+    notices.show(noticeGroups(earned, keys))
     try {
       await markAchievementsAnnounced(keys)
       if (auth.user?._id === userId) store.markAnnounced(keys)

@@ -81,6 +81,65 @@ export const newAchievements = (earned: EarnedMedal[], keys: readonly string[]):
   return [...best.values()]
 }
 
+export interface AchievementNoticeContent {
+  keys: readonly string[]
+  target: string
+  difficulty: MedalDifficulty
+  title: string
+  name: string
+  many: boolean
+  speech: string
+}
+
+const GROUP_FROM = 3
+
+const joinNames = (names: string[]) =>
+  names.length > GROUP_FROM
+    ? `${names.slice(0, 2).join(', ')} e mais ${names.length - 2}`
+    : `${names.slice(0, -1).join(', ')} e ${names[names.length - 1] ?? ''}`
+
+export const noticeGroups = (earned: EarnedMedal[], keys: readonly string[]): AchievementNoticeContent[] => {
+  const items = newAchievements(earned, keys)
+  const known = keys.filter((key) => earned.some((medal) => medal.key === key))
+  const keysOf = (achievement: string) =>
+    known.filter((key) => earned.find((medal) => medal.key === key)?.achievement === achievement)
+
+  const [first] = items
+  if (first && items.length >= GROUP_FROM) {
+    const difficulty = items.reduce(
+      (best, { difficulty: current }) =>
+        DIFFICULTY_ORDER.indexOf(current) > DIFFICULTY_ORDER.indexOf(best) ? current : best,
+      first.difficulty,
+    )
+    const title = `${items.length} conquistas novas`
+    const name = joinNames(items.map((item) => item.name))
+    return [
+      {
+        keys: known,
+        target: first.achievement,
+        difficulty,
+        title,
+        name,
+        many: true,
+        speech: `${title}: ${name}.`,
+      },
+    ]
+  }
+
+  return items.map((item) => {
+    const title = `Conquista de ${DIFFICULTY_LABEL[item.difficulty]}`
+    return {
+      keys: keysOf(item.achievement),
+      target: item.achievement,
+      difficulty: item.difficulty,
+      title,
+      name: item.name,
+      many: false,
+      speech: `${title}: ${item.name}.`,
+    }
+  })
+}
+
 export const medalsByDifficulty = (earned: EarnedMedal[]): Record<MedalDifficulty, number> => {
   const counts: Record<MedalDifficulty, number> = { copper: 0, silver: 0, gold: 0 }
   for (const { difficulty } of earned) counts[difficulty] += 1

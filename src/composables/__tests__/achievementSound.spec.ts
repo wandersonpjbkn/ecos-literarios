@@ -1,6 +1,6 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { useAchievementSound } from '@/composables/achievementSound'
+import { playAchievementSound, useAchievementSound } from '@/composables/achievementSound'
 
 beforeEach(() => {
   localStorage.clear()
@@ -25,5 +25,51 @@ describe('useAchievementSound', () => {
     localStorage.clear()
 
     expect(useAchievementSound().soundOn.value).toBe(true)
+  })
+})
+
+describe('playAchievementSound', () => {
+  const played: Array<{ volume: number; currentTime: number }> = []
+  const activation = (active: boolean) =>
+    Object.defineProperty(navigator, 'userActivation', { configurable: true, value: { hasBeenActive: active } })
+
+  beforeEach(() => {
+    played.length = 0
+    vi.stubGlobal(
+      'Audio',
+      class {
+        volume = 1
+        currentTime = 3
+        play() {
+          played.push({ volume: this.volume, currentTime: this.currentTime })
+          return Promise.resolve()
+        }
+      },
+    )
+    activation(true)
+  })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('plays from the start at the chosen volume', () => {
+    playAchievementSound()
+
+    expect(played).toEqual([{ volume: 0.45, currentTime: 0 }])
+  })
+
+  it('stays quiet when the device chose no sound', () => {
+    useAchievementSound().setSound(false)
+    playAchievementSound()
+
+    expect(played).toEqual([])
+  })
+
+  it('stays quiet before the person has touched the page', () => {
+    activation(false)
+    playAchievementSound()
+
+    expect(played).toEqual([])
   })
 })

@@ -1,5 +1,5 @@
 <template>
-  <div class="update-banner">
+  <div class="update-banner notice-inverse">
     <span class="update-banner__text">{{ UPDATE_TEXT }}</span>
     <AppButton class="update-banner__btn" variant="primary" size="md" @click="reload">
       <BaseIcon name="reload" aria-hidden="true" />
@@ -28,8 +28,6 @@ const { reload, dismiss } = useUpdateNotice()
   min-width: var(--toast-min);
   max-width: calc(100dvw - var(--space-8));
 
-  background: var(--color-text-default);
-  color: var(--color-on-inverse);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-xl);
   pointer-events: auto;

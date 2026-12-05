@@ -1,14 +1,22 @@
 import { readonly, ref } from 'vue'
 
-type AchievementNotice = { id: number; keys: string[]; since: number }
+import type { AchievementNoticeContent } from '@/data/achievements'
+
+type AchievementNotice = { id: number; content: AchievementNoticeContent; since: number }
 
 const notices = ref<AchievementNotice[]>([])
 let lastId = 0
 
-const show = (keys: string[]) => {
-  if (keys.length === 0) return
-  lastId += 1
-  notices.value = [...notices.value, { id: lastId, keys, since: Date.now() }]
+const show = (contents: AchievementNoticeContent[]) => {
+  if (contents.length === 0) return
+  const since = Date.now()
+  notices.value = [
+    ...notices.value,
+    ...contents.map((content) => {
+      lastId += 1
+      return { id: lastId, content, since }
+    }),
+  ]
 }
 
 const dismiss = (id: number) => {

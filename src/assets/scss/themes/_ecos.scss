@@ -151,6 +151,12 @@ $config: (
     --medal-empty: var(--color-background-subtle);
     --medal-empty-line: var(--color-border-strong);
     --medal-empty-ring: 2px;
+    --medal-copper-face: #C97B47;
+    --medal-silver-face: #A9B3BC;
+    --medal-gold-face: #D4A12A;
+    --medal-ring: rgba(var(--color-surface-default-rgb), 0.28);
+    --medal-shine: linear-gradient(115deg, transparent 35%, rgba(var(--color-surface-default-rgb), 0.75) 50%, transparent 65%);
+    --notice-w: 420px;
     --progress-w: 96px;
     --progress-h: 6px;
     --feature-icon: 48px;
@@ -241,5 +247,8 @@ $config: (
     --opacity-pending: 0.6;
     --motion-view: 180ms;
     --motion-highlight: 1.2s;
+    --motion-notice-open: 620ms cubic-bezier(0.3, 1, 0.4, 1);
+    --motion-notice-text: 300ms 380ms ease;
+    --motion-medal-shine: 900ms 420ms ease-out;
     --motion-view-shift: var(--space-6);
 }

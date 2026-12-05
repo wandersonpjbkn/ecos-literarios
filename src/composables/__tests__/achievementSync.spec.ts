@@ -228,7 +228,7 @@ describe('seeAchievements', () => {
 })
 
 describe('announcing new medals', () => {
-  const queued = () => useAchievementNotices().notices.value.map(({ keys }) => keys)
+  const queued = () => useAchievementNotices().notices.value.map(({ content }) => content.keys)
 
   it('queues one notice with the medals not seen nor announced and tells the server', async () => {
     const auth = useAuthStore()
@@ -248,6 +248,19 @@ describe('announcing new medals', () => {
     expect(queued()).toEqual([['first_visit_copper']])
     expect(markAchievementsAnnounced).toHaveBeenCalledWith(['first_visit_copper'])
     expect(store.earned.find(({ key }) => key === 'first_visit_copper')?.announced).toBe(true)
+  })
+
+  it('queues one notice for each achievement below three', async () => {
+    const auth = useAuthStore()
+    vi.mocked(getMyAchievements).mockResolvedValueOnce(
+      view([medal('first_visit_copper', false, false), medal('regular_copper', false, false)]),
+    )
+
+    auth.user = person('ana')
+    stop = startAchievementSync()
+    await settle()
+
+    expect(queued()).toEqual([['first_visit_copper'], ['regular_copper']])
   })
 
   it('does not queue them again when a new read comes before the server answers', async () => {

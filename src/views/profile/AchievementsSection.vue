@@ -96,7 +96,8 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 
 import {
   DIFFICULTY_LABEL,
@@ -147,6 +148,19 @@ const goToRow = (achievement: string) => {
 }
 
 onBeforeUnmount(() => clearTimeout(highlightTimer))
+
+const ROW_HASH = '#achievement-'
+const route = useRoute()
+
+watch(
+  () => [isLoaded.value, route.hash] as const,
+  async ([loaded, hash]) => {
+    if (!loaded || !hash.startsWith(ROW_HASH)) return
+    await nextTick()
+    goToRow(hash.slice(ROW_HASH.length))
+  },
+  { immediate: true },
+)
 
 const { slugify } = useUtils()
 const familyId = (name: string) => `family-${slugify(name)}`
