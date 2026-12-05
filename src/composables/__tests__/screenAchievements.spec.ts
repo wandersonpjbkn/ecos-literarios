@@ -13,6 +13,8 @@ import {
   startFrameAchievements,
   streak,
   tapLogo,
+  watchCatalogFilters,
+  watchCatalogOrder,
   watchCatalogSearch,
 } from '@/composables/screenAchievements'
 
@@ -215,5 +217,68 @@ describe('openFromSearch', () => {
     openFromSearch('circe')
 
     expect(unlockScreenAchievement).toHaveBeenCalledWith('found')
+  })
+})
+
+describe('watchCatalogOrder', () => {
+  const changeTo = async (order: { value: string }, value: string) => {
+    order.value = value
+    await nextTick()
+  }
+
+  it('unlocks Outra ordem when the order changes, and not when the catalog opens', async () => {
+    const order = ref('titulo')
+    stop = watchCatalogOrder(order)
+    await nextTick()
+    expect(unlockScreenAchievement).not.toHaveBeenCalled()
+
+    await changeTo(order, 'recentes')
+
+    expect(unlockScreenAchievement).toHaveBeenCalledWith('other_order')
+  })
+
+  it('unlocks Indeciso at the fifth change in a row', async () => {
+    vi.useFakeTimers()
+    const order = ref('recentes')
+    stop = watchCatalogOrder(order)
+    for (const value of ['titulo', 'autor', 'recentes', 'titulo']) await changeTo(order, value)
+    expect(unlockScreenAchievement).not.toHaveBeenCalledWith('indecisive')
+
+    await changeTo(order, 'autor')
+
+    expect(unlockScreenAchievement).toHaveBeenCalledWith('indecisive')
+  })
+
+  it('starts Indeciso over after 10 s without a change, and on a new visit to the catalog', async () => {
+    vi.useFakeTimers()
+    const order = ref('recentes')
+    stop = watchCatalogOrder(order)
+    for (const value of ['titulo', 'autor', 'recentes']) await changeTo(order, value)
+    vi.advanceTimersByTime(10_001)
+    for (const value of ['titulo', 'autor', 'recentes']) await changeTo(order, value)
+    stop()
+    stop = watchCatalogOrder(order)
+    for (const value of ['titulo', 'autor']) await changeTo(order, value)
+
+    expect(unlockScreenAchievement).not.toHaveBeenCalledWith('indecisive')
+  })
+})
+
+describe('watchCatalogFilters', () => {
+  it('unlocks Garimpo when a filter is on, also when the catalog opens with one', async () => {
+    const filtering = ref(true)
+    stop = watchCatalogFilters(filtering)
+    expect(unlockScreenAchievement).toHaveBeenCalledWith('digger')
+  })
+
+  it('waits for a filter to be on', async () => {
+    const filtering = ref(false)
+    stop = watchCatalogFilters(filtering)
+    expect(unlockScreenAchievement).not.toHaveBeenCalled()
+
+    filtering.value = true
+    await nextTick()
+
+    expect(unlockScreenAchievement).toHaveBeenCalledWith('digger')
   })
 })

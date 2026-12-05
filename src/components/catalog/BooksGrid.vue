@@ -18,7 +18,7 @@
       :shown="visibleBooks.length"
       :total="books.length"
       :next-batch="nextBatch"
-      @more="more(gridElement())"
+      @more="showMore"
     />
   </div>
 </template>
@@ -38,7 +38,7 @@ const ECO_SLOT = 2
 
 const books = defineModel<Book[]>({ required: true })
 
-const emit = defineEmits<{ open: [book: Book, eco: boolean] }>()
+const emit = defineEmits<{ open: [book: Book, eco: boolean]; end: [] }>()
 
 const props = withDefaults(
   defineProps<{
@@ -62,6 +62,11 @@ const items = computed(() => {
 })
 
 const gridElement = () => grid.value?.$el
+
+const showMore = async () => {
+  await more(gridElement())
+  if (visibleBooks.value.length >= books.value.length) emit('end')
+}
 </script>
 
 <style lang="scss" scoped>

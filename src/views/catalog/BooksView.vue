@@ -67,7 +67,13 @@
           </template>
         </div>
 
-        <BooksGrid v-model="sortedBooks" class="catalog-grid" :eco="showEco ? eco : null" @open="onOpenBook">
+        <BooksGrid
+          v-model="sortedBooks"
+          class="catalog-grid"
+          :eco="showEco ? eco : null"
+          @open="onOpenBook"
+          @end="reachEnd"
+        >
           <template #empty>
             <EmptyState v-if="searchTerm" :title="`Nada com &quot;${searchTerm}&quot;`" :text="searchWhere">
               <AppButton @click="search = ''">Apagar a busca</AppButton>
@@ -127,7 +133,13 @@ import {
   useBookSort,
   usePageMeta,
 } from '@/composables'
-import { openFromSearch, watchCatalogSearch } from '@/composables/screenAchievements'
+import {
+  openFromSearch,
+  unlockListEnd,
+  watchCatalogFilters,
+  watchCatalogOrder,
+  watchCatalogSearch,
+} from '@/composables/screenAchievements'
 
 import BooksGrid from '@/components/catalog/BooksGrid.vue'
 import CatalogShelves from '@/components/catalog/CatalogShelves.vue'
@@ -263,6 +275,8 @@ const announced = computed(() =>
 
 const retry = () => useApi().fetchBooks()
 
+const reachEnd = () => unlockListEnd()
+
 const onOpenBook = (_book: Book, isEco: boolean) => {
   if (!isEco) openFromSearch(searchTerm.value)
 }
@@ -281,6 +295,8 @@ watchCatalogSearch({
   results: computed(() => sortedBooks.value.length),
   ready: computed(() => booksStore.books.length > 0),
 })
+watchCatalogOrder(sortOrder)
+watchCatalogFilters(hasFilters)
 </script>
 
 <style lang="scss" scoped>

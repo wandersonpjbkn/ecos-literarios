@@ -7,6 +7,8 @@ import { unlockScreenAchievement } from '@/composables/achievementSync'
 const LOGO_TAPS = 7
 const LOGO_PAUSE_MS = 1500
 const FOUNDING_DATE = ['15/05', '15 de maio']
+const ORDER_CHANGES = 5
+const ORDER_PAUSE_MS = 10_000
 
 export function streak(size: number, pauseMs: number, onReach: () => void) {
   let count = 0
@@ -34,6 +36,8 @@ export const tapLogo = () => logoTaps.hit()
 
 export const isFoundingDate = (term: string) => FOUNDING_DATE.includes(term.trim().toLowerCase().replace(/\s+/g, ' '))
 
+export const unlockListEnd = () => void unlockScreenAchievement('to_the_end')
+
 export const openFromSearch = (term: string) => {
   if (term.trim()) void unlockScreenAchievement('found')
 }
@@ -57,6 +61,24 @@ export function watchCatalogSearch({
     stopEmpty()
     stopDate()
   }
+}
+
+export function watchCatalogOrder(order: Ref<string>): () => void {
+  const changes = streak(ORDER_CHANGES, ORDER_PAUSE_MS, () => void unlockScreenAchievement('indecisive'))
+  return watch(order, () => {
+    void unlockScreenAchievement('other_order')
+    changes.hit()
+  })
+}
+
+export function watchCatalogFilters(filtering: Ref<boolean>): () => void {
+  return watch(
+    filtering,
+    (on) => {
+      if (on) void unlockScreenAchievement('digger')
+    },
+    { immediate: true },
+  )
 }
 
 export function startFrameAchievements(): () => void {
