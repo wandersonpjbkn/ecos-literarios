@@ -45,6 +45,9 @@
   --alert-bg: #FBF3E2; /* Fundo do aviso âmbar (sem internet, plataforma fora, ação que falhou). Atenção, não erro: dá pra continuar. */
   --alert-line: #EDDAB0; /* Borda do aviso âmbar. */
   --alert-ink: #5A4210; /* Texto do aviso âmbar. 8,6:1 sobre alert-bg. */
+  --medal-copper-face: #C97B47;
+  --medal-silver-face: #A9B3BC;
+  --medal-gold-face: #D4A12A;
   --on-inverse: #FFFFFF; /* Texto sobre fundo ink: só o toast usa. */
   --voice-soft: #FBEFF4; /* Fundo do monograma de pessoa do clube. Nunca fundo de bloco, faixa ou botão. */
   --voice-line: #EFCADB; /* Borda do monograma de pessoa do clube. */

@@ -208,7 +208,7 @@ Estudo e decisões: `rca/ecos/2026-11-27-ecos-literarios-conquistas` (fora do re
 
 **Dados.**
 
-- `UserAchievement`: uma linha por pessoa e medalha (`user_id`, `key`, `unlocked_at`, `count`, `progress`, `seen_at`), única por `(user_id, key)`. A chave é `<conquista>_<cor>` (`copper`, `silver`, `gold`). Medalha ganha nunca sai.
+- `UserAchievement`: uma linha por pessoa e medalha (`user_id`, `key`, `unlocked_at`, `count`, `progress`, `seen_at`, `announced_at`), única por `(user_id, key)`. A chave é `<conquista>_<cor>` (`copper`, `silver`, `gold`). Medalha ganha nunca sai.
 - `UserVisit`: um dia de acesso por pessoa (`day` em Brasília, `night`, `dawn`, `days_since_previous`), gravado pelo `authenticate`.
 - Definições em código (`src/constants/achievements.ts` da API): 90 conquistas, 112 medalhas; nome, família e descrição em português vêm da API.
 
@@ -217,12 +217,15 @@ Estudo e decisões: `rca/ecos/2026-11-27-ecos-literarios-conquistas` (fora do re
 ```
 GET   /users/me/achievements        → { earned, locked, hidden }
 POST  /users/me/achievements/:key   ← { ref? }                → { earned }
-PATCH /users/me/achievements/seen   ← { keys: string[] }       → { seen: N }
+PATCH /users/me/achievements/seen       ← { keys: string[] }   → { seen: N }
+PATCH /users/me/achievements/announced  ← { keys: string[] }   → { announced: N }
 ```
 
-- `GET` avalia e grava antes de responder. `earned`: `{ key, achievement, name, family, difficulty, description, unlocked_at, count, seen }`. `locked`: as visíveis ainda não ganhas, com `value` e `threshold`, menos De volta e Colecionador, que saem sem progresso. A família Legado (Jurássico, Pioneira e Primeira do clube) só aparece em `earned`, nunca em `locked` nem em `hidden`. `hidden`: só a quantidade de medalhas ocultas não ganhas; nome e critério delas não saem.
+- `GET` avalia e grava antes de responder. `earned`: `{ key, achievement, name, family, difficulty, description, unlocked_at, count, seen, announced }`. `locked`: as visíveis ainda não ganhas, com `value` e `threshold`, menos De volta e Colecionador, que saem sem progresso. A família Legado (Jurássico, Pioneira e Primeira do clube) só aparece em `earned`, nunca em `locked` nem em `hidden`. `hidden`: só a quantidade de medalhas ocultas não ganhas; nome e critério delas não saem.
 - `POST` só para as 18 conquistas de tela (`:key` é a chave da conquista, sem a cor); outra chave dá 404. Onde encontrar, Mensageiro do clube e Sua vez de ecoar mandam o livro em `ref` (id de livro do catálogo; sem ele, 400; fora do catálogo, 404). Garimpo conta o dia pelo relógio do servidor. Toque no logo e Indeciso contam a sequência na tela e chamam a rota uma vez. A resposta traz as medalhas ganhas agora, inclusive as que a de tela liberou em seguida.
-- `PATCH /seen` marca como vistas só as chaves que a tela mostrou.
-- Limites por minuto: 120 pedidos de conta nas três rotas (`authRateLimit`); `POST` e `PATCH` também no de escrita, 30 (`writeRateLimit`).
+- `PATCH /seen` marca como vistas só as chaves que a seção mostrou, e também como anunciadas as que ainda não estavam (quem viu na seção não recebe o aviso depois).
+- `PATCH /announced` marca como anunciadas as medalhas ganhas que ainda não estavam: o aviso aparece uma vez por conta, em qualquer aparelho. Registro antigo sem `announced_at` conta como não anunciado.
+- Repetível (De volta, por exemplo): quando a contagem cresce, `seen_at` e `announced_at` voltam a nulo, e o aviso e o "Nova" voltam.
+- Limites por minuto: 120 pedidos de conta nas quatro rotas (`authRateLimit`); `POST` e os dois `PATCH` também no de escrita, 30 (`writeRateLimit`).
 
-**No front** (`src/composables/achievementSync.ts`). Chamar o `GET` ao abrir o app e depois de salvar livro, marcar leitura, favoritar e vincular nome; o alerta mostra as de `earned` com `seen: false` e, depois de mostrar, manda as chaves ao `PATCH /seen`.
+**No front** (`src/composables/achievementSync.ts`). Chamar o `GET` ao abrir o app e depois de salvar livro, marcar leitura, favoritar e vincular nome; o aviso mostra as de `earned` com `seen: false` e `announced: false` e, ao pôr o aviso na pilha, manda as chaves ao `PATCH /announced`. Quem marca como vista é a seção Conquistas, ao mostrar as linhas (`PATCH /seen`).
