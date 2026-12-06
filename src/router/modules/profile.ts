@@ -31,6 +31,12 @@ export const routes: RouteRecordRaw[] = [
         meta: { title: 'Perfil · Minha conta', pageClass: 'page-profile' },
       },
       {
+        path: 'conquistas',
+        name: 'account-achievements',
+        component: () => import('@/views/profile/AchievementsSection.vue'),
+        meta: { title: 'Conquistas · Minha conta', pageClass: 'page-profile' },
+      },
+      {
         path: 'formatos',
         name: 'account-formats',
         component: () => import('@/views/profile/HiddenFormatsSection.vue'),

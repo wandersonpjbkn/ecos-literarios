@@ -43,7 +43,8 @@ h4 {
 }
 
 /* ── Utilities ───────────────────────────────── */
-:is(h1, h2)[tabindex='-1']:focus {
+:is(h1, h2)[tabindex='-1']:focus,
+[data-focus-hold]:focus {
   outline: none;
 }
 
@@ -67,6 +68,11 @@ h4 {
 
 .float-panel {
   box-shadow: var(--shadow-lg);
+}
+
+.notice-inverse {
+  color: var(--color-on-inverse);
+  background: var(--color-text-default);
 }
 
 .option-list {

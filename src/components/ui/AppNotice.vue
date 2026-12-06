@@ -22,7 +22,7 @@
 </template>
 
 <script lang="ts" setup>
-import { onMounted, ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 
 const props = withDefaults(
   defineProps<{
@@ -31,18 +31,41 @@ const props = withDefaults(
     live?: 'alert' | 'status' | 'off'
     takeFocus?: boolean
     dismissible?: boolean
+    returnFocus?: () => HTMLElement | null | undefined
   }>(),
-  { live: 'alert', takeFocus: false, dismissible: false },
+  { live: 'alert', takeFocus: false, dismissible: false, returnFocus: undefined },
 )
 
 defineEmits<{ retry: []; dismiss: [] }>()
 
 const root = ref<HTMLElement | null>(null)
 
+const holdFocus = (target: HTMLElement) => {
+  if (!target.hasAttribute('tabindex')) {
+    target.setAttribute('tabindex', '-1')
+    target.setAttribute('data-focus-hold', '')
+    target.addEventListener(
+      'blur',
+      () => {
+        target.removeAttribute('tabindex')
+        target.removeAttribute('data-focus-hold')
+      },
+      { once: true },
+    )
+  }
+  target.focus({ preventScroll: true })
+}
+
 onMounted(() => {
   if (!props.takeFocus) return
   root.value?.scrollIntoView({ block: 'center' })
   root.value?.focus({ preventScroll: true })
+})
+
+onBeforeUnmount(() => {
+  if (!root.value?.contains(document.activeElement)) return
+  const target = props.returnFocus?.() ?? root.value.parentElement
+  if (target) holdFocus(target)
 })
 </script>
 

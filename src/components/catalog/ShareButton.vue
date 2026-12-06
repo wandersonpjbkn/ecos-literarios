@@ -19,6 +19,8 @@ const props = defineProps<{
   path: string
 }>()
 
+const emit = defineEmits<{ shared: [] }>()
+
 const isPhone = useMediaQuery(useBreakpoints.isPhone)
 const toast = useToast()
 const uncopied = ref('')
@@ -29,6 +31,7 @@ const share = async () => {
   if (isPhone.value && navigator.share) {
     try {
       await navigator.share({ title: props.title, url })
+      emit('shared')
       return
     } catch (err) {
       if ((err as DOMException).name === 'AbortError') return
@@ -37,6 +40,7 @@ const share = async () => {
   try {
     await navigator.clipboard.writeText(url)
     toast.show('Link copiado. É só colar na conversa.')
+    emit('shared')
   } catch {
     uncopied.value = url
   }

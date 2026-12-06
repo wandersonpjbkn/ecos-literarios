@@ -12,6 +12,7 @@
               :aria-current="route.name === link.name ? 'page' : undefined"
             >
               {{ link.label }}
+              <CountBadge v-if="link.badge" :count="link.badge" class="panel-nav__badge" />
             </RouterLink>
           </li>
         </ul>
@@ -30,7 +31,9 @@ import { useRoute } from 'vue-router'
 
 import AreaWho from '@/layouts/AreaWho.vue'
 
-export type AreaGroup = { title: string; links: { name: string; label: string }[] }
+import CountBadge from '@/components/ui/CountBadge.vue'
+
+export type AreaGroup = { title: string; links: { name: string; label: string; badge?: number }[] }
 
 defineProps<{
   navLabel: string
@@ -73,6 +76,7 @@ const route = useRoute()
 
   &__link {
     display: flex;
+    gap: var(--space-2);
     min-height: var(--touch-cta);
     align-items: center;
     padding: 0 var(--space-3);
@@ -102,6 +106,10 @@ const route = useRoute()
       font-weight: var(--font-weight-semibold);
     }
   }
+}
+
+.panel-nav__badge {
+  margin-inline-start: auto;
 }
 
 .panel-foot {

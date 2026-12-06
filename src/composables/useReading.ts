@@ -5,6 +5,7 @@ import type { ReadingCounts, ReadingStatus } from '@/types'
 import { useAuthStore, useReadingStore } from '@/stores'
 
 import { loadAccountList } from '@/composables/accountList'
+import { reloadAchievements } from '@/composables/achievementSync'
 import { getMyReading, getReadingCounts, removeReading, saveReading } from '@/composables/useApi'
 import { useBookAction } from '@/composables/useBookAction'
 import { useErrorReporter } from '@/composables/useErrorReporter'
@@ -40,6 +41,7 @@ export function useReading(bookId: Ref<string | undefined>) {
       if (next) await saveReading(id, next)
       else await removeReading(id)
       store.set(id, next)
+      reloadAchievements()
       await loadCounts()
     }, 'Não foi possível salvar. Tente de novo.')
 

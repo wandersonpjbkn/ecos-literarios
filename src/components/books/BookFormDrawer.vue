@@ -378,6 +378,7 @@ import { useAuthStore, usePermissionsStore } from '@/stores'
 
 import { useEntityCrud, useErrorReporter, useToast } from '@/composables'
 import { reloadAccount } from '@/composables/accountSync'
+import { reloadAchievements } from '@/composables/achievementSync'
 import { DuplicateBookError, errorText, type ExistingBook } from '@/composables/apiError'
 import {
   claimRegister,
@@ -645,6 +646,7 @@ const claimOfferedName = async () => {
     await claimRegister(name)
     useToast().show(`Pronto: "${name}" é você no catálogo.`)
     await reloadAccount()
+    reloadAchievements()
     useApi().fetchBooks()
     loadPeople()
     focusTitleField()
@@ -981,6 +983,7 @@ const handleSubmit = async () => {
     takeSnapshot()
     if (afterSaveError && isEditMode.value) openedAs.value = unsavedSnapshot()
     emit('saved')
+    reloadAchievements()
 
     if (!isEditMode.value) {
       isAdded.value = true

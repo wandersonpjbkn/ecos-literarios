@@ -1,9 +1,10 @@
 <template>
-  <AreaLayout title="Painel do clube" nav-label="Seções do painel" :groups="visibleGroups">
+  <AreaLayout ref="area" title="Painel do clube" nav-label="Seções do painel" :groups="visibleGroups">
     <template v-if="permissions.failed" #notice>
       <AppNotice
         text="Não foi possível carregar o que você pode fazer no painel. Tente de novo."
         retry
+        :return-focus="panelMain"
         @retry="retryAccountSync"
       />
     </template>
@@ -15,7 +16,7 @@
 </template>
 
 <script lang="ts" setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { useAuthStore, usePermissionsStore } from '@/stores'
@@ -46,6 +47,9 @@ const GROUPS: AreaGroup[] = [
 ]
 
 const router = useRouter()
+
+const area = ref<{ $el: HTMLElement } | null>(null)
+const panelMain = () => area.value?.$el.querySelector<HTMLElement>('main')
 
 const authStore = useAuthStore()
 const permissions = usePermissionsStore()

@@ -1,9 +1,13 @@
 <template>
-  <RouterLink :to="{ name: 'catalog-books' }" class="brand" :aria-current="undefined">
+  <RouterLink :to="{ name: 'catalog-books' }" class="brand" :aria-current="undefined" @click="tapLogo">
     <img src="/icons/icon-192x192.png" alt="" class="brand__logo" width="32" height="32" />
     <span class="brand__name">Ecos Literários</span>
   </RouterLink>
 </template>
+
+<script lang="ts" setup>
+import { tapLogo } from '@/composables/screenAchievements'
+</script>
 
 <style lang="scss" scoped>
 .brand {

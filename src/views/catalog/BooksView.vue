@@ -67,7 +67,13 @@
           </template>
         </div>
 
-        <BooksGrid v-model="sortedBooks" class="catalog-grid" :eco="showEco ? eco : null">
+        <BooksGrid
+          v-model="sortedBooks"
+          class="catalog-grid"
+          :eco="showEco ? eco : null"
+          @open="onOpenBook"
+          @end="reachEnd"
+        >
           <template #empty>
             <EmptyState v-if="searchTerm" :title="`Nada com &quot;${searchTerm}&quot;`" :text="searchWhere">
               <AppButton @click="search = ''">Apagar a busca</AppButton>
@@ -110,7 +116,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { joinWords } from '@/data/words'
-import type { FilterKey } from '@/types'
+import type { Book, FilterKey } from '@/types'
 
 import { useBooksStore, usePermissionsStore, usePreferencesStore } from '@/stores'
 
@@ -127,6 +133,15 @@ import {
   useBookSort,
   usePageMeta,
 } from '@/composables'
+import {
+  openEco,
+  openFromSearch,
+  unlockListEnd,
+  watchCatalogFilters,
+  watchCatalogOrder,
+  watchCatalogSearch,
+  watchEcoOfTheWeek,
+} from '@/composables/screenAchievements'
 
 import BooksGrid from '@/components/catalog/BooksGrid.vue'
 import CatalogShelves from '@/components/catalog/CatalogShelves.vue'
@@ -262,6 +277,13 @@ const announced = computed(() =>
 
 const retry = () => useApi().fetchBooks()
 
+const reachEnd = () => unlockListEnd()
+
+const onOpenBook = (_book: Book, isEco: boolean) => {
+  if (isEco) openEco()
+  else openFromSearch(searchTerm.value)
+}
+
 onMounted(() => useApi().fetchBooks())
 
 const formatName = (format: string, count: number) => {
@@ -270,6 +292,15 @@ const formatName = (format: string, count: number) => {
 }
 
 watch(() => route.fullPath, rememberCatalog, { immediate: true })
+
+watchCatalogSearch({
+  term: searchTerm,
+  results: computed(() => sortedBooks.value.length),
+  ready: computed(() => booksStore.books.length > 0),
+})
+watchCatalogOrder(sortOrder)
+watchCatalogFilters(hasFilters)
+watchEcoOfTheWeek(eco)
 </script>
 
 <style lang="scss" scoped>

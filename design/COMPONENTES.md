@@ -35,11 +35,12 @@ Todo campo de formulário (`AppField`, `MultiSelect`, o campo do `ComboSelect`) 
 ## Peças compartilhadas
 
 - Ação de linha (Editar, Remover, Salvar, Cancelar): `AppButton` `md` com ícone **e** texto, e o item só para o leitor de tela ("Editar" + "Circe"). É o mesmo "Editar" em Livros do painel, Autores e gêneros, Meus livros e na página do livro: nenhum rótulo depende de reconhecer um ícone (COPY.md).
-- `AppBadge`: etiqueta que não é controle ("você", "Incluiu os que já tinham capa"). Canto reto e sem borda, para não ser lida como chip. Com `tone="alert"`, no âmbar do aviso, marca um estado que pede atenção e tem volta ("suspensa" em Membros); o vermelho continua só para a ação sem volta.
+- `AppBadge`: etiqueta que não é controle ("você", "Incluiu os que já tinham capa"). Canto reto e sem borda, para não ser lida como chip. Com `tone="alert"`, no âmbar do aviso, marca um estado que pede atenção e tem volta ("suspensa" em Membros); o vermelho continua só para a ação sem volta. Com `tone="new"`, no azul suave de ação, marca o que chegou e ainda não foi visto ("Nova" na linha da conquista). O `CountBadge` é o `AppBadge` `new` com um número e "nova" ou "novas" para o leitor de tela.
 - `SupportLink`: o link para o WhatsApp do suporte, com o ícone e a mensagem pronta. Sozinho é um link que quem usa veste (pé das áreas, trilho); com `pill`, é o botão ghost entre outras ações (entrar, volta do link, erro de carregamento). Sem número configurado, não aparece.
 - `InfoTip`: ajuda que abre ao passar o mouse, ao focar e ao tocar ("Só outro Administrador muda o seu nível.").
-- `AppNotice`: o aviso âmbar, com "Tentar de novo" quando repetir resolve, ou outra ação no lugar dele pelo slot ("Ver o livro", quando o livro já está no catálogo). É o erro de toda ação que não passou por diálogo: abrir a edição, a lista de leitura, recarregar o catálogo, reenviar o link, copiar o link (o aviso guarda o link para a pessoa selecionar). Erro de ação leva `take-focus`: a tela rola até o aviso e o foco vai para ele inteiro, para ser lido completo; "Tentar de novo" fica no Tab seguinte. Erro de carregamento da tela não leva, para não disputar o foco com o título da página. Um erro de ação que a pessoa confirmou aparece dentro do diálogo, não aqui. Com `dismissible`, o aviso ganha o X "Fechar o aviso" no canto e emite `dismiss`; quem usa decide o que fechar quer dizer.
+- `AppNotice`: o aviso âmbar, com "Tentar de novo" quando repetir resolve, ou outra ação no lugar dele pelo slot ("Ver o livro", quando o livro já está no catálogo). É o erro de toda ação que não passou por diálogo: abrir a edição, a lista de leitura, recarregar o catálogo, reenviar o link, copiar o link (o aviso guarda o link para a pessoa selecionar). Erro de ação leva `take-focus`: a tela rola até o aviso e o foco vai para ele inteiro, para ser lido completo; "Tentar de novo" fica no Tab seguinte. Erro de carregamento da tela não leva, para não disputar o foco com o título da página. Quando o aviso some com o foco dentro (o "Tentar de novo" deu certo e o conteúdo entrou no lugar), o foco vai para o contêiner onde ele estava, e o Tab seguinte continua dali; se o contêiner some junto, quem usa passa `returnFocus` (no Painel do clube, o `main`). Um erro de ação que a pessoa confirmou aparece dentro do diálogo, não aqui. Com `dismissible`, o aviso ganha o X "Fechar o aviso" no canto e emite `dismiss`; quem usa decide o que fechar quer dizer.
 - `.panel-box` e `.panel-row` (`main.scss`): a caixa de toda lista, tabela e cartão do painel, e as linhas à mesma distância da borda (`space-4`).
+- `.notice-inverse` (`main.scss`): o fundo escuro e o texto claro de todo aviso da pilha que não é o âmbar: toast, aviso de versão nova e aviso de conquista. Raio, sombra e largura ficam em cada aviso.
 - `.float-panel`, `.option-list`, `.option-row` e `.option-check` (`main.scss`): a lista que abre de um controle é a `.panel-box` com sombra (`.float-panel`), respiro `space-1` e linhas arredondadas (`.option-list`); a linha de opção tem `touch-min` e texto `font-size-ui`, e a marca de seleção só aparece na opção marcada. A caixa flutuante vale no `AppSelect`, no `ActionMenu`, no `MultiSelect` e nas sugestões da `SearchBar`; o respiro e as linhas arredondadas, no `AppSelect`, no `ActionMenu` e na `SearchBar`; a linha e a marca, no `AppSelect`, no `ActionMenu`, no `ComboSelect` e no `MultiSelect`. Posição, camada, fechar e teclado ficam em cada componente, que segue o seu padrão WAI-ARIA. O `InfoTip` é dica, não lista, e fica fora.
 - `.book-grid` (`main.scss`): a grade dos cartões de livro, a mesma no catálogo, em Meus livros e no esqueleto de carregamento.
 - `ConfirmModal`: diálogo de confirmação. O foco começa em "Cancelar", Tab fica dentro, Esc fecha e o foco volta ao botão que abriu; o erro aparece dentro do diálogo.
@@ -75,7 +76,12 @@ ficam em `layouts/`, não em `components/`:
   Duas áreas usam: `ClubPanelLayout` (Painel do clube) e `AccountLayout` (Minha conta). A lista de seções e
   o pé são o `AreaSections`, o mesmo na lateral do desktop e na gaveta do celular. No celular, um botão com o
   nome da seção atual abre a gaveta de baixo (a mesma do Filtrar), com os grupos, quem é você, "Sair da conta"
-  e a outra área.
+  e a outra área. Um link pode levar uma contagem (`badge`, mostrada com o `CountBadge`): na lateral, ao lado
+  do link; no celular, somada no botão de seções. Hoje só "Conquistas" passa número.
+- Conquistas: `AchievementMedal` é a medalha (arte do metal quando ganha, moeda plana tracejada quando não),
+  em `sm`, `md` e `lg`, com rótulo para o leitor de tela quando não é decoração. `AchievementRow` é a linha
+  da seção Conquistas (medalhas com a legenda da cor, nome, descrição da próxima, barra "N de M", "Nova" e
+  "N vezes"). `AchievementNotice` é o aviso da pilha (em "Aviso rápido").
 - `AuthLayout`: a moldura de entrar (login e callback), só com a barra da marca.
 - O `App.vue` só escolhe a moldura pela rota (`meta.frame`: `area`, `auth` ou nenhuma, que é a de leitura).
 
@@ -85,7 +91,9 @@ conta, a conta nunca desloga.
 
 ## Aviso rápido
 
-`NoticeStack`, montado uma vez no `App.vue`, e `useToast().show(texto)` para qualquer tela. A pilha junta o toast, a linha de espera longa, o aviso de versão nova e o aviso de catálogo (sem internet ou plataforma fora): o mais novo fica em cima, no máximo três, sai primeiro o toast mais antigo e o mesmo texto não se repete. Os avisos fixos não saem para dar lugar a toast, e o toast mais novo fica sempre, mesmo com os três fixos na tela. O aviso de catálogo se fecha pelo X e volta quando o estado muda (de sem internet para plataforma fora, ou quando o problema passa e acontece de novo). O toast some sozinho em 3,5 s; o aviso de versão nova fica até a pessoa fechar ou atualizar. Uma região `aria-live` que já existe antes da mensagem fala o aviso mais novo. A pilha publica a própria altura em `--notice-stack-h`, e o "Voltar ao topo" sobe acima dela; publica também em `--notice-stack-clear` a distância do topo dela até o fim da tela, e o rodapé da `AppDrawer` reserva esse espaço, para o aviso não cobrir os botões da gaveta.
+`NoticeStack`, montado uma vez no `App.vue`, e `useToast().show(texto)` para qualquer tela. A pilha junta o toast, a linha de espera longa, o aviso de versão nova, o aviso de catálogo (sem internet ou plataforma fora) e o aviso de conquista: o mais novo fica em cima, no máximo três, sai primeiro o toast mais antigo e o mesmo texto não se repete. Os avisos fixos e os de conquista não saem para dar lugar a toast, e o toast mais novo fica sempre, mesmo com os três fixos na tela. O aviso de catálogo se fecha pelo X e volta quando o estado muda (de sem internet para plataforma fora, ou quando o problema passa e acontece de novo). O toast some sozinho em 3,5 s; o aviso de versão nova fica até a pessoa fechar ou atualizar. Uma região `aria-live` que já existe antes da mensagem fala tudo o que chegou junto, do mais antigo ao mais novo (dois toasts ou um lote de conquistas viram uma frase só). Com "reduzir movimento" no sistema, os avisos entram e saem só pela opacidade, sem deslocar. A pilha publica a própria altura em `--notice-stack-h`, e o "Voltar ao topo" sobe acima dela; publica também em `--notice-stack-clear` a distância do topo dela até o fim da tela, e o rodapé da `AppDrawer` reserva esse espaço, para o aviso não cobrir os botões da gaveta.
+
+O aviso de conquista (`AchievementNotice`) é uma pílula com a medalha, "Conquista de Cobre" na cor do metal e o nome, que quebra em até duas linhas em vez de cortar; a partir de três conquistas de uma vez, um aviso só, "N conquistas novas". O aviso inteiro é o link para a linha da conquista em Minha conta (`#achievement-<chave>`), que recebe foco e destaque. Some em 6 s e espera enquanto o ponteiro ou o foco está nele. Aparece uma vez por conta, em qualquer aparelho (`PATCH /announced`, BACKEND.md §15), e toca o som curto só se a pessoa o deixou ligado no aparelho e já tocou na página.
 
 O toast é só para sucesso. Os usos de hoje:
 - "Link copiado. É só colar na conversa." (Compartilhar);
@@ -161,7 +169,7 @@ outro arquivo. A tela chama a função e mostra o erro com `errorText`.
 | --- | --- |
 | `--shadow-default` | Voltar ao topo |
 | `--shadow-lg` | listas suspensas, `InfoTip`, busca, toast |
-| `--shadow-xl` | `ConfirmModal`, aviso de versão nova |
+| `--shadow-xl` | `ConfirmModal`, aviso de versão nova, aviso de conquista |
 
 `--shadow-sm` não tem uso e não deve ganhar um: se algo no fluxo parece pedir sombra, o que falta é borda.
 

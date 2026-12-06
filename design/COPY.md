@@ -214,6 +214,19 @@ O botão de ficar não se chama "Cancelar": é a exceção registrada em "Confir
 
 No rodapé da página, em `caption`, com o logo "powered by Google" ao lado; a frase leva à página do livro no Google Books. Aparece quando o endereço da capa é do Google Books.
 
+## Conquistas
+
+| Onde | Texto |
+| --- | --- |
+| Aviso de uma conquista | "Conquista de Cobre" (ou Prata, Ouro) e o nome; ação "Ver detalhes", que no celular fica "Ver" |
+| Aviso de três ou mais | "3 conquistas novas" e os nomes: "A, B e C"; de quatro em diante, "A, B e mais 2" |
+| Leitor de tela no aviso | "Conquista de Prata: Frequentador. Ver detalhes em Conquistas" |
+| Selo no menu | só o número; o leitor de tela ouve "3 novas" |
+| Seção | "9 de 110 medalhas"; "5 de cobre"; "9 medalhas ocultas ainda não encontradas"; faixa "Novas"; selos "Nova" e "2 vezes"; barra "40 de 100" |
+| Escolha do som | "Tocar um som ao ganhar uma conquista", com "Vale neste aparelho" |
+
+Nome e descrição de cada conquista vêm da API. A cor vai com maiúscula quando é o nome da medalha ("Conquista de Prata", a legenda "Prata" embaixo da medalha) e com minúscula na contagem ("5 de cobre").
+
 ## Palavras de sistema que não aparecem
 
 Na tela, inclusive no painel do clube e nas mensagens que vêm do servidor:

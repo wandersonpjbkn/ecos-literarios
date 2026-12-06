@@ -1,8 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createApp, nextTick, reactive } from 'vue'
+import { createMemoryHistory, createRouter } from 'vue-router'
 
+import { noticeGroups } from '@/data/achievements'
 import { setupGlobalComponents } from '@/plugins/globalComponents'
+import type { EarnedMedal } from '@/types'
 
+import { useAchievementNotices } from '@/composables/achievementNotices'
+import { playAchievementSound } from '@/composables/achievementSound'
+import { unlockScreenAchievement } from '@/composables/achievementSync'
 import { SLOW_AFTER_MS, trackWait } from '@/composables/apiWait'
 import { useToast } from '@/composables/useToast'
 import { useUpdateNotice } from '@/composables/useUpdateNotice'
@@ -14,6 +20,24 @@ const catalog = vi.hoisted(() => ({
   fetchBooks: () => undefined,
 }))
 vi.mock('@/stores', () => ({ useBooksStore: () => catalog.books }))
+vi.mock('@/composables/achievementSound', () => ({ playAchievementSound: vi.fn() }))
+vi.mock('@/composables/achievementSync', () => ({ unlockScreenAchievement: vi.fn(() => Promise.resolve()) }))
+
+const won = (achievement: string, difficulty: EarnedMedal['difficulty'], name: string): EarnedMedal => ({
+  key: `${achievement}_${difficulty}`,
+  achievement,
+  name,
+  family: 'Chegada e volta',
+  difficulty,
+  description: name,
+  unlocked_at: '2026-12-05T12:00:00.000Z',
+  count: 1,
+  seen: false,
+  announced: false,
+})
+
+const EARNED = [won('first_visit', 'copper', 'Primeira página'), won('regular', 'silver', 'Frequentador')]
+const batch = (keys: string[]) => noticeGroups(EARNED, keys)
 vi.mock('@/composables/useApi', () => ({ useApi: () => ({ fetchBooks: () => catalog.fetchBooks() }) }))
 
 const OFFLINE_TEXT = 'Você está sem internet. Os livros continuam visíveis, mas não é possível adicionar nem alterar.'
@@ -56,7 +80,18 @@ beforeEach(() => {
   vi.useFakeTimers()
   host = document.createElement('div')
   document.body.append(host)
+  vi.mocked(playAchievementSound).mockClear()
+  vi.mocked(unlockScreenAchievement).mockClear()
   const app = createApp(NoticeStack)
+  app.use(
+    createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        { path: '/', component: { render: () => null } },
+        { path: '/perfil/conta/conquistas', name: 'account-achievements', component: { render: () => null } },
+      ],
+    }),
+  )
   setupGlobalComponents(app)
   app.mount(host)
   unmount = () => app.unmount()
@@ -66,6 +101,7 @@ afterEach(() => {
   finish()
   useToast().hide()
   useUpdateNotice().dismiss()
+  useAchievementNotices().clear()
   unmount()
   host.remove()
   vi.useRealTimers()
@@ -78,6 +114,16 @@ describe('NoticeStack', () => {
     finish = trackWait()
     await vi.advanceTimersByTimeAsync(SLOW_AFTER_MS)
     expect(await items()).toEqual([WAIT_TEXT, 'Nome salvo.'])
+  })
+
+  it('unlocks Paciência when the wait notice shows, and not before', async () => {
+    finish = trackWait()
+    await vi.advanceTimersByTimeAsync(SLOW_AFTER_MS - 1)
+    expect(unlockScreenAchievement).not.toHaveBeenCalled()
+
+    await vi.advanceTimersByTimeAsync(1)
+
+    expect(unlockScreenAchievement).toHaveBeenCalledWith('patience')
   })
 
   it('keeps both toasts when the texts differ and one when they repeat', async () => {
@@ -200,5 +246,70 @@ describe('NoticeStack', () => {
     await items()
     expect(host.querySelectorAll('.notice-stack__item [role]')).toHaveLength(0)
     expect(host.querySelector('.notice-stack__item[role]')).toBeNull()
+  })
+
+  it('shows one notice per achievement of a batch and lets the batch go when they leave', async () => {
+    useAchievementNotices().show(batch(['first_visit_copper', 'regular_silver']))
+
+    await settle()
+    expect([...host.querySelectorAll('.ach-notice__name')].map((name) => name.textContent?.trim())).toEqual([
+      'Primeira página',
+      'Frequentador',
+    ])
+
+    await vi.advanceTimersByTimeAsync(6000)
+    expect(await items()).toEqual([])
+    expect(useAchievementNotices().notices.value).toEqual([])
+  })
+
+  it('keeps the other notice of a batch when the person opens one', async () => {
+    useAchievementNotices().show(batch(['first_visit_copper', 'regular_silver']))
+    await settle()
+
+    host.querySelector<HTMLAnchorElement>('.ach-notice')?.click()
+    await settle()
+    expect([...host.querySelectorAll('.ach-notice__name')].map((name) => name.textContent?.trim())).toEqual([
+      'Frequentador',
+    ])
+    expect(useAchievementNotices().notices.value).toHaveLength(1)
+
+    await vi.advanceTimersByTimeAsync(6000)
+    await settle()
+    expect(useAchievementNotices().notices.value).toEqual([])
+  })
+
+  it('reads every notice that arrived together, not only the newest', async () => {
+    useAchievementNotices().show(batch(['first_visit_copper', 'regular_silver']))
+
+    expect(await spoken()).toBe('Conquista de Cobre: Primeira página. Conquista de Prata: Frequentador.')
+  })
+
+  it('lets the toasts go before a medal notice when there is no room', async () => {
+    useToast().show('Um.', 60000)
+    await vi.advanceTimersByTimeAsync(1000)
+    useToast().show('Dois.', 60000)
+    await vi.advanceTimersByTimeAsync(1000)
+    useToast().show('Três.', 60000)
+    useAchievementNotices().show(batch(['first_visit_copper', 'regular_silver']))
+
+    const shown = await items()
+    expect(shown.filter((text) => text.startsWith('Conquista'))).toHaveLength(2)
+    expect(shown.filter((text) => text.endsWith('.'))).toEqual(['Três.'])
+  })
+
+  it('plays the sound once for each batch', async () => {
+    useAchievementNotices().show(batch(['first_visit_copper', 'regular_silver']))
+    await settle()
+    useToast().show('Nome salvo.')
+    await settle()
+
+    expect(playAchievementSound).toHaveBeenCalledTimes(1)
+  })
+
+  it('reads two toasts that arrive together', async () => {
+    useToast().show('Nome salvo.')
+    useToast().show('Link copiado.')
+
+    expect(await spoken()).toBe('Nome salvo. Link copiado.')
   })
 })

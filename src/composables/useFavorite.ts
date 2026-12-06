@@ -3,6 +3,7 @@ import { computed, watch, type Ref } from 'vue'
 import { useAuthStore, useFavoritesStore } from '@/stores'
 
 import { loadAccountList } from '@/composables/accountList'
+import { reloadAchievements } from '@/composables/achievementSync'
 import { getMyFavorites, removeFavorite, saveFavorite } from '@/composables/useApi'
 import { useBookAction } from '@/composables/useBookAction'
 
@@ -24,6 +25,7 @@ export function useFavorite(bookId: Ref<string | undefined>) {
       if (next) await saveFavorite(id)
       else await removeFavorite(id)
       store.set(id, next)
+      reloadAchievements()
     }, 'Não foi possível salvar o favorito. Tente de novo.')
 
   watch(() => auth.user?._id, loadMyFavorites, { immediate: true })

@@ -65,6 +65,7 @@ GET    /books/:id/reading         → { quero_ler: N, lido: M }            (púb
 - Quem não entrou vê os botões; o clique leva ao login e o link mágico volta para o livro (só caminhos internos).
 - Sem internet ou com a plataforma fora, os botões desligam junto com "Adicionar" (escrita).
 - Apagar um livro apaga as marcações dele.
+- Cada troca de estado grava um `ReadingEvent` (`user_id`, `book_id`, `from`, `to`, `at`) pelo `PUT` e pelo `DELETE`; é a data das conquistas de leitura. Sai com o livro e com a pessoa.
 - A tela Meus livros mostrando essas listas fica para depois (tela sem fatia).
 
 ## 3. O que **não** precisa de migração
@@ -121,7 +122,7 @@ DELETE /users/:id                                                → { removed, 
 ```
 
 - **Suspender** vale na hora: toda requisição da conta recebe 403 com `code: "account_suspended"`, e o Supabase recusa entrar e renovar o token (`ban_duration`). Reativar desfaz os dois. A conta, os livros e a lista de leitura continuam.
-- **Remover** apaga a conta no Supabase e no `ecos-api`. Os livros ficam: os creditados à conta ganham o nome dela como marcador (`quem_nome`), e os de um nome vinculado voltam para esse nome. A lista de leitura e o histórico de vínculo continuam. A pessoa pode voltar pelo mesmo e-mail, como Visitante nova.
+- **Remover** apaga a conta no Supabase e no `ecos-api`. Os livros ficam: os creditados à conta ganham o nome dela como marcador (`quem_nome`), e os de um nome vinculado voltam para esse nome. Saem junto a lista de leitura, os favoritos, o histórico de leitura, as conquistas e os dias de acesso; o histórico de vínculo continua. A pessoa pode voltar pelo mesmo e-mail, como Visitante nova.
 - **Conta nova só com conta real no Supabase:** no primeiro acesso, a API confirma que a conta existe antes de criá-la. O token de uma conta removida ainda vale por até 1 hora e não pode trazê-la de volta.
 - **Token:** a API exige `aud = authenticated`, o `iss` do projeto e um e-mail.
 - **No front:** a conta suspensa sai da sessão com "Esta conta está suspensa." e vai para o catálogo se estiver numa página com login. O Supabase envia o link mágico mesmo para a conta suspensa e só o recusa quando ele é usado (`user_banned`): o callback mostra a mesma frase, sem oferecer outro link. Em Membros, "Gerenciar acesso" abre a linha com suspender ou reativar e remover, cada um com confirmação, e a conta suspensa leva a etiqueta âmbar "suspensa".
@@ -200,3 +201,31 @@ A página do livro mostra a atribuição quando o endereço da capa é do Google
 ## 14. Livro repetido
 
 `POST /books`, `PUT` e `PATCH /books/:id` e `PATCH /users/me/books/:id` recusam o livro que já está no catálogo (nas edições, só quando o título ou os autores mudam, comparando com os outros livros): mesmo título e mesmos autores, em qualquer ordem, com o título comparado pelo `titleKey` de `utils/global.ts` (sem diferença de maiúsculas, acentos, espaços e pontuação, e preservando letras de qualquer alfabeto; título sem letras nem números nunca é dado como repetido). O formato não conta. A resposta é `409` com `{ error: 'O livro "{título}" já está no catálogo.', book: { _id, titulo } }`, só esses dois campos do livro. No front, `toApiError` transforma essa resposta em `DuplicateBookError`, e a gaveta do livro mostra o aviso com "Ver o livro", que pede a confirmação de sair quando há algo preenchido e leva à página do livro que já existe. A trava protege também o "Tentar de novo" depois do limite de espera, quando o primeiro pedido pode ter criado o livro sem a resposta chegar.
+
+## 15. Conquistas
+
+Estudo e decisões: `rca/ecos/2026-11-27-ecos-literarios-conquistas` (fora do repo). Cada pessoa vê só as próprias conquistas.
+
+**Dados.**
+
+- `UserAchievement`: uma linha por pessoa e medalha (`user_id`, `key`, `unlocked_at`, `count`, `progress`, `seen_at`, `announced_at`), única por `(user_id, key)`. A chave é `<conquista>_<cor>` (`copper`, `silver`, `gold`). Medalha ganha nunca sai.
+- `UserVisit`: um dia de acesso por pessoa (`day` em Brasília, `night`, `dawn`, `days_since_previous`), gravado pelo `authenticate`.
+- Definições em código (`src/constants/achievements.ts` da API): 90 conquistas, 112 medalhas; nome, família e descrição em português vêm da API.
+
+**Rotas.**
+
+```
+GET   /users/me/achievements        → { earned, locked, hidden }
+POST  /users/me/achievements/:key   ← { ref? }                → { earned }
+PATCH /users/me/achievements/seen       ← { keys: string[] }   → { seen: N }
+PATCH /users/me/achievements/announced  ← { keys: string[] }   → { announced: N }
+```
+
+- `GET` avalia e grava antes de responder. `earned`: `{ key, achievement, name, family, difficulty, description, unlocked_at, count, seen, announced }`. `locked`: as visíveis ainda não ganhas, com `value` e `threshold`, menos De volta e Colecionador, que saem sem progresso. A família Legado (Jurássico, Pioneira e Primeira do clube) só aparece em `earned`, nunca em `locked` nem em `hidden`. `hidden`: só a quantidade de medalhas ocultas não ganhas; nome e critério delas não saem.
+- `POST` só para as 18 conquistas de tela (`:key` é a chave da conquista, sem a cor); outra chave dá 404. Onde encontrar, Mensageiro do clube e Sua vez de ecoar mandam o livro em `ref` (id de livro do catálogo; sem ele, 400; fora do catálogo, 404). Garimpo conta o dia pelo relógio do servidor. Toque no logo e Indeciso contam a sequência na tela e chamam a rota uma vez. A resposta traz as medalhas ganhas agora, inclusive as que a de tela liberou em seguida.
+- `PATCH /seen` marca como vistas só as chaves que a seção mostrou, e também como anunciadas as que ainda não estavam (quem viu na seção não recebe o aviso depois).
+- `PATCH /announced` marca como anunciadas as medalhas ganhas que ainda não estavam: o aviso aparece uma vez por conta, em qualquer aparelho. Registro antigo sem `announced_at` conta como não anunciado.
+- Repetível (De volta, por exemplo): quando a contagem cresce, `seen_at` e `announced_at` voltam a nulo, e o aviso e o "Nova" voltam.
+- Limites por minuto: 120 pedidos de conta nas quatro rotas (`authRateLimit`); `POST` e os dois `PATCH` também no de escrita, 30 (`writeRateLimit`).
+
+**No front** (`src/composables/achievementSync.ts`). Chamar o `GET` ao abrir o app e depois de salvar livro, marcar leitura, favoritar e vincular nome; se uma dessas leituras falha com as conquistas da conta já carregadas, a seção continua com o que tinha, e só a leitura que falha sem nada carregado mostra o erro com "Tentar de novo". O aviso mostra as de `earned` com `seen: false` e `announced: false` e, ao pôr o aviso na pilha, manda as chaves ao `PATCH /announced`. Quem marca como vista é a seção Conquistas, ao mostrar as linhas (`PATCH /seen`). O `POST` de tela sai pelo `unlockScreenAchievement`, que não repete chamada: sem livro, pula a conquista já ganha (nenhuma medalha dela em `locked`) e manda uma vez por dia; com livro, manda cada livro uma vez na sessão, mesmo com a conquista ganha, porque Sua vez de ecoar se repete. Sem internet, guarda o uso e manda quando ela volta; a troca de conta esquece o que foi mandado e guardado. Gatilhos da moldura (`src/composables/screenAchievements.ts`): Na tela inicial (`display-mode: standalone`) e Sem sinal (evento `offline`, ou a conta entra sem internet) pelo `startFrameAchievements`; Paciência quando a pilha mostra "Ainda carregando"; Página perdida ao abrir a página que não existe; Toque no logo no sétimo toque seguido, no logo do topo e no da lateral, e a sequência zera depois de 1,5 s sem toque. Gatilhos da busca do catálogo (`BooksView` com `watchCatalogSearch` e `openFromSearch`): Busca no vazio quando há termo, o catálogo carregou e nada aparece; Data de fundação quando o termo é "15/05" ou "15 de maio", sem diferença de caixa ou espaço; Achado quando um livro abre da lista com busca (o `BooksGrid` emite `open`). Ordem, filtros e lista: Outra ordem a cada troca de ordem com o catálogo aberto (abrir já ordenado não conta); Indeciso na quinta troca seguida, e a sequência zera depois de 10 s sem trocar ou ao sair do catálogo; Garimpo com filtro ligado, inclusive ao chegar por um link de gênero (o servidor conta os dias); Até o fim quando o "Ver mais" chega ao último livro (o `BooksGrid` emite `end`; lista curta, sem "Ver mais", não conta). Eco da semana (`openEco` e `watchEcoOfTheWeek`): Ouvido atento ao abrir o cartão do eco, e Eco de segunda junto quando é segunda-feira, o primeiro dia da semana do `useEcoOfTheWeek`; o cartão só aparece na grade fora do celular. Sua vez de ecoar quando o eco da semana é um livro mencionado pela conta (`quem_user_id`), com o livro no `POST`, já ao abrir o catálogo e de novo quando a conta muda. Página do livro: Onde encontrar ao abrir um link de Onde encontrar, com o livro no `POST`; Mensageiro do clube quando o compartilhar dá certo (o `ShareButton` emite `shared` depois da folha do celular ou da cópia do link; folha fechada ou cópia que falha não contam), com o livro; Fantasma (`watchMissingBook`) quando o id tem o formato de id de livro (24 caracteres hexadecimais), o livro não está no catálogo e o catálogo veio da API nesta sessão, sem carga em curso nem erro (a cópia do aparelho, sem internet, não basta, porque pode ser antiga); id mal formado é só "não encontrado".

@@ -61,7 +61,7 @@
             :club-reading="!!book.clubReading"
           />
           <ReadingActions :book-id="book.id" />
-          <ShareButton :title="book.titulo" :path="bookPath" />
+          <ShareButton :title="book.titulo" :path="bookPath" @shared="onShared" />
         </aside>
 
         <div class="book-page__main">
@@ -188,6 +188,8 @@ import {
   useLastList,
   usePageMeta,
 } from '@/composables'
+import { unlockScreenAchievement } from '@/composables/achievementSync'
+import { watchMissingBook } from '@/composables/screenAchievements'
 
 import BookCard from '@/components/books/BookCard.vue'
 import BookEditButton from '@/components/books/BookEditButton.vue'
@@ -269,6 +271,15 @@ const genreTotal = computed(() => sameGenre.value.length)
 const related = computed(() => sameGenre.value.filter((b) => b.id !== book.value?.id).slice(0, RELATED_COUNT))
 
 const retry = () => useApi().fetchBooks()
+
+const onShared = () => {
+  if (book.value) void unlockScreenAchievement('club_messenger', book.value.id)
+}
+
+watchMissingBook(
+  computed(() => String(route.params.id)),
+  computed(() => !!book.value),
+)
 watch(lastChange, (change) => {
   if (change?.kind === 'removed' && change.id === String(route.params.id)) router.push(lastList.value.path)
 })
