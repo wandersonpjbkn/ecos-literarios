@@ -173,19 +173,16 @@ onBeforeUnmount(() => clearTimeout(timer))
   }
 
   &__name {
+    display: -webkit-box;
     overflow: hidden;
     font-size: var(--font-size-body-l);
     font-weight: var(--font-weight-semibold);
     line-height: var(--line-height-ui);
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
 
     &--many {
-      display: -webkit-box;
       font-size: var(--font-size-ui);
-      white-space: normal;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
     }
   }
 
