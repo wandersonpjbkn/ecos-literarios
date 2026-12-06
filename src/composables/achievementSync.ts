@@ -112,7 +112,7 @@ export function startAchievementSync(): () => void {
       void announce(userId, view.earned)
     } catch (err) {
       if (auth.user?._id !== userId) return
-      store.markFailed()
+      if (store.loadedFor !== userId) store.markFailed()
       report(err, 'achievementSync.load')
     }
   }

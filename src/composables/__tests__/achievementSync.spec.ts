@@ -156,6 +156,24 @@ describe('startAchievementSync', () => {
     expect(captureException).toHaveBeenCalledWith(expect.any(Error), { context: 'achievementSync.load' })
   })
 
+  it('keeps what was already read when a later read fails, and still reports it', async () => {
+    const auth = useAuthStore()
+    const store = useAchievementsStore()
+    vi.mocked(getMyAchievements)
+      .mockResolvedValueOnce(view([medal('first_visit_copper')]))
+      .mockRejectedValueOnce(new Error('down'))
+
+    auth.user = person('ana')
+    stop = startAchievementSync()
+    await settle()
+    await reloadAchievements()
+
+    expect(store.failed).toBe(false)
+    expect(store.loadedFor).toBe('ana')
+    expect(store.earned.map(({ key }) => key)).toEqual(['first_visit_copper'])
+    expect(captureException).toHaveBeenCalledWith(expect.any(Error), { context: 'achievementSync.load' })
+  })
+
   it('does nothing when no sync is running', async () => {
     await expect(reloadAchievements()).resolves.toBeUndefined()
     expect(getMyAchievements).not.toHaveBeenCalled()
