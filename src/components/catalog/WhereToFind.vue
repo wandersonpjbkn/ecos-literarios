@@ -3,7 +3,7 @@
     <h2 id="where-title" class="where__title">Onde encontrar</h2>
     <ul class="where__list">
       <li v-for="link in links" :key="link.name">
-        <a :href="link.href" target="_blank" rel="noopener noreferrer" class="where__link" @click="track(link.origin)">
+        <a :href="link.href" target="_blank" rel="noopener noreferrer" class="where__link" @click="open(link.origin)">
           <BaseIcon :name="link.icon" class="where__icon" aria-hidden="true" />
           <span>{{ link.name }}</span>
           <span class="visually-hidden">{{ ' (abre em outra aba)' }}</span>
@@ -20,6 +20,7 @@ import { computed } from 'vue'
 import type { Book } from '@/types'
 
 import { useUtils } from '@/composables'
+import { unlockScreenAchievement } from '@/composables/achievementSync'
 
 const props = defineProps<{
   book: Book
@@ -58,6 +59,11 @@ const track = (origin: string) =>
     external_link_name: props.book.titulo,
     external_link_author: props.book.authors[0] ?? '',
   })
+
+const open = (origin: string) => {
+  track(origin)
+  void unlockScreenAchievement('where_to_find', props.book.id)
+}
 </script>
 
 <style lang="scss" scoped>

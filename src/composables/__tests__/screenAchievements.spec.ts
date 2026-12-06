@@ -4,7 +4,7 @@ import { nextTick, ref } from 'vue'
 
 import type { AuthUser, Book } from '@/types'
 
-import { useAuthStore } from '@/stores'
+import { useAuthStore, useBooksStore } from '@/stores'
 
 import { unlockScreenAchievement } from '@/composables/achievementSync'
 import {
@@ -18,6 +18,7 @@ import {
   watchCatalogOrder,
   watchCatalogSearch,
   watchEcoOfTheWeek,
+  watchMissingBook,
 } from '@/composables/screenAchievements'
 
 vi.mock('@/composables/achievementSync', () => ({ unlockScreenAchievement: vi.fn(() => Promise.resolve()) }))
@@ -336,5 +337,55 @@ describe('watchEcoOfTheWeek', () => {
     await nextTick()
 
     expect(unlockScreenAchievement).toHaveBeenCalledWith('your_echo', 'b5')
+  })
+})
+
+describe('watchMissingBook', () => {
+  const GONE = 'f'.repeat(24)
+  const loadedNow = () => {
+    const store = useBooksStore()
+    store.loading = false
+    store.error = null
+    store.savedAt = Date.now() + 1
+    return store
+  }
+
+  it('unlocks Fantasma when a book id is not in the catalog loaded in this session', () => {
+    loadedNow()
+    stop = watchMissingBook(ref(GONE), ref(false))
+
+    expect(unlockScreenAchievement).toHaveBeenCalledWith('ghost')
+  })
+
+  it('waits for the catalog to load from the API', async () => {
+    const store = useBooksStore()
+    store.savedAt = 1
+    store.loading = true
+    stop = watchMissingBook(ref(GONE), ref(false))
+    store.loading = false
+    await nextTick()
+    expect(unlockScreenAchievement).not.toHaveBeenCalled()
+
+    store.savedAt = Date.now() + 1
+    await nextTick()
+
+    expect(unlockScreenAchievement).toHaveBeenCalledWith('ghost')
+  })
+
+  it('does not take a malformed id, a found book, a new load or a load error as a ghost', async () => {
+    const store = loadedNow()
+    store.loading = true
+    stop = watchMissingBook(ref(GONE), ref(false))
+    stop()
+    store.loading = false
+    stop = watchMissingBook(ref('nada-aqui'), ref(false))
+    stop()
+    stop = watchMissingBook(ref(GONE), ref(true))
+    stop()
+    store.error = 'HTTP 503'
+    stop = watchMissingBook(ref(GONE), ref(false))
+    await nextTick()
+
+    expect(unlockScreenAchievement).not.toHaveBeenCalled()
   })
 })

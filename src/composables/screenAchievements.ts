@@ -2,7 +2,7 @@ import { watch, type Ref } from 'vue'
 
 import type { Book } from '@/types'
 
-import { useAuthStore } from '@/stores'
+import { useAuthStore, useBooksStore } from '@/stores'
 
 import { unlockScreenAchievement } from '@/composables/achievementSync'
 
@@ -12,6 +12,8 @@ const FOUNDING_DATE = ['15/05', '15 de maio']
 const ORDER_CHANGES = 5
 const ORDER_PAUSE_MS = 10_000
 const MONDAY = 1
+const BOOK_ID = /^[0-9a-f]{24}$/
+const SESSION_START = Date.now()
 
 export function streak(size: number, pauseMs: number, onReach: () => void) {
   let count = 0
@@ -56,6 +58,18 @@ export function watchEcoOfTheWeek(eco: Ref<Book | null>): () => void {
     [() => eco.value?.id, () => eco.value?.quem_user_id, () => auth.user?._id],
     ([bookId, owner, userId]) => {
       if (userId && owner === userId) void unlockScreenAchievement('your_echo', bookId)
+    },
+    { immediate: true },
+  )
+}
+
+export function watchMissingBook(id: Ref<string>, found: Ref<boolean>): () => void {
+  const store = useBooksStore()
+  return watch(
+    [id, found, () => store.loading, () => store.error, () => store.savedAt],
+    ([bookId, isFound, loading, error, savedAt]) => {
+      if (isFound || loading || error || savedAt < SESSION_START || !BOOK_ID.test(bookId)) return
+      void unlockScreenAchievement('ghost')
     },
     { immediate: true },
   )
